@@ -12,6 +12,10 @@ def main():
     options.add_argument("--ad3", action="store_true")
     options.add_argument("--pico", metavar="PORT")
     options.add_argument("--visa", action="store_true")
+    options.add_argument("--logic8", action="store_true")
+    parser.add_argument(
+        "--port", type=int, default=10430, help="Logic 2 Automation port"
+    )
     args = parser.parse_args()
     if args.ad3:
         from pydwf import DwfLibrary
@@ -20,6 +24,12 @@ def main():
         enum = lib.deviceEnum
         for i in range(enum.enumerateDevices()):
             print(enum.deviceName(i), enum.serialNumber(i))
+    elif args.logic8:
+        from .logic8 import session
+
+        with session(args.port) as (_, _, devices):
+            for device_id in devices:
+                print("Logic 8", device_id)
     elif args.pico:
         with closing(UsbLink(args.pico)) as link:
             print(link.call("hello"))

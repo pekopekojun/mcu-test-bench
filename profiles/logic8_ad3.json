@@ -1,0 +1,7 @@
+{
+  "devices": {
+    "analyzer": {"driver": "logic8", "device_id": "YOUR_LOGIC8_ID", "port": 10430, "rate_hz": 50000000, "points": 100000},
+    "generator": {"driver": "ad3", "serial": "YOUR_AD3_SERIAL", "max_v": 3.3}
+  },
+  "roles": {"logic": "analyzer", "awg": "generator"}
+}

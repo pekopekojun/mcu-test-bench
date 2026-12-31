@@ -9,6 +9,7 @@ from bench import RigError
 from . import api
 from .ad3 import ad3 as open_ad3
 from .bridge import pico, simulated_bridge
+from .logic8 import logic8 as open_logic8
 from .rigol import dho, dp832
 from .sim import simulated_lab
 from .wave import Wave as Wave
@@ -21,6 +22,7 @@ class Driver:
 
 
 DRIVERS = {
+    "logic8": Driver(open_logic8),
     "ad3": Driver(open_ad3),
     "pico": Driver(pico),
     "rigol_dho": Driver(dho),

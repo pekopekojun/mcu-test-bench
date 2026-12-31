@@ -16,6 +16,8 @@ python -m pytest -v tp/test_timer.py
 
 ## 2. 機器と接続を設定する
 
+TP02・TP09 のロジアナは [Saleae Logic 8](logic8.md) に切り替え可能。下表は AD3 を使用する場合の配線。
+
 1. AD3 は Digilent WaveForms と DWF ライブラリをインストールし、動作を確認後に GUI を閉じる。Python は pydwf 1.1.19 を使用。RIGOL は PC に VISA 実装を導入する。PyVISA-py の場合は接続に必要な依存パッケージを導入し、機器設定に `"backend": "@py"` を追加する。
 2. Pico は [従来のファームと配線](pico_setup.md#pico-setup) を共用する。専用の Pico ポートだけに hello を送る。UART ターミナルを閉じる。
 3. 下のコマンドで個体を確認する。AD3 は列挙された完全なシリアル番号、Pico は uid、RIGOL は VISA アドレスと *IDN? の第3フィールドを使う。
