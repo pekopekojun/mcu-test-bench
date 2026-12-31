@@ -1,5 +1,7 @@
 # 測定器操作説明書｜Cortex-M HIL
 
+[時間測定・デバッガ・仮想周辺・要求ID・連続試験の記述例](advanced.md)
+
 [Pico の GPIO・単発パルス・PWM・ADC・時間指定シーケンス](pico_io.md) ／ [Pico 本体のソース](../pico/main.py)
 
 **対象**　Windows／PowerShell、Python 3.12。既存のテストプログラム（TP）から測定器を操作する手順です。実機動作は未確認です。

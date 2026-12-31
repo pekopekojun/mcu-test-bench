@@ -28,6 +28,9 @@ def contracts():
 def evidence_dir(request, pytestconfig):
     folder = pytestconfig.hil_dir / re.sub(r"[^a-zA-Z0-9_.-]", "_", request.node.nodeid)
     folder.mkdir(parents=True, exist_ok=False)
+    (pytestconfig.hil_dir / "requirements.json").write_text(
+        json.dumps(pytestconfig.requirements), encoding="utf8"
+    )
     request.node.hil_folder = folder
     return folder
 

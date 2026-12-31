@@ -12,7 +12,7 @@ from .expectations import encode, validate_range
 
 def variants(fn):
     cases = [{}]
-    for mark in fn.decorator_list:
+    for mark in reversed(fn.decorator_list):
         if isinstance(mark, ast.Call) and ast.unparse(mark.func) == "tp.case":
             continue
         if (
@@ -192,6 +192,7 @@ def export(folder):
                         raise ValueError("Expected assert or image")
                     cases[key] = dict(
                         id=key,
+                        requirement=list(spec.requirement),
                         category1=levels[0],
                         category2=levels[1],
                         category3=levels[2],

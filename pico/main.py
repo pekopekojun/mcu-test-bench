@@ -129,8 +129,93 @@ def io_command(op, args):
         raise ValueError("invalid IO command")
     return True
 
+# SM3: five ticks per state including wrap. GP12..14 are a dedicated bank.
+@rp2.asm_pio(out_init=(rp2.PIO.OUT_LOW,)*3, out_shiftdir=rp2.PIO.SHIFT_RIGHT)
+def rotating():
+    pull(block)
+    mov(isr, osr)
+    wrap_target()
+    label("restart")
+    mov(osr, isr)
+    out(x, 3)
+    label("state")
+    out(pins, 3)
+    jmp(x_dec, "more")
+    jmp("restart")
+    label("more")
+    jmp("state") [2]
+    wrap()
+
+# SM5: one Mode 0 frame. Dedicated bus only, CS17 SCK18 MOSI19 MISO16.
+@rp2.asm_pio(out_init=rp2.PIO.IN_LOW, set_init=rp2.PIO.IN_LOW,
+             out_shiftdir=rp2.PIO.SHIFT_LEFT, in_shiftdir=rp2.PIO.SHIFT_LEFT)
+def spi_target():
+    pull(block)
+    set(x, 7)
+    wait(0, gpio, 17)
+    set(pindirs, 1)
+    label("bit")
+    out(pins, 1)
+    wait(1, gpio, 18)
+    in_(pins, 1)
+    wait(0, gpio, 18)
+    jmp(x_dec, "bit")
+    set(pindirs, 0)
+    wait(1, gpio, 17)
+    push(block)
+
+virtual = None
+virtual_mode = None
+
+def virtual_stop():
+    global virtual, virtual_mode
+    if virtual is not None:
+        virtual.active(0)
+        for n in ((16,17,18,19) if virtual_mode=="spi" else (12,13,14)):
+            Pin(n,Pin.IN,None)
+    virtual = virtual_mode = None
+    return True
+
+def peripheral(args):
+    global virtual,virtual_mode
+    mode=args["mode"]
+    if mode=="stop":
+        return virtual_stop()
+    if mode=="received":
+        if virtual_mode!="spi":
+            raise ValueError("arm SPI first")
+        return virtual.get() & 255 if virtual.rx_fifo() else None
+    if virtual is not None:
+        raise ValueError("peripheral busy")
+    if mode=="spi":
+        if spi is not None or cs is not None:
+            raise ValueError("SPI master configured")
+        word=check_int(args["reply"],0,255)<<24
+        for n in (16,17,18,19):
+            Pin(n,Pin.IN,None)
+        virtual=rp2.StateMachine(5,spi_target,freq=20000000,
+            out_base=Pin(16),set_base=Pin(16),in_base=Pin(19))
+    elif mode in ("ab","hall"):
+        if pwm_pin in BANK:
+            raise ValueError("PWM active")
+        states=[0,1,3,2] if mode=="ab" else [1,5,4,6,2,3]
+        if args["reverse"]:
+            states.reverse()
+        word=len(states)-1
+        for i,v in enumerate(states):
+            word |= v << (3*i+3)
+        hz=check_int(args["hz"],1000,100000)
+        virtual=rp2.StateMachine(3,rotating,freq=hz*len(states)*5,out_base=Pin(12))
+    else:
+        raise ValueError("unknown peripheral")
+    virtual_mode=mode
+    virtual.put(word)
+    virtual.active(1)
+    return True
+
 def release():
     global uart, spi, cs, target, sm
+    virtual_stop()
     stop_pwm()
     for number in DIGITAL + ANALOG:
         Pin(number, Pin.IN, None)
@@ -324,7 +409,13 @@ def register(reg, value):
 def handle(op, args):
     if op == "hello":
         return {"api": 1, "uid": binascii.hexlify(machine.unique_id()).decode(),
-                "io": 1, "faults": 1, "target_i2c": hasattr(machine, "I2CTarget")}
+                "virtual": 1, "io": 1, "faults": 1, "target_i2c": hasattr(machine, "I2CTarget")}
+    if op=="virtual":
+        return peripheral(args)
+    if virtual_mode=="spi" and op in ("spi","spi_frame"):
+        raise ValueError("SPI target active")
+    if virtual_mode in ("ab","hall") and (op=="sequence" or args.get("pin") in BANK):
+        raise ValueError("rotating output active")
     if op == "release":
         return release()
     if op in ("gpio_write", "gpio_read", "gpio_hiz", "pulse", "pwm_start", "pwm_stop", "adc", "sequence"):

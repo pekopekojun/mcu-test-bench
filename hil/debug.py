@@ -1,5 +1,6 @@
 """USB SWD probes. Import the optional pyOCD stack only for real sessions."""
 
+import re
 from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
@@ -7,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from bench import RigError
 
+from .inspect_target import Inspection, member, register
 from .sources import integer
 
 
@@ -33,7 +35,9 @@ def symbol(path, name):
         ):
             raise RigError("Expected linked little-endian Arm ELF32")
         table = elf.get_section_by_name(".symtab")
-        entries = table.get_symbol_by_name(name) if table else None
+        entries = (
+            table.get_symbol_by_name(re.split(r"[.\[]", name)[0]) if table else None
+        )
         if not entries or len(entries) != 1:
             raise RigError(f"Missing or ambiguous ELF symbol: {name}")
         entry = entries[0]
@@ -41,15 +45,20 @@ def symbol(path, name):
         section = entry["st_shndx"]
         if (
             entry["st_info"]["type"] != "STT_OBJECT"
-            or size not in (1, 2, 4)
             or not isinstance(section, int)
             or not elf.get_section(section)["sh_flags"] & 2
         ):
             raise RigError("Expected an allocated 1/2/4-byte object")
+        if not re.fullmatch(r"\w+(?:\.\w+|\[\d+\])*", name):
+            raise RigError("Invalid symbol")
+        if "." in name or "[" in name:
+            return member(elf, name, entry["st_value"], size)
+        if size not in (1, 2, 4):
+            raise RigError("Invalid scalar size")
         return entry["st_value"], size * 8
 
 
-class Debug:
+class Debug(Inspection):
     def __init__(
         self,
         target,
@@ -59,6 +68,7 @@ class Debug:
         session=None,
         pack_class=None,
         identity=None,
+        svd=None,
         allow_flash=False,
     ):
         self.session, self.pack_class, self.identity, self.allow_flash = (
@@ -67,6 +77,7 @@ class Debug:
             identity,
             allow_flash,
         )
+        self.svd = svd
         self.target, self.log, self.elf = target, log, elf
 
     def flash(self, path=None):
@@ -80,6 +91,9 @@ class Debug:
         program(self.session, self.pack_class, self.elf, self.identity, self.log)
 
     def read_register(self, name):
+        if "." in name:
+            addr, width = register(self.svd, name)
+            return self.read_memory(addr, width=width)
         if not self.target.is_halted():
             raise RigError("Core register reads require a halted CPU")
         return self.target.read_core_register(name)
@@ -170,6 +184,7 @@ def open_probe(
     elf=None,
     pack=None,
     identity=None,
+    svd=None,
     allow_flash=False,
 ):
     from pyocd.core.session import Session
@@ -217,6 +232,7 @@ def open_probe(
                     session=session,
                     pack_class=cls,
                     identity=identity,
+                    svd=svd,
                     allow_flash=allow_flash,
                 )
             }

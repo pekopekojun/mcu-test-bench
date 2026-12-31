@@ -3,6 +3,7 @@
   "cases": [
     {
       "id": "TP01",
+      "requirement": [],
       "category1": "PWM",
       "category2": "波形測定",
       "category3": "正常系",
@@ -77,6 +78,7 @@
     },
     {
       "id": "TP02",
+      "requirement": [],
       "category1": "クロック",
       "category2": "デジタル入力",
       "category3": "正常系",
@@ -138,6 +140,7 @@
     },
     {
       "id": "TP03",
+      "requirement": [],
       "category1": "電圧",
       "category2": "DC測定",
       "category3": "正常系",
@@ -199,6 +202,7 @@
     },
     {
       "id": "TP04",
+      "requirement": [],
       "category1": "UART",
       "category2": "コマンド受信",
       "category3": "異常系・未定義コマンド",
@@ -252,6 +256,7 @@
     },
     {
       "id": "TP05",
+      "requirement": [],
       "category1": "タイマ",
       "category2": "外部パルス計数",
       "category3": "正常系",
@@ -310,6 +315,7 @@
     },
     {
       "id": "TP06",
+      "requirement": [],
       "category1": "I2C",
       "category2": "マスター受信",
       "category3": "異常系・未接続アドレス",
@@ -356,6 +362,7 @@
     },
     {
       "id": "TP07",
+      "requirement": [],
       "category1": "SPI",
       "category2": "マスター送受信",
       "category3": "正常系・ループバック",
@@ -392,6 +399,7 @@
     },
     {
       "id": "TP08",
+      "requirement": [],
       "category1": "電源",
       "category2": "出力電圧設定",
       "category3": "正常系",
@@ -442,6 +450,7 @@
     },
     {
       "id": "TP09",
+      "requirement": [],
       "category1": "タイマ",
       "category2": "外部パルス計数",
       "category3": "正常系・実測照合",
@@ -558,6 +567,7 @@
     },
     {
       "id": "TP10[framing,FRAMING,ストップビット異常]",
+      "requirement": [],
       "category1": "UART",
       "category2": "データ受信",
       "category3": "異常系・ストップビット異常",
@@ -630,6 +640,7 @@
     },
     {
       "id": "TP10[parity,PARITY,パリティ異常]",
+      "requirement": [],
       "category1": "UART",
       "category2": "データ受信",
       "category3": "異常系・パリティ異常",
@@ -702,6 +713,7 @@
     },
     {
       "id": "TP11",
+      "requirement": [],
       "category1": "SPI",
       "category2": "スレーブ受信",
       "category3": "異常系・クロック不足",
@@ -770,6 +782,7 @@
     },
     {
       "id": "TP12",
+      "requirement": [],
       "category1": "SPI",
       "category2": "スレーブ受信",
       "category3": "異常系・反転値不一致",
@@ -838,6 +851,7 @@
     },
     {
       "id": "TP13",
+      "requirement": [],
       "category1": "I2C",
       "category2": "マスター受信",
       "category3": "異常系・予約値",
@@ -906,6 +920,7 @@
     },
     {
       "id": "TP14",
+      "requirement": [],
       "category1": "I2C",
       "category2": "マスター受信",
       "category3": "異常系・一時的なNACK",
@@ -969,6 +984,7 @@
     },
     {
       "id": "TP15",
+      "requirement": [],
       "category1": "SWD",
       "category2": "CPU識別",
       "category3": "正常系",
@@ -1008,6 +1024,7 @@
     },
     {
       "id": "TP16",
+      "requirement": [],
       "category1": "PWM",
       "category2": "相補出力",
       "category3": "正常系",
@@ -1090,6 +1107,7 @@
     },
     {
       "id": "TP17",
+      "requirement": [],
       "category1": "GPIO",
       "category2": "Pico入出力",
       "category3": "正常系",
@@ -1169,6 +1187,270 @@
       "source": "tp/test_pico_io.py",
       "function": "test_tp17_pico_loopback",
       "line": 14
+    },
+    {
+      "id": "TP18[1,0]",
+      "requirement": [
+        "DEMO-GPIO-01",
+        "DEMO-RUN-01"
+      ],
+      "category1": "GPIO",
+      "category2": "繰り返し入力",
+      "category3": "レベル0・1回",
+      "preparation": "DUTを外しGP20をGP21に接続する。",
+      "description": "GP20を0に固定し、GP21を1回読み取る。",
+      "viewpoint": "連続動作",
+      "criteria": "全ての入力が設定値と一致すること。",
+      "steps": [
+        {
+          "line": 20,
+          "depth": 0,
+          "operation": "drive = lab.gpio.high if 0 else lab.gpio.low"
+        },
+        {
+          "line": 21,
+          "depth": 0,
+          "operation": "drive(\"DRIVE\")"
+        },
+        {
+          "line": 23,
+          "depth": 0,
+          "operation": "callback sample"
+        },
+        {
+          "line": 24,
+          "depth": 1,
+          "expected": "lab.gpio.read(\"SENSE\") == 0"
+        },
+        {
+          "line": 26,
+          "depth": 0,
+          "operation": "count = tp.endurance(sample, folder=evidence_dir, iterations=1, seed=42)"
+        },
+        {
+          "line": 27,
+          "depth": 0,
+          "operation": "lab.gpio.hiz(\"DRIVE\")"
+        },
+        {
+          "line": 28,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 1,
+            "description": "連続一致回数"
+          },
+          "actual_expression": "count",
+          "expected": "count == 1"
+        }
+      ],
+      "images": [],
+      "parameters": {
+        "iterations": 1,
+        "level": 0
+      },
+      "source": "tp/test_matrix.py",
+      "function": "test_tp18_gpio_matrix",
+      "line": 19
+    },
+    {
+      "id": "TP18[1,1]",
+      "requirement": [
+        "DEMO-GPIO-01",
+        "DEMO-RUN-01"
+      ],
+      "category1": "GPIO",
+      "category2": "繰り返し入力",
+      "category3": "レベル1・1回",
+      "preparation": "DUTを外しGP20をGP21に接続する。",
+      "description": "GP20を1に固定し、GP21を1回読み取る。",
+      "viewpoint": "連続動作",
+      "criteria": "全ての入力が設定値と一致すること。",
+      "steps": [
+        {
+          "line": 20,
+          "depth": 0,
+          "operation": "drive = lab.gpio.high if 1 else lab.gpio.low"
+        },
+        {
+          "line": 21,
+          "depth": 0,
+          "operation": "drive(\"DRIVE\")"
+        },
+        {
+          "line": 23,
+          "depth": 0,
+          "operation": "callback sample"
+        },
+        {
+          "line": 24,
+          "depth": 1,
+          "expected": "lab.gpio.read(\"SENSE\") == 1"
+        },
+        {
+          "line": 26,
+          "depth": 0,
+          "operation": "count = tp.endurance(sample, folder=evidence_dir, iterations=1, seed=42)"
+        },
+        {
+          "line": 27,
+          "depth": 0,
+          "operation": "lab.gpio.hiz(\"DRIVE\")"
+        },
+        {
+          "line": 28,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 1,
+            "description": "連続一致回数"
+          },
+          "actual_expression": "count",
+          "expected": "count == 1"
+        }
+      ],
+      "images": [],
+      "parameters": {
+        "iterations": 1,
+        "level": 1
+      },
+      "source": "tp/test_matrix.py",
+      "function": "test_tp18_gpio_matrix",
+      "line": 19
+    },
+    {
+      "id": "TP18[100,0]",
+      "requirement": [
+        "DEMO-GPIO-01",
+        "DEMO-RUN-01"
+      ],
+      "category1": "GPIO",
+      "category2": "繰り返し入力",
+      "category3": "レベル0・100回",
+      "preparation": "DUTを外しGP20をGP21に接続する。",
+      "description": "GP20を0に固定し、GP21を100回読み取る。",
+      "viewpoint": "連続動作",
+      "criteria": "全ての入力が設定値と一致すること。",
+      "steps": [
+        {
+          "line": 20,
+          "depth": 0,
+          "operation": "drive = lab.gpio.high if 0 else lab.gpio.low"
+        },
+        {
+          "line": 21,
+          "depth": 0,
+          "operation": "drive(\"DRIVE\")"
+        },
+        {
+          "line": 23,
+          "depth": 0,
+          "operation": "callback sample"
+        },
+        {
+          "line": 24,
+          "depth": 1,
+          "expected": "lab.gpio.read(\"SENSE\") == 0"
+        },
+        {
+          "line": 26,
+          "depth": 0,
+          "operation": "count = tp.endurance(sample, folder=evidence_dir, iterations=100, seed=42)"
+        },
+        {
+          "line": 27,
+          "depth": 0,
+          "operation": "lab.gpio.hiz(\"DRIVE\")"
+        },
+        {
+          "line": 28,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 100,
+            "description": "連続一致回数"
+          },
+          "actual_expression": "count",
+          "expected": "count == 100"
+        }
+      ],
+      "images": [],
+      "parameters": {
+        "iterations": 100,
+        "level": 0
+      },
+      "source": "tp/test_matrix.py",
+      "function": "test_tp18_gpio_matrix",
+      "line": 19
+    },
+    {
+      "id": "TP18[100,1]",
+      "requirement": [
+        "DEMO-GPIO-01",
+        "DEMO-RUN-01"
+      ],
+      "category1": "GPIO",
+      "category2": "繰り返し入力",
+      "category3": "レベル1・100回",
+      "preparation": "DUTを外しGP20をGP21に接続する。",
+      "description": "GP20を1に固定し、GP21を100回読み取る。",
+      "viewpoint": "連続動作",
+      "criteria": "全ての入力が設定値と一致すること。",
+      "steps": [
+        {
+          "line": 20,
+          "depth": 0,
+          "operation": "drive = lab.gpio.high if 1 else lab.gpio.low"
+        },
+        {
+          "line": 21,
+          "depth": 0,
+          "operation": "drive(\"DRIVE\")"
+        },
+        {
+          "line": 23,
+          "depth": 0,
+          "operation": "callback sample"
+        },
+        {
+          "line": 24,
+          "depth": 1,
+          "expected": "lab.gpio.read(\"SENSE\") == 1"
+        },
+        {
+          "line": 26,
+          "depth": 0,
+          "operation": "count = tp.endurance(sample, folder=evidence_dir, iterations=100, seed=42)"
+        },
+        {
+          "line": 27,
+          "depth": 0,
+          "operation": "lab.gpio.hiz(\"DRIVE\")"
+        },
+        {
+          "line": 28,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 100,
+            "description": "連続一致回数"
+          },
+          "actual_expression": "count",
+          "expected": "count == 100"
+        }
+      ],
+      "images": [],
+      "parameters": {
+        "iterations": 100,
+        "level": 1
+      },
+      "source": "tp/test_matrix.py",
+      "function": "test_tp18_gpio_matrix",
+      "line": 19
     }
   ]
 }

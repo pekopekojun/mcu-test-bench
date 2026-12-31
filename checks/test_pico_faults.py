@@ -53,7 +53,9 @@ def rig(monkeypatch):
     rp2 = SimpleNamespace(
         asm_pio=lambda **kw: lambda fn: fn,
         StateMachine=Engine,
-        PIO=SimpleNamespace(OUT_LOW=0, OUT_HIGH=1, SHIFT_LEFT=0, SHIFT_RIGHT=1),
+        PIO=SimpleNamespace(
+            IN_LOW=0, OUT_LOW=0, OUT_HIGH=1, SHIFT_LEFT=0, SHIFT_RIGHT=1
+        ),
     )
     monkeypatch.setitem(sys.modules, "machine", machine)
     monkeypatch.setitem(sys.modules, "rp2", rp2)
@@ -201,3 +203,28 @@ def test_bad_io_command(rig, op, args):
     with pytest.raises(ValueError):
         handle(op, args)
     assert not engines
+
+
+def test_virtual(rig):
+    from hil.bridge import Peripheral
+
+    _, engines, handle, _, pins = rig
+    v = Peripheral(
+        Bench(SimpleNamespace(call=lambda op, **kw: handle(op, kw)), lambda e: None)
+    )
+    with v.spi_slave(reply=0xA5):
+        assert engines[-1].words == [0xA5000000]
+        assert v.received() == 0
+        with pytest.raises(ValueError):
+            handle("spi_frame", {})
+    assert pins.modes[16] == (pins.IN, None)
+    for method, states in [(v.encoder, [0, 1, 3, 2]), (v.hall, [1, 5, 4, 6, 2, 3])]:
+        with method(frequency_hz=1234, reverse=True):
+            engine = engines[-1]
+            assert engine.freq == 1234 * 5 * len(states)
+            assert [
+                engine.words[0] >> (3 * i + 3) & 7 for i in range(len(states))
+            ] == states[::-1]
+            with pytest.raises(ValueError):
+                handle("gpio_write", dict(pin=12, level=1))
+        assert not engine.running

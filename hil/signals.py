@@ -20,6 +20,28 @@ def paired(starts, ends):
     return ends[indices[valid]] - starts[valid]
 
 
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Timing:
+    count: int
+    min_us: float
+    max_us: float
+    mean_us: float
+    std_us: float
+    jitter_us: float
+
+
+def stats(samples_ns):
+    v = np.asarray(samples_ns) / 1000
+    if not len(v):
+        raise RigError("No complete samples")
+    return Timing(
+        len(v), *[float(x) for x in (v.min(), v.max(), v.mean(), v.std(), np.ptp(v))]
+    )
+
+
 class Traces:
     def __init__(self, waves):
         if not waves or len({(w.samples.size, w.rate_hz) for w in waves.values()}) != 1:
@@ -29,6 +51,24 @@ class Traces:
 
     def __getitem__(self, name):
         return self.waves[name]
+
+    def measure_delay(self, trigger, response, *, repeat=1):
+        starts = edges(self[trigger])
+        ends = edges(self[response])
+        if (
+            len(starts) != len(ends)
+            or len(starts) < integer(repeat, 1, 10000000)
+            or np.any(ends < starts)
+            or np.any(ends[:-1] >= starts[1:])
+        ):
+            raise RigError("Missing, truncated or ambiguous response")
+        return stats((ends - starts) * 1e9 / self.rate_hz)
+
+    def measure_width(self, name, *, high=True):
+        return stats(self.widths_ns(name, high=high))
+
+    def measure_period(self, name):
+        return stats(np.diff(edges(self[name])) * 1e9 / self.rate_hz)
 
     def widths_ns(self, name, *, high=True):
         w = self[name]
@@ -102,6 +142,10 @@ class Traces:
 class LogicPort:
     def __init__(self, backend, mapping):
         self.backend, self.mapping, self.last = backend, mapping, None
+
+    def measure_delay(self, *, trigger, response, repeat=1, on_armed=None):
+        pair = self.capture(signals=[trigger, response], on_armed=on_armed)
+        return pair.measure_delay(str(trigger), str(response), repeat=repeat)
 
     def capture_bit(self, *, line, on_armed=None):
         self.last = None

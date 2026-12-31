@@ -24,6 +24,8 @@ Cortex-M 向け統合テスト自動化フレームワーク（Python 3.12 / pyt
 |---|---|---|---|---|
 | UART | 送受信 | 送受信 | — | 115200 bps、8N1、ASCII コマンド |
 | SPI | マスター | マスター | — | Mode 0、500 kHz、MSB first |
+| SPIスレーブ | — | 1バイト | — | [仮想センサ・Mode 0](docs/advanced.md) |
+| エンコーダ・Hall | — | AB相・3信号 | — | [PIO出力](docs/advanced.md) |
 | I²C | — | ターゲット | — | 7 bit アドレス 0x50、8 bit レジスタ。I2CTarget 必須 |
 | GPIO / ADC | — | 入出力 / ADC 3入力 | — | [Pico 自己試験](tp/test_pico_io.py) |
 | PWM / 単発パルス | — | 100 Hz～1 MHz / 1～100000 µs | — | [4本の同期出力にも対応](docs/pico_io.md) |
@@ -63,6 +65,7 @@ python -m hil.catalog
 
 | 目的 | リンク |
 |---|---|
+| ドライバ統合試験 | [時間測定・SWD拡張・仮想周辺・要求対応・連続／マトリクス試験](docs/advanced.md) |
 | MCU ごとの設定・自動実行 | [Pack 書込み、信号名、初期化、条件待ち、波形解析、レポート](docs/automation.md) |
 | 測定器を操作する | [測定器操作説明書（初期設定・操作例・トラブル対処）](docs/Instrument_Manual.md) |
 | 全体像をつかむ | [説明スライド（HTML・ダウンロードして開く）](docs/HIL_Overview.html) |

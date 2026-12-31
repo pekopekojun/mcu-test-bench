@@ -18,6 +18,7 @@ def configure(profile, path, hardware, flash):
         "pico_pins",
         "target",
         "elf",
+        "svd",
         "pack",
         "identity",
         "reset_before",
@@ -44,7 +45,7 @@ def configure(profile, path, hardware, flash):
         if "allow_flash" in device:
             raise RigError("Use --flash-fw to enable programming, never a rig file")
     if "pico_pins" in settings:
-        from .pico_io import DIGITAL, ANALOG
+        from .pico_io import ANALOG, DIGITAL
 
         pins = settings["pico_pins"]
         if not isinstance(pins, dict) or any(
@@ -65,7 +66,7 @@ def configure(profile, path, hardware, flash):
         raise RigError("Flashing requires --hardware")
     if hardware and debug:
         config = profile["devices"][debug]
-        for key in ("target", "elf", "pack", "identity"):
+        for key in ("target", "elf", "svd", "pack", "identity"):
             if key in settings:
                 config[key] = settings[key]
         if flash:
@@ -117,6 +118,17 @@ def snapshot(lab, settings, folder, reason):
                 name = "failure_" + role
                 collect(name, lambda: port.last.save(folder, name) or name + ".png")
         if "debug" in lab._providers:
+            if hasattr(lab.debug, "target") and getattr(
+                lab.debug.target, "is_halted", None
+            ):
+                collect(
+                    "core",
+                    lambda: (
+                        lab.debug.fault_context()
+                        if lab.debug.target.is_halted()
+                        else "running"
+                    ),
+                )
             for name in settings.get("failure_variables", []):
                 collect("variable." + name, lambda: lab.debug.read_variable(name))
             for name in settings.get("failure_registers", []):

@@ -1,0 +1,4 @@
+{
+  "devices":{"bridge":{"driver":"pico","port":"COM7","uid":"YOUR_PICO_UID"}},
+  "roles":{"peripheral":"bridge","uart":"bridge"}
+}

@@ -9,6 +9,9 @@ from bench import Bench, Dut, RigError, SimLink, UsbLink
 
 def pytest_addoption(parser):
     parser.addoption(
+        "--requirements-json", help="JSON array of expected requirement IDs"
+    )
+    parser.addoption(
         "--reports", action="store_true", help="Save Excel and HTML TP reports"
     )
     parser.addoption("--dut", help="Target JSON, separate from instrument rig")
@@ -92,6 +95,14 @@ def pytest_collection_modifyitems(config, items):
                 real,
                 config.getoption("flash_fw"),
             )
+            ids = config.getoption("requirements_json")
+            config.requirements = (
+                json.loads(Path(ids).read_text(encoding="utf-8-sig")) if ids else []
+            )
+            if not isinstance(config.requirements, list) or not all(
+                isinstance(v, str) and v.strip() for v in config.requirements
+            ):
+                raise ValueError("Expected JSON list of requirement IDs")
             config.flash_state = (
                 "pending" if config.getoption("flash_fw") else "disabled"
             )

@@ -65,12 +65,32 @@ class SimPico(SimLink):
     def __init__(self, family):
         super().__init__(family, "none")
         self.events = {}
+        self.virtual = None
         self.levels = {}
         self.pwm_pin = None
         self.online = False
 
     def call(self, op, **args):
+        if op == "virtual":
+            mode = args["mode"]
+            if mode == "received":
+                if self.virtual != "spi":
+                    raise RigError("Arm SPI first")
+                return None
+            if self.virtual and mode != "stop":
+                raise RigError("Peripheral busy")
+            if mode in ("ab", "hall") and self.pwm_pin in range(12, 16):
+                raise RigError("PWM active")
+            self.virtual = None if mode == "stop" else mode
+            return True
+        if self.virtual == "spi" and op in ("spi", "spi_frame"):
+            raise RigError("SPI target active")
+        if self.virtual in ("ab", "hall") and (
+            op == "sequence" or args.get("pin") in range(12, 16)
+        ):
+            raise RigError("Rotating output active")
         if op == "release":
+            self.virtual = None
             self.levels.clear()
             self.pwm_pin = None
         pin = args.get("pin")

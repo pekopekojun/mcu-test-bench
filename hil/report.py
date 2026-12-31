@@ -67,12 +67,38 @@ def tables(root):
         ]
     ]
     pictures = []
+    runs = [["TP", "乱数シード", "実行回数", "失敗回数", "失敗率 (%)", "経過 (s)"]]
+    trace = [["要求ID", "TP", "結果"]]
+    required = set(load(root / "requirements.json", []))
+    covered = set()
     for folder in sorted(root.iterdir()):
         if not (folder / "case.json").is_file():
             continue
         spec = load(folder / "case.json", {})
         key = spec["id"]
+        history = folder / "endurance.jsonl"
+        if history.is_file():
+            with history.open(encoding="utf-8") as stream:
+                last = None
+                for line in stream:
+                    if line.endswith("\n"):
+                        last = line
+            if last:
+                r = json.loads(last)
+                runs.append(
+                    [
+                        key,
+                        r["seed"],
+                        r["iteration"],
+                        r["failed"],
+                        100 * r["failed"] / r["iteration"],
+                        r["elapsed_s"],
+                    ]
+                )
         phases = events.pop(spec["nodeid"], [])
+        for req in spec.get("requirement", []) or ["未紐付け"]:
+            trace.append([req, key, outcome(phases)])
+            covered.add(req)
         reason = "\n".join(e["detail"] for e in phases if "detail" in e)
         overview.append(
             [
@@ -140,7 +166,8 @@ def tables(root):
                 "\n".join(e.get("detail", "") for e in phases),
             ]
         )
-    return overview, detail, pictures
+    trace.extend([req, "", "NOT RUN"] for req in sorted(required - covered))
+    return overview, detail, pictures, trace, runs
 
 
 def generate(root):
@@ -152,7 +179,7 @@ def generate(root):
     from openpyxl.utils import get_column_letter
 
     root = Path(root)
-    cases, detail, pictures = tables(root)
+    cases, detail, pictures, trace, runs = tables(root)
     counts = Counter(row[1] for row in cases[1:])
     title = f"Cortex-M HIL　{root.parent.name} / {root.name}"
     book = Workbook()
@@ -167,6 +194,8 @@ def generate(root):
     for label, rows, widths in [
         ("試験一覧", cases, [23, 15, 18, 21, 25, 14, 40, 40, 46, 60]),
         ("操作と判定", detail, [23, 7, 48, 29, 13, 25, 13, 13, 10, 22, 14]),
+        ("要求対応", trace, [35, 60, 20]),
+        ("連続試験", runs, [32, 18, 16, 16, 16, 20]),
     ]:
         sheet = book.create_sheet(label)
         sheet.freeze_panes = "C2"

@@ -1,5 +1,7 @@
 # USB デバッグプローブによる SWD 試験
 
+[時間測定・デバッガ・仮想周辺・要求ID・連続試験の記述例](advanced.md)
+
 | プローブ | 設定例 | PC 側の準備 |
 |---|---|---|
 | Raspberry Pi Debug Probe、CMSIS-DAP v1/v2 | [cmsisdap.json](../profiles/cmsisdap.json) | pyOCD、必要に応じて USB ドライバ |

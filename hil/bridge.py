@@ -41,6 +41,8 @@ def pico(log, *, port, uid, pins=None, reference_v=3.3):
             hw.call("release")
             b = Bridge(hw)
             roles = dict(uart=b, spi=b, pulses=b)
+            if hw.hello.get("virtual") == 1:
+                roles["peripheral"] = Peripheral(hw)
             if hw.hello.get("io") == 1:
                 roles.update(io_roles(hw, pins, reference_v))
             if hw.hello["target_i2c"]:
@@ -62,9 +64,51 @@ def simulated_bridge(log, *, family="a", pins=None, reference_v=3.3):
     b = Bridge(Bench(SimPico(family), log))
     yield dict(
         **io_roles(b.bench, pins, reference_v),
+        peripheral=Peripheral(b.bench),
         uart=b,
         spi=b,
         pulses=b,
         i2c_device=b,
         faults=FaultInjector(b.bench),
     )
+
+
+class Peripheral:
+    def __init__(self, bench):
+        self.bench = bench
+
+    @contextmanager
+    def _active(self, mode, **kw):
+        if self.bench.call("virtual", mode=mode, **kw) is not True:
+            raise RigError("Peripheral start failed")
+        try:
+            yield self
+        finally:
+            if self.bench.call("virtual", mode="stop") is not True:
+                raise RigError("Peripheral stop failed")
+
+    def spi_slave(self, *, reply):
+        from .sources import integer
+
+        return self._active("spi", reply=integer(reply, 0, 255))
+
+    def received(self):
+        from .sources import integer
+
+        v = self.bench.call("virtual", mode="received")
+        return None if v is None else integer(v, 0, 255)
+
+    def _rotate(self, mode, frequency_hz, reverse):
+        from .sources import integer
+
+        if type(reverse) is not bool:
+            raise ValueError("Expected direction flag")
+        return self._active(
+            mode, hz=integer(frequency_hz, 1000, 100000), reverse=reverse
+        )
+
+    def encoder(self, *, frequency_hz, reverse=False):
+        return self._rotate("ab", frequency_hz, reverse)
+
+    def hall(self, *, frequency_hz, reverse=False):
+        return self._rotate("hall", frequency_hz, reverse)
