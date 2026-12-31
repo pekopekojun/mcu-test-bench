@@ -2,7 +2,6 @@
 
 from time import sleep
 
-import pytest
 
 from hil import Lab, tp
 
@@ -21,4 +20,6 @@ def test_tp08_supply_reaches_3v3(lab: Lab, record):
         sleep(0.5)
         actual_v = lab.power.measure_voltage_v()
     record(voltage_v=actual_v)
-    assert actual_v == pytest.approx(3.3, abs=0.1)
+    tp.expect_range(
+        actual=actual_v, minimum=3.2, maximum=3.4, unit="V", description="電源出力電圧"
+    )

@@ -12,4 +12,8 @@ from hil import Lab, tp
 )
 def test_tp07_spi_loopback_preserves_bytes(lab: Lab):
     pattern = bytes.fromhex("00 55 AA FF 12 34")
-    assert lab.spi.transfer(pattern) == pattern
+    tp.expect_equal(
+        actual=lab.spi.transfer(pattern),
+        expected=pattern,
+        description="ループバック受信データ",
+    )

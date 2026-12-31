@@ -25,13 +25,19 @@ def test_tp10_uart_detects_bad_frame_and_recovers(
     lab: Lab, error, expected, fault_name
 ):
     lab.faults.uart_frame(value=0x55)
-    assert lab.uart.query("UART?") == "OK:55"
+    tp.expect_equal(
+        actual=lab.uart.query("UART?"), expected="OK:55", description="UART正常受信"
+    )
 
     lab.faults.uart_frame(value=0x55, error=error)
-    assert lab.uart.query("UART?") == expected
+    tp.expect_equal(
+        actual=lab.uart.query("UART?"), expected=expected, description="UARTエラー種別"
+    )
 
     lab.faults.uart_frame(value=0xA7)
-    assert lab.uart.query("UART?") == "OK:A7"
+    tp.expect_equal(
+        actual=lab.uart.query("UART?"), expected="OK:A7", description="UART復帰後の受信"
+    )
 
 
 @tp.case(
@@ -45,13 +51,21 @@ def test_tp10_uart_detects_bad_frame_and_recovers(
 )
 def test_tp11_spi_detects_early_cs_release(lab: Lab):
     lab.faults.spi_frame(data=b"\xa5\x5a")
-    assert lab.uart.query("SPI?") == "OK:A5"
+    tp.expect_equal(
+        actual=lab.uart.query("SPI?"), expected="OK:A5", description="SPI正常受信"
+    )
 
     lab.faults.spi_frame(data=b"\xa5\x5a", clock_bits=12)
-    assert lab.uart.query("SPI?") == "SHORT"
+    tp.expect_equal(
+        actual=lab.uart.query("SPI?"),
+        expected="SHORT",
+        description="クロック不足の検出",
+    )
 
     lab.faults.spi_frame(data=b"\x12\xed")
-    assert lab.uart.query("SPI?") == "OK:12"
+    tp.expect_equal(
+        actual=lab.uart.query("SPI?"), expected="OK:12", description="SPI再同期後の受信"
+    )
 
 
 @tp.case(
@@ -65,13 +79,21 @@ def test_tp11_spi_detects_early_cs_release(lab: Lab):
 )
 def test_tp12_spi_rejects_wrong_complement(lab: Lab):
     lab.faults.spi_frame(data=b"\xa5\x5a")
-    assert lab.uart.query("SPI?") == "OK:A5"
+    tp.expect_equal(
+        actual=lab.uart.query("SPI?"), expected="OK:A5", description="SPI正常受信"
+    )
 
     lab.faults.spi_frame(data=b"\xa5\x5b")
-    assert lab.uart.query("SPI?") == "BAD_DATA"
+    tp.expect_equal(
+        actual=lab.uart.query("SPI?"),
+        expected="BAD_DATA",
+        description="反転値不一致の検出",
+    )
 
     lab.faults.spi_frame(data=b"\x34\xcb")
-    assert lab.uart.query("SPI?") == "OK:34"
+    tp.expect_equal(
+        actual=lab.uart.query("SPI?"), expected="OK:34", description="SPI復帰後の受信"
+    )
 
 
 @tp.case(
@@ -85,13 +107,21 @@ def test_tp12_spi_rejects_wrong_complement(lab: Lab):
 )
 def test_tp13_i2c_rejects_reserved_sample(lab: Lab):
     lab.faults.i2c_reply(register=0x10, data=b"\x25")
-    assert lab.uart.query("SAMPLE?") == "OK:25"
+    tp.expect_equal(
+        actual=lab.uart.query("SAMPLE?"), expected="OK:25", description="センサ正常値"
+    )
 
     lab.faults.i2c_reply(register=0x10, data=b"\xff")
-    assert lab.uart.query("SAMPLE?") == "INVALID"
+    tp.expect_equal(
+        actual=lab.uart.query("SAMPLE?"), expected="INVALID", description="予約値の拒否"
+    )
 
     lab.faults.i2c_reply(register=0x10, data=b"\x37")
-    assert lab.uart.query("SAMPLE?") == "OK:37"
+    tp.expect_equal(
+        actual=lab.uart.query("SAMPLE?"),
+        expected="OK:37",
+        description="予約値受信後の復帰",
+    )
 
 
 @tp.case(
@@ -105,9 +135,21 @@ def test_tp13_i2c_rejects_reserved_sample(lab: Lab):
 )
 def test_tp14_i2c_recovers_after_address_nack(lab: Lab):
     lab.faults.i2c_reply(register=0x10, data=b"\x42")
-    assert lab.uart.query("SAMPLE?") == "OK:42"
+    tp.expect_equal(
+        actual=lab.uart.query("SAMPLE?"),
+        expected="OK:42",
+        description="応答停止前の受信",
+    )
 
     with lab.faults.i2c_address_nack():
-        assert lab.uart.query("SAMPLE?") == "NACK"
+        tp.expect_equal(
+            actual=lab.uart.query("SAMPLE?"),
+            expected="NACK",
+            description="アドレスNACK検出",
+        )
 
-    assert lab.uart.query("SAMPLE?") == "OK:42"
+    tp.expect_equal(
+        actual=lab.uart.query("SAMPLE?"),
+        expected="OK:42",
+        description="応答再開後の受信",
+    )

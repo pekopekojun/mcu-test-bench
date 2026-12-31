@@ -1,7 +1,5 @@
 """波形発生器の出力をアナログ入力とロジアナの入力へ分岐して接続する。"""
 
-import pytest
-
 from hil import Lab, tp
 
 
@@ -23,8 +21,20 @@ def test_tp01_scope_measures_16khz_25_percent_pwm(lab: Lab, evidence_dir, record
     record(
         frequency_hz=pwm.frequency_hz, duty_percent=pwm.duty_percent, cycles=pwm.cycles
     )
-    assert pwm.frequency_hz == pytest.approx(16_000, rel=0.01)
-    assert pwm.duty_percent == pytest.approx(25, abs=1)
+    tp.expect_range(
+        actual=pwm.frequency_hz,
+        minimum=15840,
+        maximum=16160,
+        unit="Hz",
+        description="PWM周波数",
+    )
+    tp.expect_range(
+        actual=pwm.duty_percent,
+        minimum=24,
+        maximum=26,
+        unit="%",
+        description="PWMデューティ比",
+    )
 
 
 @tp.case(
@@ -43,7 +53,13 @@ def test_tp02_logic_detects_10khz_clock(lab: Lab, evidence_dir, record):
     clock.save(evidence_dir, "logic_clock", caption="DIO0のクロック波形")
     frequency_hz = clock.pwm(threshold=0.5).frequency_hz
     record(frequency_hz=frequency_hz)
-    assert frequency_hz == pytest.approx(10_000, rel=0.01)
+    tp.expect_range(
+        actual=frequency_hz,
+        minimum=9900,
+        maximum=10100,
+        unit="Hz",
+        description="クロック周波数",
+    )
 
 
 @tp.case(
@@ -62,4 +78,6 @@ def test_tp03_scope_reads_half_of_3v3(lab: Lab, evidence_dir, record):
     voltage.save(evidence_dir, "dc_level", caption="オシロの直流入力波形")
     mean_v = float(voltage.samples.mean())
     record(mean_v=mean_v)
-    assert mean_v == pytest.approx(1.65, abs=0.05)
+    tp.expect_range(
+        actual=mean_v, minimum=1.6, maximum=1.7, unit="V", description="直流平均電圧"
+    )

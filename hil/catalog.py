@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from . import tp
+from .expectations import encode, validate_range
 
 
 def variants(fn):
@@ -54,11 +55,46 @@ def steps(body, source, params, depth=0):
             text = "".join(lines)
         return text
 
+    def condition(call):
+        op = ast.unparse(call.func).removeprefix("tp.expect_")
+        args = {kw.arg: kw.value for kw in call.keywords}
+        required = {"description", "actual"} | (
+            {"expected"} if op == "equal" else {"minimum", "maximum"}
+        )
+        if (
+            call.args
+            or len(args) != len(call.keywords)
+            or not required <= args.keys() <= required | {"unit"}
+        ):
+            raise ValueError("Invalid check arguments")
+        actual = render(args.pop("actual"))
+        options = dict(operator=op, unit="")
+        for key, node in args.items():
+            try:
+                value = ast.literal_eval(render(node))
+            except ValueError:
+                if key != "expected":
+                    raise ValueError(f"Use a literal for {key}") from None
+                value = {"expression": render(node)}
+            options[key] = encode(value)
+        if op == "range":
+            validate_range(options["minimum"], options["maximum"])
+            expr = f"{options['minimum']} <= {actual} <= {options['maximum']}"
+        else:
+            expr = f"{actual} == {render(args['expected'])}"
+        return dict(check=options, actual_expression=actual, expected=expr)
+
     for stmt in body:
         row = {"line": stmt.lineno, "depth": depth}
         nested = []
         if isinstance(stmt, ast.Assert):
             row["expected"] = render(stmt.test)
+        elif (
+            isinstance(stmt, ast.Expr)
+            and isinstance(stmt.value, ast.Call)
+            and ast.unparse(stmt.value.func) in ("tp.expect_equal", "tp.expect_range")
+        ):
+            row.update(condition(stmt.value))
         elif isinstance(stmt, ast.With):
             row["operation"] = "with " + ", ".join(
                 render(i.context_expr) for i in stmt.items

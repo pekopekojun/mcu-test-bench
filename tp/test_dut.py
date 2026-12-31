@@ -13,9 +13,15 @@ from hil import Lab, tp
     viewpoint="不正要求を拒否しても次の要求を処理できること。",
 )
 def test_tp04_uart_recovers_after_invalid_command(lab: Lab):
-    assert lab.uart.query("PING") == "PONG"
-    assert lab.uart.query("BAD!") == "ERR"
-    assert lab.uart.query("PING") == "PONG"
+    tp.expect_equal(
+        actual=lab.uart.query("PING"), expected="PONG", description="初回応答"
+    )
+    tp.expect_equal(
+        actual=lab.uart.query("BAD!"), expected="ERR", description="不正コマンド拒否"
+    )
+    tp.expect_equal(
+        actual=lab.uart.query("PING"), expected="PONG", description="復帰後の応答"
+    )
 
 
 @tp.case(
@@ -28,10 +34,16 @@ def test_tp04_uart_recovers_after_invalid_command(lab: Lab):
     viewpoint="初期値と入力後の値を比較し、取りこぼしを検出する。",
 )
 def test_tp05_timer_counts_all_16_rising_edges(lab: Lab):
-    assert lab.uart.query("CLR") == "OK"
-    assert lab.uart.query("COUNT?") == "0"
+    tp.expect_equal(
+        actual=lab.uart.query("CLR"), expected="OK", description="カウンタクリア"
+    )
+    tp.expect_equal(
+        actual=lab.uart.query("COUNT?"), expected="0", description="初期カウント"
+    )
     lab.pulses.send(frequency_hz=16_000, count=16)
-    assert lab.uart.query("COUNT?") == "16"
+    tp.expect_equal(
+        actual=lab.uart.query("COUNT?"), expected="16", description="入力後のカウント"
+    )
 
 
 @tp.case(
@@ -45,5 +57,13 @@ def test_tp05_timer_counts_all_16_rising_edges(lab: Lab):
 )
 def test_tp06_i2c_read_succeeds_after_address_nack(lab: Lab):
     lab.i2c_device.set_register(0x10, 0x5A)
-    assert lab.uart.query("RD 51 10") == "NACK"
-    assert lab.uart.query("RD 50 10") == "5A"
+    tp.expect_equal(
+        actual=lab.uart.query("RD 51 10"),
+        expected="NACK",
+        description="未接続アドレスの応答",
+    )
+    tp.expect_equal(
+        actual=lab.uart.query("RD 50 10"),
+        expected="5A",
+        description="正常アドレスの読出し",
+    )

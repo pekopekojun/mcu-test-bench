@@ -9,6 +9,7 @@ import pytest
 from hil import DRIVERS, connect
 from hil.api import ROLES
 from hil.catalog import case_id
+from hil.expectations import recording
 from hil.images import check_images
 
 
@@ -90,3 +91,10 @@ def pytest_runtest_call(item):
     if invalid:
         pytest.fail("Missing or invalid image evidence: " + ", ".join(invalid))
     return result
+
+
+@pytest.fixture(autouse=True)
+def capture_checks(request, evidence_dir):
+    params = request.node.callspec.params if hasattr(request.node, "callspec") else {}
+    with recording(evidence_dir, case_id(request.function.tp_case.id, params)):
+        yield

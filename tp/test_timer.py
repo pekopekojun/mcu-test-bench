@@ -1,7 +1,5 @@
 """GP10 → DUT タイマ入力。入力端子から GP11 とロジアナ DIO1 に分岐。"""
 
-import pytest
-
 from hil import Lab, tp
 
 
@@ -15,8 +13,12 @@ from hil import Lab, tp
     viewpoint="入力波形とMCU計数値を照合し、刺激側の不具合を区別する。",
 )
 def test_tp09_timer_and_logic_see_the_same_16_pulses(lab: Lab, evidence_dir, record):
-    assert lab.uart.query("CLR") == "OK"
-    assert lab.uart.query("COUNT?") == "0"
+    tp.expect_equal(
+        actual=lab.uart.query("CLR"), expected="OK", description="カウンタクリア"
+    )
+    tp.expect_equal(
+        actual=lab.uart.query("COUNT?"), expected="0", description="初期カウント"
+    )
 
     def send_16_pulses():
         lab.pulses.send(frequency_hz=16_000, count=16)
@@ -26,6 +28,16 @@ def test_tp09_timer_and_logic_see_the_same_16_pulses(lab: Lab, evidence_dir, rec
     count_from_mcu = int(lab.uart.query("COUNT?"))
 
     record(logic_edges=trace.rising_edges, mcu_count=count_from_mcu)
-    assert trace.rising_edges == 16
-    assert trace.pwm(threshold=0.5).frequency_hz == pytest.approx(16_000, rel=0.01)
-    assert count_from_mcu == trace.rising_edges
+    tp.expect_equal(actual=trace.rising_edges, expected=16, description="入力エッジ数")
+    tp.expect_range(
+        actual=trace.pwm(threshold=0.5).frequency_hz,
+        minimum=15840,
+        maximum=16160,
+        unit="Hz",
+        description="入力周波数",
+    )
+    tp.expect_equal(
+        actual=count_from_mcu,
+        expected=trace.rising_edges,
+        description="MCUとロジアナの計数一致",
+    )
