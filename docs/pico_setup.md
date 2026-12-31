@@ -4,7 +4,7 @@
 
 ## 1. PC だけで試す
 
-このファイルのあるディレクトリで実行。Python 3.10 以降を想定。Windows では仮想環境の python を直接指定できる。
+リポジトリ直下で実行。Python 3.10 以降を想定。Windows では仮想環境の python を直接指定できる。
 
 ```powershell
 py -3 -m venv .venv

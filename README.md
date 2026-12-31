@@ -55,6 +55,7 @@ python -m hil.catalog
 
 | 目的 | リンク |
 |---|---|
+| 測定器を操作する | [測定器操作説明書（初期設定・操作例・トラブル対処）](docs/Instrument_Manual.md) |
 | 全体像をつかむ | [説明スライド（HTML・ダウンロードして開く）](docs/HIL_Overview.html) |
 | 機器を接続・追加する | [配線・ドライバ](docs/instruments.md) ／ [Pico セットアップ・従来の試験](docs/pico_setup.md) |
 | テストを作成する | [AI 向け指示書](docs/AI_TP_Guide.md) ／ [TP の書き方](docs/tp_authoring.md) ／ [共通 API](hil/api.py) |
