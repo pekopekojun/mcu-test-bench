@@ -35,7 +35,7 @@ python -m pytest -v tp/test_faults.py --rig=profiles/faults.local.json --hardwar
 
 [API](../hil/api.py) の lab.faults を使用する。UART は1回1バイト。SPI は1〜4バイトの先頭から指定ビット数を送る。通常 SPI とピンを共用する。I²C は任意の連続レジスタ値を設定できる。i2c_address_nack() はターゲットを停止してバスを解放し、ブロック終了時に内容を保って再開する。切替はバスが空いている時に行い、停止中は別 API からレジスタを設定しない。データ途中の NACK や SDA 固着は対象外。
 
-パルスは PIO SM0、UART 注入は SM1、SPI 注入は SM2 を使う。USB コマンドは逐次実行する。初回は AD3 等で UART のパリティと停止位置、SPI の /CS 内の立上り数、I²C のアドレス直後の ACK ビットを実測する。複数バスの同時負荷には追加の Pico を検討する。厳密な同期には共通のハードウェアトリガが別途必要。
+[Pico 2 の PIO 割当](pico_setup.md#pico-setup)を参照。USB コマンドは逐次実行する。初回は AD3 等で UART のパリティと停止位置、SPI の /CS 内の立上り数、I²C のアドレス直後の ACK ビットを実測する。複数バスの同時負荷には追加の Pico を検討する。厳密な同期には共通のハードウェアトリガが別途必要。
 
 ## CAN / CAN FD の拡張案（未実装）
 

@@ -9,8 +9,8 @@
 | デジタル信号を測る | Saleae Logic 8 ＋ AD3 または Pico | [ロジアナ](#logic8) |
 | 電圧を設定して読み戻す | RIGOL DP832 / DP832A | [電源単体](#power) |
 | USB HID で電源を操作する | ALIENTEK DP100 | [DP100 単体](#dp100) |
-| 通信・パルスを試す | Pico / Pico 2、必要に応じて DUT | [通信・異常注入](#pico) |
-| GPIO・ADC・PWM を使う | Pico / Pico 2 | [入出力とシーケンス](pico_io.md) |
+| 通信・パルスを試す | Pico 2、必要に応じて DUT | [通信・異常注入](#pico) |
+| GPIO・ADC・PWM を使う | Pico 2 | [入出力とシーケンス](pico_io.md) |
 | 相補 PWM・応答時間を測る | AD3 または Logic 8 | [相補 PWM](automation.md) ／ [応答時間](advanced.md) |
 | FW を書き込む | CMSIS-DAP / J-Link | [Pack 書込み](automation.md) |
 | SWD で CPU・RAM を読む | CMSIS-DAP / J-Link | [TP15 接続手順](debug.md) |
@@ -198,7 +198,7 @@ Copy-Item profiles/dp100.json profiles/dp100.local.json
 
 <a id="pico"></a>
 
-## 6　Pico で通信とパルスを操作する
+## 6　Pico 2 で通信とパルスを操作する
 
 1. [Pico の初期設定](pico_setup.md#pico-setup) に従い、専用ボードへ main.py を転送して再起動します。既存ファイルの上書きに注意してください。
 2. シリアル端末を閉じ、実際のポートで UID を確認します。

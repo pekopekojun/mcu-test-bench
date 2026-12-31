@@ -1,4 +1,4 @@
-# Pico / Pico 2 の GPIO・PWM・ADC・シーケンス
+# Pico 2 の GPIO・PWM・ADC・シーケンス
 
 [Pico側 MicroPython](../pico/main.py) ／ [PC側 API](../hil/pico_io.py) ／ [TP17](../tp/test_pico_io.py)
 
@@ -31,7 +31,7 @@ TP17 は Low / High を GPIO と ADC で確認する。実機なしなら `pytho
 | 単発パルス | 同上 | High 1～100000 µs、終了後 Low |
 | 連続 PWM | 同上 | 1出力、100 Hz～1 MHz、Duty 1～99 %、整数指定 |
 | ADC | 26～28 | 単発、0～65535 に換算。電圧は rig の reference_v（既定 3.3 V）から計算 |
-| シーケンス | 12～15 全4本 | 1～4状態、各1～20000 µs、整数指定 |
+| シーケンス | 12～15 全4本 | 1～1024状態、各1～20000 µs、整数指定 |
 
 ```python
 lab.gpio.high("DRIVE")
@@ -66,5 +66,5 @@ seq.run()
 ```
 
 - wait_us までの変更を同時に反映する。最後に待ち時間を省いた変更も1状態（1 µs）として数える。終了後は最終レベルを保持する。
-- 単発パルスとシーケンスは PIO の SM4 へ全データを先に設定する。PC からの開始時刻と終了応答には USB 等の遅延がある。出力の精度は実機で確認する。
+- 単発は SM5、シーケンスは SM4。全ステップを USB で一括送信し、Pico 2 の RAM から DMA で PIO に転送する。最大 20.48 秒。実行中は次の USB コマンドを処理しない。PC からの開始時刻と終了応答には USB 等の遅延がある。出力の精度は実機で確認する。
 - 従来の GP10 の指定個数出力は lab.pulses.send を使用する。別の役割を併用する場合は [接続設定](../profiles/pico_io.json) の roles に同じ bridge を指定する。

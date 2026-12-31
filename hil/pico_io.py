@@ -84,8 +84,8 @@ class Sequence:
         self.dirty = True
 
     def wait_us(self, duration):
-        if len(self.steps) >= 4:
-            raise ValueError("At most four bank states")
+        if len(self.steps) >= 1024:
+            raise ValueError("At most 1024 bank states")
         self.steps.append((self.mask, integer(duration, 1, 20000)))
         self.dirty = False
 

@@ -1,4 +1,4 @@
-"""Inventory only. --pico PORT sends one API v1 hello to the specified Pico."""
+"""Inventory only. --pico PORT sends one Pico 2 API v2 hello to the specified Pico."""
 
 import argparse
 from contextlib import closing

@@ -1,4 +1,5 @@
-"""MicroPython rp2 (v1.27 API). Logic-level bench only, no power stage attached."""
+"""Pico 2 (RP2350, Arm MicroPython), USB test bridge v2."""
+from array import array
 import binascii
 import json
 import machine
@@ -6,6 +7,18 @@ from machine import Pin, UART, SPI
 import rp2
 import sys
 import time
+
+def check_board(build):
+    if build != "RPI_PICO2":
+        raise RuntimeError("Use Raspberry Pi Pico 2 with RPI_PICO2 Arm MicroPython")
+    return build
+
+# Check before release() or any peripheral setup. Host tests import without serving.
+if __name__ == "__main__":
+    check_board(getattr(sys.implementation, "_build", None))
+    rp2.PIO(2)
+    if not hasattr(rp2, "DMA"):
+        raise RuntimeError("rp2.DMA required")
 
 uart = spi = cs = target = sm = None
 mem = bytearray(256)
@@ -43,30 +56,39 @@ def one_pulse():
 
 @rp2.asm_pio(out_init=(rp2.PIO.OUT_LOW,) * 4, out_shiftdir=rp2.PIO.SHIFT_RIGHT)
 def timed_bank():
-    wrap_target()
+    pull(block)
+    mov(y, osr)
+    label("next_word")
     pull(block)
     out(pins, 4)
     out(x, 28)
     label("hold")
     jmp(x_dec, "hold")
-    mov(isr, null)
-    push(block)
-    wrap()
+    jmp(y_dec, "next_word") [1]
+    push(block)  # Only signal after the last dwell, never stall on RX mid-sequence.
 
-def run_words(engine, words):
-    # Preload the entire TX FIFO before enabling SM4. One RX token per step.
+def run_words(engine, words, duration_us=0):
+    # SM4 on PIO1 uses TX DREQ 8. Keep the array alive until DMA is closed.
+    dma = None
     try:
-        for word in words:
-            engine.put(word)
+        if duration_us:
+            dma = rp2.DMA()
+            ctrl = dma.pack_ctrl(size=2, inc_read=True, inc_write=False, treq_sel=8)
+            dma.config(read=words, write=engine, count=len(words), ctrl=ctrl, trigger=True)
+        else:
+            engine.put(words[0])
         start = time.ticks_ms()
         engine.active(1)
-        for _ in words:
-            while not engine.rx_fifo():
-                if time.ticks_diff(time.ticks_ms(), start) > 200:
-                    raise RuntimeError("timing timeout")
-            engine.get()
+        while not engine.rx_fifo():
+            if time.ticks_diff(time.ticks_ms(), start) > 200 + duration_us//1000:
+                raise RuntimeError("timing timeout")
+        engine.get()
+        if dma is not None and (dma.count or dma.unpack_ctrl(dma.ctrl)["ahb_err"]):
+            raise RuntimeError("sequence DMA failed")
     finally:
         engine.active(0)
+        if dma is not None:
+            dma.close()
 
 def check_int(value, low, high):
     if type(value) is not int or not low <= value <= high:
@@ -84,13 +106,16 @@ def io_command(op, args):
     global pwm, pwm_pin
     if op == "sequence":
         steps = args["steps"]
-        if not 1 <= len(steps) <= 4 or pwm_pin in BANK:
+        if not 1 <= len(steps) <= 1024 or pwm_pin in BANK:
             raise ValueError("invalid sequence or PWM active")
         # From OUT pins to next OUT pins: X+6 ticks at 8 MHz.
-        words = [((check_int(us, 1, 20000)*8-6) << 4) | check_int(mask, 0, 15)
-                 for mask, us in steps]
+        words = array("I", [len(steps)-1])
+        duration = 0
+        for mask, us in steps:
+            duration += check_int(us, 1, 20000)
+            words.append(((us*8-6) << 4) | check_int(mask, 0, 15))
         engine = rp2.StateMachine(4, timed_bank, freq=8000000, out_base=Pin(12))
-        run_words(engine, words)
+        run_words(engine, words, duration)
         for i in range(4):
             Pin(12+i, Pin.OUT, value=(words[-1] >> i) & 1)
         return True
@@ -122,14 +147,14 @@ def io_command(op, args):
         pwm = machine.PWM(Pin(pin), freq=hz, duty_u16=(65535*duty+50)//100)
     elif op == "pulse":
         width = check_int(args["width_us"], 1, 100000)
-        engine = rp2.StateMachine(4, one_pulse, freq=2000000, set_base=Pin(pin))
+        engine = rp2.StateMachine(5, one_pulse, freq=2000000, set_base=Pin(pin))
         run_words(engine, [width*2-2])
         Pin(pin, Pin.OUT, value=0)
     else:
         raise ValueError("invalid IO command")
     return True
 
-# SM3: five ticks per state including wrap. GP12..14 are a dedicated bank.
+# SM8: five ticks per state including wrap. GP12..14 are a dedicated bank.
 @rp2.asm_pio(out_init=(rp2.PIO.OUT_LOW,)*3, out_shiftdir=rp2.PIO.SHIFT_RIGHT)
 def rotating():
     pull(block)
@@ -146,7 +171,7 @@ def rotating():
     jmp("state") [2]
     wrap()
 
-# SM5: one Mode 0 frame. Dedicated bus only, CS17 SCK18 MOSI19 MISO16.
+# SM9: one Mode 0 frame. Dedicated bus only, CS17 SCK18 MOSI19 MISO16.
 @rp2.asm_pio(out_init=rp2.PIO.IN_LOW, set_init=rp2.PIO.IN_LOW,
              out_shiftdir=rp2.PIO.SHIFT_LEFT, in_shiftdir=rp2.PIO.SHIFT_LEFT)
 def spi_target():
@@ -193,7 +218,7 @@ def peripheral(args):
         word=check_int(args["reply"],0,255)<<24
         for n in (16,17,18,19):
             Pin(n,Pin.IN,None)
-        virtual=rp2.StateMachine(5,spi_target,freq=20000000,
+        virtual=rp2.StateMachine(9,spi_target,freq=20000000,
             out_base=Pin(16),set_base=Pin(16),in_base=Pin(19))
     elif mode in ("ab","hall"):
         if pwm_pin in BANK:
@@ -205,7 +230,7 @@ def peripheral(args):
         for i,v in enumerate(states):
             word |= v << (3*i+3)
         hz=check_int(args["hz"],1000,100000)
-        virtual=rp2.StateMachine(3,rotating,freq=hz*len(states)*5,out_base=Pin(12))
+        virtual=rp2.StateMachine(8,rotating,freq=hz*len(states)*5,out_base=Pin(12))
     else:
         raise ValueError("unknown peripheral")
     virtual_mode=mode
@@ -247,7 +272,7 @@ def burst(hz, count):
         sm.active(0)
     out_pin = Pin(10, Pin.OUT, value=0)
     feedback = Pin(11, Pin.IN, Pin.PULL_DOWN)
-    sm = rp2.StateMachine(0, pulse_feedback, freq=10*hz,
+    sm = rp2.StateMachine(6, pulse_feedback, freq=10*hz,
                           set_base=out_pin, in_base=feedback)
     try:
         sm.put(count-1)
@@ -408,7 +433,7 @@ def register(reg, value):
 
 def handle(op, args):
     if op == "hello":
-        return {"api": 1, "uid": binascii.hexlify(machine.unique_id()).decode(),
+        return {"api": 2, "build": "RPI_PICO2", "uid": binascii.hexlify(machine.unique_id()).decode(),
                 "virtual": 1, "io": 1, "faults": 1, "target_i2c": hasattr(machine, "I2CTarget")}
     if op=="virtual":
         return peripheral(args)

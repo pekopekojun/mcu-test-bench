@@ -13,11 +13,13 @@ python -m pytest -v tp --reports
 
 ## 対応機器
 
+信号生成・通信治具は **Pico 2 無印（Arm 版 MicroPython）専用**。従来の設定名 `pico` は共通。旧版から移行する場合は [main.py を更新](docs/pico_setup.md#pico-setup)する。
+
 | 機器 | 用途 | 手順 |
 |---|---|---|
 | Digilent Analog Discovery 3 | オシロ・ロジアナ・波形生成・通信 | [AD3](docs/Instrument_Manual.md#ad3) |
 | Saleae Logic 8 | D0～D7 同時取得・波形解析 | [Logic 2](docs/logic8.md) |
-| Raspberry Pi Pico / Pico 2 | 通信・異常注入・GPIO・ADC・PIO | [MicroPython](docs/pico_setup.md#pico-setup) ／ [ソース](pico/main.py) |
+| Raspberry Pi Pico 2 | 通信・異常注入・GPIO・ADC・PIO | [MicroPython](docs/pico_setup.md#pico-setup) ／ [ソース](pico/main.py) |
 | CMSIS-DAP（Raspberry Pi Debug Probe 等） / SEGGER J-Link | SWD・RAM 操作・ブレークポイント・FW 書込み | [接続](docs/debug.md) ／ [Pack](docs/automation.md) |
 | RIGOL DHO802・804・812・814・914・924・914S・924S | オシロ波形取得 | [USB VISA](docs/Instrument_Manual.md#dho) |
 | RIGOL DP832 / DP832A | 電圧・電流制限・出力・電圧読出し | [USB VISA](docs/Instrument_Manual.md#power) |
@@ -33,7 +35,7 @@ python -m pytest -v tp --reports
 | SPI | マスター、Mode 0 | マスター・[スレーブ](docs/advanced.md)、Mode 0 ／ [異常送信](docs/faults.md) | — |
 | I²C | — | ターゲット 0x50・[NACK](docs/faults.md)（I2CTarget 必須） | — |
 | GPIO・ADC | — | [入出力・ADC 3入力](docs/pico_io.md) | — |
-| 波形生成 | 矩形波・DC | [PWM・単発・同期出力](docs/pico_io.md)・[指定数パルス](tp/test_timer.py) | — |
+| 波形生成 | 矩形波・DC | [PWM・単発・同期出力（最大1,024状態）](docs/pico_io.md)・[指定数パルス](tp/test_timer.py) | — |
 | 回転信号 | — | [AB相・Hall](docs/advanced.md) | — |
 | [相補 PWM](tp/test_complementary.py)・[応答時間](docs/advanced.md) | 同時取得 | — | 同時取得 |
 

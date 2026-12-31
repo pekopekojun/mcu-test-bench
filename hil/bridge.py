@@ -1,4 +1,4 @@
-"""Pico API v1. Existing firmware and its independent feedback checks are retained."""
+"""Pico 2 Arm bridge v2. The profile driver remains pico."""
 
 from contextlib import contextmanager
 

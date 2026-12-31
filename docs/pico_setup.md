@@ -1,4 +1,4 @@
-# Pico の初期設定と DUT の接続
+# Pico 2 の初期設定と DUT の接続
 
 [通信試験](Instrument_Manual.md#pico) ／ [GPIO・ADC・PWM](pico_io.md) ／ [仮想周辺](advanced.md) ／ [Pico 本体のソース](../pico/main.py)
 
@@ -6,15 +6,27 @@
 
 ## 1. MicroPython の転送
 
-**3.3 V 系の試験用。実機未確認。** まず DUT、負荷、電力段を外す。専用の試験用 Pico / Pico 2 に、ボード対応の MicroPython（v1.27.0 の API を参照）を用意する。既存 main.py を上書きするため空の試験用ボードを使う。COM7 は例。ポートを占有するシリアル端末を閉じる。
+**3.3 V 系の試験用。実機未確認。** まず DUT、負荷、電力段を外す。試験用の Pico 2 無印に [公式 Arm 版 MicroPython](https://micropython.org/download/RPI_PICO2/)（v1.27.0 を基準）を用意する。初代、2 W、RISC-V 版は対象外。別機器の CMSIS-DAP プローブにはこの制限は適用しない。
+
+**旧版からの移行**　PC と main.py は同じ版に揃える。既存 main.py を上書きするので必要なファイルを退避する。profiles/ の driver 名は pico のまま。COM7 は例。ポートを占有するシリアル端末を閉じる。
 
 ```powershell
 python -m pip install mpremote
 python -m serial.tools.list_ports -v
+python -m mpremote connect COM7 exec "import sys,rp2; print(sys.implementation._build, rp2.PIO(2), rp2.DMA)"
+# RPI_PICO2 と PIO・DMA が表示されることを確認してから転送
 python -m mpremote connect COM7 fs cp pico/main.py :main.py
 ```
 
-USB を抜き、[試験別の配線](instruments.md)を確認する。再接続すると main.py が自動起動する。
+USB を抜き、[試験別の配線](instruments.md)を確認する。再接続すると main.py が自動起動する。`python -m hil.identify --pico COM7` で api が 2、build が RPI_PICO2 であることを確認する。uid を設定ファイルに転記する。
+
+| PIO | SM（通し番号） | 用途 |
+|---|---|---|
+| PIO0 | 1、2 | UART・SPI 異常送信 |
+| PIO1 | 4、5、6 | DMA シーケンス・単発パルス・GP10 帰還付きパルス |
+| PIO2 | 8、9 | AB／Hall・SPI スレーブ |
+
+端子割当は従来と同じ。仮想周辺の各モードは排他。
 
 ### 任意の単体確認（従来の --bench）
 

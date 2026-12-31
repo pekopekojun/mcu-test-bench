@@ -17,7 +17,7 @@ class UsbLink:
         packet = {"seq": self.seq, "op": op, "args": args}
         wire = b"@" + json.dumps(packet, separators=(",", ":")).encode() + b"\n"
         self.io.write(wire)
-        deadline = time.monotonic() + 2
+        deadline = time.monotonic() + (25 if op == "sequence" else 2)
         data = bytearray()
         while time.monotonic() < deadline:
             data.extend(self.io.read_until(b"\n", 512))
@@ -47,7 +47,7 @@ class SimLink:
 
     def call(self, op, **a):
         if op == "hello":
-            return {"api": 1, "uid": "sim-" + self.family, "target_i2c": True}
+            return {"api": 2, "build": "RPI_PICO2", "uid": "sim-" + self.family, "target_i2c": True}
         if op == "release":
             self.mem.clear()
             return True
@@ -99,8 +99,8 @@ class Bench:
         self.link = link
         self.log = log
         self.hello = self.call("hello")
-        if self.hello["api"] != 1:
-            raise RigError("Unsupported bridge API")
+        if self.hello.get("api") != 2 or self.hello.get("build") != "RPI_PICO2":
+            raise RigError("Expected Pico 2 Arm bridge v2. Update pico/main.py.")
 
     def call(self, op, **args):
         event = {"op": op, "args": args, "host_ns": time.time_ns()}

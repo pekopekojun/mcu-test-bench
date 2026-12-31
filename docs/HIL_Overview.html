@@ -6,7 +6,7 @@
 <p>対象は Cortex-M0～M33 クラスを想定。ボードごとに配線と診断処理を用意する。</p><footer>開発・評価担当者向け　｜　PC上で模擬検証済み。実機動作は未確認。</footer></section><section><header>CORTEX-M HIL　 /　 SYSTEM<b>02　/　08</b></header><h1>試験手順と機器の設定を分ける</h1>
 <div class="band">PC　｜　pytest が TP（テストプログラム）を実行</div>
 <center>↓　共通 API と接続設定（プロファイル）　↓</center>
-<div class="grid"><article><em>AD3</em><h2>波形の生成・観測</h2>発生器、オシロ、ロジアナとして使用。</article><article><em>Raspberry Pi Pico</em><h2>通信・パルス</h2>UART、SPI、I²C、異常注入、パルス生成。</article><article><em>RIGOL</em><h2>追加の測定器</h2>DHO800/900 で波形取得。DP832系で電源制御。</article></div>
+<div class="grid"><article><em>AD3</em><h2>波形の生成・観測</h2>発生器、オシロ、ロジアナとして使用。</article><article><em>Raspberry Pi Pico 2</em><h2>通信・パルス</h2>UART、SPI、I²C、異常注入、パルス生成。</article><article><em>RIGOL</em><h2>追加の測定器</h2>DHO800/900 で波形取得。DP832系で電源制御。</article></div>
 <center>↓　試験ごとに必要な信号線を接続　↓</center>
 <div class="band">DUT（試験対象）　｜　MCU ボードと評価対象のファームウェア</div><footer>機器の単体試験では DUT を外す。CAN / CAN FD の制御は今後の拡張候補。</footer></section><section><header>CORTEX-M HIL　 /　 TEST DESIGN<b>03　/　08</b></header><h1>TP を読むときの五つの問い</h1>
 <table><tr><th>問い</th><th>コード上の項目</th><th>TP11 の例</th></tr>

@@ -50,7 +50,29 @@ def rig(monkeypatch):
         unique_id=lambda: b"mock",
         I2CTarget=lambda bus, **kw: SimpleNamespace(**kw, deinit=lambda: None),
     )
+
+    class DMA:
+        count = 0
+        ctrl = 8
+
+        def pack_ctrl(self, **kwargs):
+            assert kwargs == dict(size=2, inc_read=True, inc_write=False, treq_sel=8)
+            return 8
+
+        def config(self, read, write, count, ctrl, trigger):
+            assert len(read) == count and read.itemsize == 4 and ctrl == 8 and trigger
+            assert write.index == 4
+            write.words.extend(read)
+            self.engine = write
+
+        def unpack_ctrl(self, ctrl):
+            return {"ahb_err": False}
+
+        def close(self):
+            self.engine.closed = True
+
     rp2 = SimpleNamespace(
+        DMA=DMA,
         asm_pio=lambda **kw: lambda fn: fn,
         StateMachine=Engine,
         PIO=SimpleNamespace(
@@ -164,8 +186,13 @@ def test_pico_io_dispatch(rig):
         seq.low("B")
     seq.run()
     assert engines[-1].freq == 8_000_000
-    assert engines[-1].words == [34, 1187, 546, 32]
+    assert engines[-1].words == [3, 34, 1187, 546, 32]
+    assert engines[-1].closed
     assert all(pins.modes[n] == (pins.OUT, 0) for n in range(12, 16))
+    for _ in range(1020):
+        seq.wait_us(1)
+    seq.run()
+    assert engines[-1].words[0] == 1023
     with pytest.raises(ValueError):
         seq.wait_us(1)
     machine = handle.__globals__["machine"]
@@ -195,7 +222,7 @@ def test_pico_io_dispatch(rig):
         ("pwm_start", {"pin": 2, "hz": 0, "duty": 50}),
         ("adc", {"pin": 2}),
         ("sequence", {"steps": [(16, 1)]}),
-        ("sequence", {"steps": [(1, 5)] * 5}),
+        ("sequence", {"steps": [(1, 5)] * 1025}),
     ],
 )
 def test_bad_io_command(rig, op, args):
@@ -213,6 +240,7 @@ def test_virtual(rig):
         Bench(SimpleNamespace(call=lambda op, **kw: handle(op, kw)), lambda e: None)
     )
     with v.spi_slave(reply=0xA5):
+        assert engines[-1].index == 9
         assert engines[-1].words == [0xA5000000]
         assert v.received() == 0
         with pytest.raises(ValueError):
@@ -221,6 +249,7 @@ def test_virtual(rig):
     for method, states in [(v.encoder, [0, 1, 3, 2]), (v.hall, [1, 5, 4, 6, 2, 3])]:
         with method(frequency_hz=1234, reverse=True):
             engine = engines[-1]
+            assert engine.index == 8
             assert engine.freq == 1234 * 5 * len(states)
             assert [
                 engine.words[0] >> (3 * i + 3) & 7 for i in range(len(states))
@@ -228,3 +257,23 @@ def test_virtual(rig):
             with pytest.raises(ValueError):
                 handle("gpio_write", dict(pin=12, level=1))
         assert not engine.running
+
+
+def test_board_and_version_guards(rig):
+    _, _, handle, *_ = rig
+    check = handle.__globals__["check_board"]
+    assert check("RPI_PICO2") == "RPI_PICO2"
+    for build in ("RPI_PICO", "RPI_PICO2_W", "RPI_PICO2-RISCV", None):
+        with pytest.raises(RuntimeError):
+            check(build)
+    for hello in ({"api": 1}, {"api": 2, "build": "RPI_PICO"}):
+        with pytest.raises(RigError, match="Pico 2"):
+            Bench(SimpleNamespace(call=lambda op: hello), lambda event: None)
+
+
+def test_dma_timeout_releases_channel(rig):
+    _, engines, handle, engine, _ = rig
+    engine.ready = False
+    with pytest.raises(RuntimeError, match="timeout"):
+        handle("sequence", {"steps": [[1, 10]]})
+    assert engines[-1].closed and not engines[-1].running
