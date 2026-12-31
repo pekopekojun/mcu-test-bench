@@ -4,14 +4,24 @@ from hil import Lab
 
 
 def test_tp04_uart_recovers_after_invalid_command(lab: Lab):
-    """TP04　不正コマンドを拒否した後も応答する。"""
+    """TP04　不正コマンドを拒否した後も応答する。
+
+    分類: UART / コマンド受信 / 異常系・未定義コマンド
+    準備: DUT Aの診断UARTを115200 8N1で接続する。
+    観点: 不正要求を拒否しても次の要求を処理できること。
+    """
     assert lab.uart.query("PING") == "PONG"
     assert lab.uart.query("BAD!") == "ERR"
     assert lab.uart.query("PING") == "PONG"
 
 
 def test_tp05_timer_counts_all_16_rising_edges(lab: Lab):
-    """TP05　タイマ入力に 16 パルスを送り、取りこぼしがないことを確認する。"""
+    """TP05　タイマ入力に 16 パルスを送り、取りこぼしがないことを確認する。
+
+    分類: タイマ / 外部パルス計数 / 正常系
+    準備: DUT Aに診断UARTを接続し、GP10をタイマ入力とGP11に分岐する。
+    観点: 初期値と入力後の値を比較し、取りこぼしを検出する。
+    """
     assert lab.uart.query("CLR") == "OK"
     assert lab.uart.query("COUNT?") == "0"
     lab.pulses.send(frequency_hz=16_000, count=16)
@@ -19,7 +29,12 @@ def test_tp05_timer_counts_all_16_rising_edges(lab: Lab):
 
 
 def test_tp06_i2c_read_succeeds_after_address_nack(lab: Lab):
-    """TP06　未接続の 0x51 で NACK を受けた後、0x50 のレジスタを読む。"""
+    """TP06　未接続の 0x51 で NACK を受けた後、0x50 のレジスタを読む。
+
+    分類: I2C / マスター受信 / 異常系・未接続アドレス
+    準備: DUT Aの診断UARTとI2Cを接続し、0x51は未接続にする。
+    観点: 存在しないアドレスへのアクセス後も別のデバイスを読めること。
+    """
     lab.i2c_device.set_register(0x10, 0x5A)
     assert lab.uart.query("RD 51 10") == "NACK"
     assert lab.uart.query("RD 50 10") == "5A"

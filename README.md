@@ -182,3 +182,22 @@ gcc -std=c99 -Wall -Wextra -Werror -pedantic -DENABLE_BENCH_AGENT dut/agent.c ch
 - [ST UM2505 §7.6.5、表15](https://www.st.com/resource/en/user_manual/um2505-getting-started-with-stm32g4-series-nucleo64-board-stmicroelectronics.pdf) ／ [ST AN4776 §2](https://www.st.com/resource/en/application_note/an4776-generalpurpose-timer-cookbook-for-stm32-microcontrollers-stmicroelectronics.pdf)
 - [Pico pinout](https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf) ／ [MicroPython RP2](https://docs.micropython.org/en/v1.27.0/rp2/quickref.html) ／ [I2CTarget](https://docs.micropython.org/en/v1.27.0/library/machine.I2CTarget.html) ／ [StateMachine](https://docs.micropython.org/en/v1.27.0/library/rp2.StateMachine.html)
 - [RIGOL DHO800/900 Programming Guide §3.17.2](https://download.rigol.com/en/Manual/Digital%20Oscilloscope/DHO900/DHO800900_ProgrammingGuide_EN.pdf)
+
+## Excel 用の試験仕様データ
+
+`python -m hil.catalog` で artifacts/tp_catalog.json を生成する。機器接続・TP 実行は不要。[出力例](docs/tp_catalog.json) と [記述例](tp/test_faults.py) を参照。TP の変更時は `python -m hil.catalog -o docs/tp_catalog.json` で出力例も更新する。CI で一致を確認する。
+
+各 test_ 関数の先頭に次の形式の docstring を置く。
+
+```python
+"""TP11　16クロック必要なフレームを12クロックで打ち切る。
+
+分類: SPI / スレーブ受信 / 異常系・クロック不足
+準備: 診断UARTとGP17〜19を接続し、DUTをMode 0のスレーブにする。
+観点: 途中でCSが解除されても次フレームの先頭に再同期できること。
+"""
+```
+
+- cases の各要素が Excel の1行に相当する。分類1〜3は category1〜3、準備は preparation、テスト概要は description。観点は設計者の記述を viewpoint にそのまま残す。
+- テスト内容の詳細は steps の operation、期待値は assert から抽出した expected。配列の順を保ち、同じ通し番号で各列に展開できる。depth は with やコールバック定義の入れ子、line はソース行。静的な記載順であり、合否や実測値は含まない。
+- tp/**/test_*.py のトップレベル関数を対象とする。固定値の pytest.mark.parametrize はケース別に展開し、概要と分類で {引数名} が使える。代入、関数呼出し、assert、with、ローカル関数定義に対応。分岐やループは未対応で生成時にエラーにする。
