@@ -6,6 +6,7 @@ import numpy as np
 
 from bench import RigError
 
+from .debug import Debug, SimCore
 from .bridge import simulated_bridge
 from .sources import Supply, WaveSource, integer
 from .wave import Wave
@@ -71,6 +72,7 @@ def simulated_lab(log):
                 instrument.burst = (frequency_hz, count)
 
         roles.update(
+            debug=Debug(SimCore(), log),
             scope=instrument,
             awg=instrument,
             logic=instrument,

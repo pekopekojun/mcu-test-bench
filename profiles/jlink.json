@@ -1,0 +1,4 @@
+{
+  "devices": {"probe": {"driver": "jlink", "uid": "YOUR_PROBE_UID", "target": "YOUR_PYOCD_TARGET", "frequency_hz": 1000000}},
+  "roles": {"debug": "probe"}
+}

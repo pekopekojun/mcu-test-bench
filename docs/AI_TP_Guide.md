@@ -46,6 +46,7 @@ docs/AI_TP_Guide.md に従って TP を追加してください。
 
 | 用途 | TPからの呼び出し | 注意点 |
 |---|---|---|
+| SWD | lab.debug.read_memory(0xE000ED00) / lab.debug.read_variable("uart_error") | [TP15](debug.md)。変数は実機と同一版のELFが必要。模擬はCPUIDのみ |
 | DUT診断 | lab.uart.query("PING") | コマンドは対象FWで確認。診断系と異常注入先を区別 |
 | SPI通常通信 | lab.spi.transfer(data) | Pico等がマスター。ループバックだけではDUTを検証できない |
 | パルス・計数 | lab.pulses.send(frequency_hz=16000, count=16) | [TP09](../tp/test_timer.py) のようにロジアナ待機後に刺激を開始 |

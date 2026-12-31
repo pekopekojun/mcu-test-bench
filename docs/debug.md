@@ -1,0 +1,65 @@
+# USB デバッグプローブによる SWD 試験
+
+| プローブ | 設定例 | PC 側の準備 |
+|---|---|---|
+| Raspberry Pi Debug Probe、CMSIS-DAP v1/v2 | [cmsisdap.json](../profiles/cmsisdap.json) | pyOCD、必要に応じて USB ドライバ |
+| SEGGER J-Link | [jlink.json](../profiles/jlink.json) | pyOCD と [J-Link Software and Documentation Pack](https://www.segger.com/downloads/jlink/) |
+
+[TP15](../tp/test_debug.py) は共通。USB 接続し、対象 MCU とは SWD で通信する。ホスト模擬検証済み。実機未確認。
+
+## 1　配線・準備
+
+- Pico をプローブとして使う場合は [Raspberry Pi 公式手順](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) に従い、ボードに合う CMSIS-DAP 対応 debugprobe ファームを使用する。旧 Picoprobe 専用プロトコルは対象外。通信刺激用 main.py と同時に使う場合は別の Pico を用意する。
+- 初回は負荷・電力段を外す。給電を止め、対応する信号電圧と端子配列を両機器の説明書で確認する。SWDIO、SWCLK、GND、プローブで必要な VTref を接続する。ハードウェアリセットを使う構成では nRESET の接続も確認する。
+- DUT は別給電。オンボードのデバッガとの競合を避け、IDE のデバッグ接続を閉じる。
+
+## 2　USB 個体と MCU を指定する
+
+Python 3.12 の仮想環境でリポジトリ直下から実行する。
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-debug.txt
+python -m pyocd list --targets
+```
+
+使うプローブの行だけ実行する。コピーは初回のみ。
+
+| 種別 | UID の確認 | 設定ファイルの作成 |
+|---|---|---|
+| CMSIS-DAP | `python -m hil.identify --debug cmsisdap` | `Copy-Item profiles/cmsisdap.json profiles/swd.local.json` |
+| J-Link | `python -m hil.identify --debug jlink` | `Copy-Item profiles/jlink.json profiles/swd.local.json` |
+
+- uid は表示された文字列を完全一致で指定する。J-Link は pyOCD が返す先頭ゼロなしの表記を使う。
+- target は pyOCD のターゲット一覧の Name。型番が見つからない場合は対応する CMSIS-Pack を確認する。単純な単一コアの識別だけなら汎用 cortex_m も候補。個別 MCU の接続やリセット動作は要確認。
+- frequency_hz は初期値 1000000。通信が不安定なら配線を確認し、周波数を下げる。
+- 変数名を使う場合だけ devices.probe に `"elf": "build/app.elf"` を追加する。実行ディレクトリからの相対パスまたは絶対パスを指定する。
+
+## 3　接続確認
+
+```powershell
+python -m pytest -v tp/test_debug.py
+python -m pytest -v tp/test_debug.py --rig=profiles/swd.local.json --hardware
+```
+
+1行目は模擬、2行目が実機。CPUID の上位8ビットが Arm の 0x41 かを確認する。型番や FW 版の一致までは判定しない。全値は measurements.json に残る。
+
+## 4　TP 内の操作例
+
+```python
+# 32 bit 読出し。width は 8 / 16 / 32。各幅の境界に揃える。
+cpuid = lab.debug.read_memory(0xE000ED00, width=32)
+
+# 製品固有の例。異常注入後に DUT のエラーフラグを確認する。
+flag = lab.debug.read_variable("uart_error")
+tp.expect_equal(actual=flag, expected=1, description="UART異常フラグ")
+
+# 必要な試験だけ明示的に呼ぶ。起動完了条件は別途確認する。
+lab.debug.reset()
+```
+
+- read_variable はリトルエンディアン Arm ELF32 の .symtab から一意な 1・2・4 バイトのオブジェクトを解決する。整数として読み、符号付きは signed=True。実機に書いた FW と同一ビルドの ELF を使用する。自動照合は行わない。
+- 読出しで状態が変わるレジスタ、キャッシュ、低電力状態、割込みとの競合に注意する。デバッグ接続が動作に影響する試験では外部計測を併用する。
+- 接続は attach。自動保護解除・J-Link 給電制御・切断時の自動再開を無効化する。reset は pyOCD のターゲット既定方式。電源再投入とは異なる。書込み・消去は本 API の対象外。
+- 既定の模擬プロファイルは CPUID のみ。独自 RAM 変数やリセット動作は模擬しない。
+
+[pyOCD プローブ一覧](https://pyocd.io/docs/debug_probes.html) ／ [保護設定](https://pyocd.io/docs/security.html)

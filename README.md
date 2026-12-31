@@ -13,6 +13,7 @@ Cortex-M 向け統合テスト自動化フレームワーク（Python 3.12 / pyt
 | Digilent Analog Discovery 3（AD3） | USB / WaveForms SDK | オシロ、ロジアナ、矩形波・DC 出力、UART、SPI | [AD3](profiles/ad3.json) |
 | Saleae Logic 8 | USB / Logic 2 Automation | ロジアナ（D0～D7 から1本）、周波数・パルス数・Duty | [接続手順](docs/logic8.md) |
 | Raspberry Pi Pico / Pico 2 | USB CDC / MicroPython | UART、SPI、I²C、パルス生成、通信異常注入 | [通常](profiles/pico.json)・[異常](profiles/pico_faults.json) |
+| CMSIS-DAP（Raspberry Pi Debug Probe 等） / SEGGER J-Link | USB / SWD | リセット、メモリ・ELF変数読出し | [接続手順](docs/debug.md) |
 | RIGOL DHO802・804・812・814・914・924・914S・924S | USB / VISA / SCPI | オシロ波形取得 | [AD3＋Pico＋DHO](profiles/mixed.json) |
 | RIGOL DP832 / DP832A | USB / VISA / SCPI | 電圧・電流制限設定、出力 ON/OFF、電圧読出し | [電源](profiles/power.json) |
 | ALIENTEK DP100 | USB HID（USBD） | 電圧・電流制限設定、出力 ON/OFF、電圧・電流読出し | [接続手順](docs/Instrument_Manual.md#dp100)・[設定](profiles/dp100.json) |
@@ -26,6 +27,7 @@ Cortex-M 向け統合テスト自動化フレームワーク（Python 3.12 / pyt
 | I²C | — | ターゲット | — | 7 bit アドレス 0x50、8 bit レジスタ。I2CTarget 必須 |
 | パルス生成 | 連続矩形波 | 指定数出力 | — | Pico は 1～20 kHz、1～16 パルス |
 | デジタル入力 | ロジアナ | パルス帰還確認 | ロジアナ | [タイマ入力と MCU 計数の照合](tp/test_timer.py) |
+| SWD | — | debugprobe FW | — | [CMSIS-DAP または J-Link で CPU 識別](tp/test_debug.py) |
 | CAN / CAN FD | — | — | — | [未実装・拡張案](docs/faults.md) |
 
 「—」は本フレームワークで未対応の機能です。

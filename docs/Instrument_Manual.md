@@ -10,6 +10,7 @@
 | 電圧を設定して読み戻す | RIGOL DP832 / DP832A | [電源単体](#power) |
 | USB HID で電源を操作する | ALIENTEK DP100 | [DP100 単体](#dp100) |
 | 通信・パルスを試す | Pico / Pico 2、必要に応じて DUT | [通信・異常注入](#pico) |
+| SWD で CPU・RAM を読む | CMSIS-DAP / J-Link | [TP15 接続手順](debug.md) |
 | 波形・実測値を確認する | PC | [結果とトラブル対処](#results) |
 
 **初回の推奨順**　PC 模擬 → AD3 単体の TP01 → 保存画像を確認 → 必要な機器を追加。

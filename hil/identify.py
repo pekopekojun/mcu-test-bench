@@ -10,9 +10,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group(required=True)
     options.add_argument("--ad3", action="store_true")
+    options.add_argument("--debug", choices=["cmsisdap", "jlink"])
     options.add_argument("--dp100", action="store_true")
     options.add_argument("--pico", metavar="PORT")
-    options.add_argument("--visa", action="store_true", help="List USB VISA instruments")
+    options.add_argument(
+        "--visa", action="store_true", help="List USB VISA instruments"
+    )
     options.add_argument("--logic8", action="store_true")
     parser.add_argument(
         "--port", type=int, default=10430, help="Logic 2 Automation port"
@@ -25,6 +28,11 @@ def main():
         enum = lib.deviceEnum
         for i in range(enum.enumerateDevices()):
             print(enum.deviceName(i), enum.serialNumber(i))
+    elif args.debug:
+        from .debug import probes
+
+        for probe in probes(args.debug):
+            print(args.debug, probe.unique_id)
     elif args.dp100:
         from .dp100 import identify
 

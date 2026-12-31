@@ -9,6 +9,7 @@ from bench import RigError
 from . import api
 from .ad3 import ad3 as open_ad3
 from .bridge import pico, simulated_bridge
+from .debug import cmsisdap, jlink
 from .dp100 import dp100 as open_dp100
 from .logic8 import logic8 as open_logic8
 from .rigol import dho, dp832
@@ -23,6 +24,8 @@ class Driver:
 
 
 DRIVERS = {
+    "cmsisdap": Driver(cmsisdap),
+    "jlink": Driver(jlink),
     "alientek_dp100": Driver(open_dp100),
     "logic8": Driver(open_logic8),
     "ad3": Driver(open_ad3),
@@ -37,6 +40,7 @@ DRIVERS = {
 class Lab:
     """Use lab.role(name) for additional capabilities registered by the project."""
 
+    debug: api.DebugProbe
     scope: api.Scope
     faults: api.Faults
     logic: api.Logic

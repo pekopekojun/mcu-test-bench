@@ -966,6 +966,45 @@
       "source": "tp/test_faults.py",
       "function": "test_tp14_i2c_recovers_after_address_nack",
       "line": 141
+    },
+    {
+      "id": "TP15",
+      "category1": "SWD",
+      "category2": "CPU識別",
+      "category3": "正常系",
+      "preparation": "DUTのSWD端子とUSBデバッグプローブを接続する。",
+      "description": "CPUIDの上位8ビットから実装者コードを読み出す。",
+      "viewpoint": "正常系",
+      "criteria": "実装者コードがArmを示す0x41と一致すること。",
+      "steps": [
+        {
+          "line": 15,
+          "depth": 0,
+          "operation": "cpuid = lab.debug.read_memory(0xE000ED00)"
+        },
+        {
+          "line": 16,
+          "depth": 0,
+          "operation": "record(cpuid_hex=hex(cpuid))"
+        },
+        {
+          "line": 17,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 65,
+            "description": "Arm実装者コード"
+          },
+          "actual_expression": "cpuid >> 24",
+          "expected": "cpuid >> 24 == 0x41"
+        }
+      ],
+      "images": [],
+      "parameters": {},
+      "source": "tp/test_debug.py",
+      "function": "test_tp15_read_arm_cpuid",
+      "line": 14
     }
   ]
 }

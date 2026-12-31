@@ -61,7 +61,15 @@ class Faults(Protocol):
     def i2c_address_nack(self) -> ContextManager: ...
 
 
+@runtime_checkable
+class DebugProbe(Protocol):
+    def reset(self) -> None: ...
+    def read_memory(self, address: int, *, width: int = 32) -> int: ...
+    def read_variable(self, name: str, *, signed: bool = False) -> int: ...
+
+
 ROLES = dict(
+    debug=DebugProbe,
     faults=Faults,
     scope=Scope,
     logic=Logic,
