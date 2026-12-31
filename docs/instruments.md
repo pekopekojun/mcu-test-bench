@@ -17,7 +17,7 @@ python -m pytest -v tp/test_timer.py
 ## 2. 機器と接続を設定する
 
 1. AD3 は Digilent WaveForms と DWF ライブラリをインストールし、動作を確認後に GUI を閉じる。Python は pydwf 1.1.19 を使用。RIGOL は PC に VISA 実装を導入する。PyVISA-py の場合は接続に必要な依存パッケージを導入し、機器設定に `"backend": "@py"` を追加する。
-2. Pico は [従来のファームと配線](../README.md#pico-setup) を共用する。専用の Pico ポートだけに hello を送る。UART ターミナルを閉じる。
+2. Pico は [従来のファームと配線](pico_setup.md#pico-setup) を共用する。専用の Pico ポートだけに hello を送る。UART ターミナルを閉じる。
 3. 下のコマンドで個体を確認する。AD3 は列挙された完全なシリアル番号、Pico は uid、RIGOL は VISA アドレスと *IDN? の第3フィールドを使う。
 4. [profiles/](../profiles/) の該当ファイルを同じ場所の *.local.json にコピーし、YOUR_ で始まる仮値、ポート等を変更する。ローカル設定は Git 管理外。実機は --hardware と明示した JSON の両方が必要。模擬ドライバとの混在は拒否する。
 

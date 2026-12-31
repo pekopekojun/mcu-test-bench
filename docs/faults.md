@@ -5,7 +5,7 @@
 ## 最初の実行
 
 1. PC だけで `python -m pytest -v tp/test_faults.py` を実行する。
-2. [Pico セットアップ](../README.md#pico-setup) に従い、更新版 [main.py](../pico/main.py) を一度転送する。旧版は通常試験のみ利用可能。I²C には machine.I2CTarget 対応ビルドが必要。
+2. [Pico セットアップ](pico_setup.md#pico-setup) に従い、更新版 [main.py](../pico/main.py) を一度転送する。旧版は通常試験のみ利用可能。I²C には machine.I2CTarget 対応ビルドが必要。
 3. [DUT A](../dut/agent.h) の試験ビルドで ENABLE_BENCH_AGENT と ENABLE_FAULT_MONITOR を有効化し、下記のフックを実装する。製品ビルドでは無効化する。
 4. 電源を切りループバック線をすべて外す。電力段と負荷を外し、3.3 V ロジック、GND 共通で接続する。診断と対象バスだけでも実行できる。
 5. `python -m hil.identify --pico COM7` で UID を確認する。[pico_faults.json](../profiles/pico_faults.json) を profiles/faults.local.json にコピーし、port と uid を実機に合わせる。
