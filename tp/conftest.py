@@ -1,6 +1,5 @@
 """Fixtures for role-based test plans. Each test owns its instruments."""
 
-import inspect
 import json
 import re
 import time
@@ -9,7 +8,7 @@ import pytest
 
 from hil import DRIVERS, connect
 from hil.api import ROLES
-from hil.catalog import case_id, metadata
+from hil.catalog import case_id
 from hil.images import check_images
 
 
@@ -77,7 +76,7 @@ def pytest_collection_modifyitems(config, items):
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_call(item):
     """Fail a passing test on missing evidence, preserving earlier DUT failures."""
-    tp, _, _, images = metadata(inspect.getdoc(item.obj) or "")
+    images = item.obj.tp_images
     if not images:
         return (yield)
     params = item.callspec.params if hasattr(item, "callspec") else {}
@@ -87,7 +86,7 @@ def pytest_runtest_call(item):
     try:
         result = yield
     finally:
-        invalid = check_images(folder, case_id(tp, params), images)
+        invalid = check_images(folder, case_id(item.obj.tp_case.id, params), images)
     if invalid:
         pytest.fail("Missing or invalid image evidence: " + ", ".join(invalid))
     return result

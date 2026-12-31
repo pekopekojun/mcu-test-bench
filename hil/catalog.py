@@ -4,13 +4,16 @@ import argparse
 import ast
 import itertools
 import json
-import re
 from pathlib import Path
+
+from . import tp
 
 
 def variants(fn):
     cases = [{}]
     for mark in fn.decorator_list:
+        if isinstance(mark, ast.Call) and ast.unparse(mark.func) == "tp.case":
+            continue
         if (
             not isinstance(mark, ast.Call)
             or ast.unparse(mark.func) != "pytest.mark.parametrize"
@@ -72,32 +75,38 @@ def steps(body, source, params, depth=0):
         yield from steps(nested, source, params, depth + 1)
 
 
-def metadata(doc):
-    title, *notes = doc.splitlines()
-    tp, summary = title.split(maxsplit=1)
-    fields = {}
-    images = []
-    for line in notes:
-        if not line.strip():
-            continue
-        key, sep, value = line.partition(":")
-        value = value.strip()
-        if key == "画像":
-            filename, caption = value.split(maxsplit=1)
-            if not re.fullmatch(r"[a-zA-Z0-9_-]+\.(png|jpe?g)", filename) or any(
-                i["file"].lower() == filename.lower() for i in images
-            ):
-                raise ValueError(f"Invalid or duplicate image: {filename}")
-            images.append(dict(file=filename, caption=caption, required=True))
-        elif (
-            not sep
-            or key in fields
-            or key not in ("分類1", "分類2", "分類3", "準備", "観点")
-        ):
-            raise ValueError(f"Invalid or duplicate field: {key}")
+def metadata(fn):
+    marks = [
+        m
+        for m in fn.decorator_list
+        if isinstance(m, ast.Call) and ast.unparse(m.func) == "tp.case"
+    ]
+    if len(marks) != 1 or marks[0].args:
+        raise ValueError("Expected one @tp.case with keyword arguments")
+    options = {}
+    for kw in marks[0].keywords:
+        if not kw.arg or kw.arg in options:
+            raise ValueError("Invalid or duplicate field")
+        if kw.arg == "images":
+            if not isinstance(kw.value, (ast.Tuple, ast.List)):
+                raise ValueError("Expected literal image list or tuple")
+            images = []
+            for item in kw.value.elts:
+                if (
+                    not isinstance(item, ast.Call)
+                    or ast.unparse(item.func) != "tp.image"
+                ):
+                    raise ValueError("Expected tp.image")
+                images.append(
+                    tp.image(
+                        *map(ast.literal_eval, item.args),
+                        **{k.arg: ast.literal_eval(k.value) for k in item.keywords},
+                    )
+                )
+            options["images"] = tuple(images)
         else:
-            fields[key] = value
-    return tp, summary, fields, images
+            options[kw.arg] = ast.literal_eval(kw.value)
+    return tp.case(**options)
 
 
 def case_id(tp, params):
@@ -113,38 +122,28 @@ def export(folder):
                 continue
             where = f"{path.name}:{fn.lineno}"
             try:
-                tp, summary, fields, images = metadata(ast.get_docstring(fn) or "")
+                spec = metadata(fn)
+                images = spec.evidence(fn)
+                body = fn.body[1:] if ast.get_docstring(fn) is not None else fn.body
                 for params in variants(fn):
                     levels = [
-                        fields.get(f"分類{i}", "").format(**params).strip()
-                        for i in (1, 2, 3)
+                        value.format(**params).strip()
+                        for value in (spec.category1, spec.category2, spec.category3)
                     ]
-                    key = case_id(tp, params)
-                    if (
-                        not re.fullmatch(r"TP[0-9]+", tp)
-                        or key in cases
-                        or not all(levels)
-                    ):
-                        raise ValueError(
-                            "Invalid TP ID, duplicate case or invalid classification"
-                        )
-                    sequence = list(steps(fn.body[1:], source, params))
-                    if (
-                        (not images and not any("expected" in s for s in sequence))
-                        or not fields["準備"].strip()
-                        or not fields["観点"].strip()
-                    ):
-                        raise ValueError(
-                            "Preparation, viewpoint and assert or image required"
-                        )
+                    key = case_id(spec.id, params)
+                    if key in cases or not all(levels):
+                        raise ValueError("Duplicate case or invalid classification")
+                    sequence = list(steps(body, source, params))
+                    if not images and not any("expected" in s for s in sequence):
+                        raise ValueError("Expected assert or image")
                     cases[key] = dict(
                         id=key,
                         category1=levels[0],
                         category2=levels[1],
                         category3=levels[2],
-                        preparation=fields["準備"],
-                        description=summary.format(**params),
-                        viewpoint=fields["観点"],
+                        preparation=spec.preparation,
+                        description=spec.description.format(**params),
+                        viewpoint=spec.viewpoint,
                         steps=sequence,
                         images=images,
                         parameters=params,

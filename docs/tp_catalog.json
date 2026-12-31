@@ -23,7 +23,7 @@
         {
           "line": 21,
           "depth": 0,
-          "operation": "waveform.save(evidence_dir, \"scope_pwm\")"
+          "operation": "waveform.save(evidence_dir, \"scope_pwm\", caption=\"オシロのPWM波形（16 kHz、25%）\")"
         },
         {
           "line": 22,
@@ -56,7 +56,7 @@
       "parameters": {},
       "source": "tp/test_signals.py",
       "function": "test_tp01_scope_measures_16khz_25_percent_pwm",
-      "line": 8
+      "line": 17
     },
     {
       "id": "TP02",
@@ -80,7 +80,7 @@
         {
           "line": 43,
           "depth": 0,
-          "operation": "clock.save(evidence_dir, \"logic_clock\")"
+          "operation": "clock.save(evidence_dir, \"logic_clock\", caption=\"DIO0のクロック波形\")"
         },
         {
           "line": 44,
@@ -108,7 +108,7 @@
       "parameters": {},
       "source": "tp/test_signals.py",
       "function": "test_tp02_logic_detects_10khz_clock",
-      "line": 30
+      "line": 39
     },
     {
       "id": "TP03",
@@ -132,7 +132,7 @@
         {
           "line": 62,
           "depth": 0,
-          "operation": "voltage.save(evidence_dir, \"dc_level\")"
+          "operation": "voltage.save(evidence_dir, \"dc_level\", caption=\"オシロの直流入力波形\")"
         },
         {
           "line": 63,
@@ -160,7 +160,7 @@
       "parameters": {},
       "source": "tp/test_signals.py",
       "function": "test_tp03_scope_reads_half_of_3v3",
-      "line": 49
+      "line": 58
     },
     {
       "id": "TP04",
@@ -172,17 +172,17 @@
       "viewpoint": "不正要求を拒否しても次の要求を処理できること。",
       "steps": [
         {
-          "line": 15,
+          "line": 16,
           "depth": 0,
           "expected": "lab.uart.query(\"PING\") == \"PONG\""
         },
         {
-          "line": 16,
+          "line": 17,
           "depth": 0,
           "expected": "lab.uart.query(\"BAD!\") == \"ERR\""
         },
         {
-          "line": 17,
+          "line": 18,
           "depth": 0,
           "expected": "lab.uart.query(\"PING\") == \"PONG\""
         }
@@ -191,7 +191,7 @@
       "parameters": {},
       "source": "tp/test_dut.py",
       "function": "test_tp04_uart_recovers_after_invalid_command",
-      "line": 6
+      "line": 15
     },
     {
       "id": "TP05",
@@ -203,22 +203,22 @@
       "viewpoint": "初期値と入力後の値を比較し、取りこぼしを検出する。",
       "steps": [
         {
-          "line": 29,
+          "line": 31,
           "depth": 0,
           "expected": "lab.uart.query(\"CLR\") == \"OK\""
         },
         {
-          "line": 30,
+          "line": 32,
           "depth": 0,
           "expected": "lab.uart.query(\"COUNT?\") == \"0\""
         },
         {
-          "line": 31,
+          "line": 33,
           "depth": 0,
           "operation": "lab.pulses.send(frequency_hz=16_000, count=16)"
         },
         {
-          "line": 32,
+          "line": 34,
           "depth": 0,
           "expected": "lab.uart.query(\"COUNT?\") == \"16\""
         }
@@ -227,7 +227,7 @@
       "parameters": {},
       "source": "tp/test_dut.py",
       "function": "test_tp05_timer_counts_all_16_rising_edges",
-      "line": 20
+      "line": 30
     },
     {
       "id": "TP06",
@@ -239,17 +239,17 @@
       "viewpoint": "存在しないアドレスへのアクセス後も別のデバイスを読めること。",
       "steps": [
         {
-          "line": 44,
+          "line": 47,
           "depth": 0,
           "operation": "lab.i2c_device.set_register(0x10, 0x5A)"
         },
         {
-          "line": 45,
+          "line": 48,
           "depth": 0,
           "expected": "lab.uart.query(\"RD 51 10\") == \"NACK\""
         },
         {
-          "line": 46,
+          "line": 49,
           "depth": 0,
           "expected": "lab.uart.query(\"RD 50 10\") == \"5A\""
         }
@@ -258,7 +258,7 @@
       "parameters": {},
       "source": "tp/test_dut.py",
       "function": "test_tp06_i2c_read_succeeds_after_address_nack",
-      "line": 35
+      "line": 46
     },
     {
       "id": "TP07",
@@ -270,12 +270,12 @@
       "viewpoint": "全ビット固定値と交互パターンを含め、順序と値を照合する。",
       "steps": [
         {
-          "line": 13,
+          "line": 14,
           "depth": 0,
           "operation": "pattern = bytes.fromhex(\"00 55 AA FF 12 34\")"
         },
         {
-          "line": 14,
+          "line": 15,
           "depth": 0,
           "expected": "lab.spi.transfer(pattern) == pattern"
         }
@@ -284,7 +284,7 @@
       "parameters": {},
       "source": "tp/test_spi.py",
       "function": "test_tp07_spi_loopback_preserves_bytes",
-      "line": 4
+      "line": 13
     },
     {
       "id": "TP08",
@@ -296,27 +296,27 @@
       "viewpoint": "設定値に対する無負荷時の出力誤差を確認する。",
       "steps": [
         {
-          "line": 19,
+          "line": 20,
           "depth": 0,
           "operation": "with lab.power.supply(voltage_v=3.3, current_limit_a=0.1)"
         },
         {
-          "line": 20,
+          "line": 21,
           "depth": 1,
           "operation": "sleep(0.5)"
         },
         {
-          "line": 21,
+          "line": 22,
           "depth": 1,
           "operation": "actual_v = lab.power.measure_voltage_v()"
         },
         {
-          "line": 22,
+          "line": 23,
           "depth": 0,
           "operation": "record(voltage_v=actual_v)"
         },
         {
-          "line": 23,
+          "line": 24,
           "depth": 0,
           "expected": "actual_v == pytest.approx(3.3, abs=0.1)"
         }
@@ -325,7 +325,7 @@
       "parameters": {},
       "source": "tp/test_power.py",
       "function": "test_tp08_supply_reaches_3v3",
-      "line": 10
+      "line": 19
     },
     {
       "id": "TP09",
@@ -364,7 +364,7 @@
         {
           "line": 25,
           "depth": 0,
-          "operation": "trace.save(evidence_dir, \"timer_input\")"
+          "operation": "trace.save(evidence_dir, \"timer_input\", caption=\"タイマ入力の16パルス\")"
         },
         {
           "line": 26,
@@ -402,7 +402,7 @@
       "parameters": {},
       "source": "tp/test_timer.py",
       "function": "test_tp09_timer_and_logic_see_the_same_16_pulses",
-      "line": 8
+      "line": 17
     },
     {
       "id": "TP10[framing,FRAMING,ストップビット異常]",
@@ -414,32 +414,32 @@
       "viewpoint": "エラー種別を識別し、直後の正常バイトを受理できること。",
       "steps": [
         {
-          "line": 26,
+          "line": 27,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0x55)"
         },
         {
-          "line": 27,
+          "line": 28,
           "depth": 0,
           "expected": "lab.uart.query(\"UART?\") == \"OK:55\""
         },
         {
-          "line": 29,
+          "line": 30,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0x55, error='framing')"
         },
         {
-          "line": 30,
+          "line": 31,
           "depth": 0,
           "expected": "lab.uart.query(\"UART?\") == 'FRAMING'"
         },
         {
-          "line": 32,
+          "line": 33,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0xA7)"
         },
         {
-          "line": 33,
+          "line": 34,
           "depth": 0,
           "expected": "lab.uart.query(\"UART?\") == \"OK:A7\""
         }
@@ -452,7 +452,7 @@
       },
       "source": "tp/test_faults.py",
       "function": "test_tp10_uart_detects_bad_frame_and_recovers",
-      "line": 15
+      "line": 24
     },
     {
       "id": "TP10[parity,PARITY,パリティ異常]",
@@ -464,32 +464,32 @@
       "viewpoint": "エラー種別を識別し、直後の正常バイトを受理できること。",
       "steps": [
         {
-          "line": 26,
+          "line": 27,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0x55)"
         },
         {
-          "line": 27,
+          "line": 28,
           "depth": 0,
           "expected": "lab.uart.query(\"UART?\") == \"OK:55\""
         },
         {
-          "line": 29,
+          "line": 30,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0x55, error='parity')"
         },
         {
-          "line": 30,
+          "line": 31,
           "depth": 0,
           "expected": "lab.uart.query(\"UART?\") == 'PARITY'"
         },
         {
-          "line": 32,
+          "line": 33,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0xA7)"
         },
         {
-          "line": 33,
+          "line": 34,
           "depth": 0,
           "expected": "lab.uart.query(\"UART?\") == \"OK:A7\""
         }
@@ -502,7 +502,7 @@
       },
       "source": "tp/test_faults.py",
       "function": "test_tp10_uart_detects_bad_frame_and_recovers",
-      "line": 15
+      "line": 24
     },
     {
       "id": "TP11",
@@ -514,32 +514,32 @@
       "viewpoint": "途中でCSが解除されても次フレームの先頭に再同期できること。",
       "steps": [
         {
-          "line": 45,
+          "line": 47,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\xa5\\x5a\")"
         },
         {
-          "line": 46,
+          "line": 48,
           "depth": 0,
           "expected": "lab.uart.query(\"SPI?\") == \"OK:A5\""
         },
         {
-          "line": 48,
+          "line": 50,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\xa5\\x5a\", clock_bits=12)"
         },
         {
-          "line": 49,
+          "line": 51,
           "depth": 0,
           "expected": "lab.uart.query(\"SPI?\") == \"SHORT\""
         },
         {
-          "line": 51,
+          "line": 53,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\x12\\xed\")"
         },
         {
-          "line": 52,
+          "line": 54,
           "depth": 0,
           "expected": "lab.uart.query(\"SPI?\") == \"OK:12\""
         }
@@ -548,7 +548,7 @@
       "parameters": {},
       "source": "tp/test_faults.py",
       "function": "test_tp11_spi_detects_early_cs_release",
-      "line": 36
+      "line": 46
     },
     {
       "id": "TP12",
@@ -560,32 +560,32 @@
       "viewpoint": "長さが正しくても反転値が不正なら拒否し、次の正常値を受理すること。",
       "steps": [
         {
-          "line": 64,
+          "line": 67,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\xa5\\x5a\")"
         },
         {
-          "line": 65,
+          "line": 68,
           "depth": 0,
           "expected": "lab.uart.query(\"SPI?\") == \"OK:A5\""
         },
         {
-          "line": 67,
+          "line": 70,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\xa5\\x5b\")"
         },
         {
-          "line": 68,
+          "line": 71,
           "depth": 0,
           "expected": "lab.uart.query(\"SPI?\") == \"BAD_DATA\""
         },
         {
-          "line": 70,
+          "line": 73,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\x34\\xcb\")"
         },
         {
-          "line": 71,
+          "line": 74,
           "depth": 0,
           "expected": "lab.uart.query(\"SPI?\") == \"OK:34\""
         }
@@ -594,7 +594,7 @@
       "parameters": {},
       "source": "tp/test_faults.py",
       "function": "test_tp12_spi_rejects_wrong_complement",
-      "line": 55
+      "line": 66
     },
     {
       "id": "TP13",
@@ -606,32 +606,32 @@
       "viewpoint": "通信成功時にも無効なセンサ値を識別できること。",
       "steps": [
         {
-          "line": 83,
+          "line": 87,
           "depth": 0,
           "operation": "lab.faults.i2c_reply(register=0x10, data=b\"\\x25\")"
         },
         {
-          "line": 84,
+          "line": 88,
           "depth": 0,
           "expected": "lab.uart.query(\"SAMPLE?\") == \"OK:25\""
         },
         {
-          "line": 86,
+          "line": 90,
           "depth": 0,
           "operation": "lab.faults.i2c_reply(register=0x10, data=b\"\\xff\")"
         },
         {
-          "line": 87,
+          "line": 91,
           "depth": 0,
           "expected": "lab.uart.query(\"SAMPLE?\") == \"INVALID\""
         },
         {
-          "line": 89,
+          "line": 93,
           "depth": 0,
           "operation": "lab.faults.i2c_reply(register=0x10, data=b\"\\x37\")"
         },
         {
-          "line": 90,
+          "line": 94,
           "depth": 0,
           "expected": "lab.uart.query(\"SAMPLE?\") == \"OK:37\""
         }
@@ -640,7 +640,7 @@
       "parameters": {},
       "source": "tp/test_faults.py",
       "function": "test_tp13_i2c_rejects_reserved_sample",
-      "line": 74
+      "line": 86
     },
     {
       "id": "TP14",
@@ -652,27 +652,27 @@
       "viewpoint": "同一アドレスの応答再開後に再読出しできること。",
       "steps": [
         {
-          "line": 102,
+          "line": 107,
           "depth": 0,
           "operation": "lab.faults.i2c_reply(register=0x10, data=b\"\\x42\")"
         },
         {
-          "line": 103,
+          "line": 108,
           "depth": 0,
           "expected": "lab.uart.query(\"SAMPLE?\") == \"OK:42\""
         },
         {
-          "line": 105,
+          "line": 110,
           "depth": 0,
           "operation": "with lab.faults.i2c_address_nack()"
         },
         {
-          "line": 106,
+          "line": 111,
           "depth": 1,
           "expected": "lab.uart.query(\"SAMPLE?\") == \"NACK\""
         },
         {
-          "line": 108,
+          "line": 113,
           "depth": 0,
           "expected": "lab.uart.query(\"SAMPLE?\") == \"OK:42\""
         }
@@ -681,7 +681,7 @@
       "parameters": {},
       "source": "tp/test_faults.py",
       "function": "test_tp14_i2c_recovers_after_address_nack",
-      "line": 93
+      "line": 106
     }
   ]
 }

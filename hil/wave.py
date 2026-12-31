@@ -74,7 +74,8 @@ class Wave:
             len(periods),
         )
 
-    def save(self, folder: Path, name: str):
+    def save(self, folder: Path, name: str, *, caption: str | None = None):
+        """Save samples and plot. TP reports use caption as the image description."""
         from matplotlib.figure import Figure
 
         folder.mkdir(parents=True, exist_ok=True)
