@@ -1,0 +1,98 @@
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import pytest
+from bench import Bench, Dut, SimLink, UsbLink
+
+def pytest_addoption(parser):
+    parser.addoption("--bench", choices=["sim-a", "sim-b", "pico-loop", "pico-a", "pico-b"], default="sim-a")
+    parser.addoption("--port", help="Pico USB CDC path")
+    parser.addoption("--i2c", action="store_true", help="Enable additional I2C cases on pico-a/b")
+    parser.addoption("--inject", choices=["none", "lost-edge", "open-wire"], default="none")
+
+def pytest_configure(config):
+    mode = config.getoption("bench")
+    if mode.startswith("pico-"):
+        if not config.getoption("port") or config.getoption("inject") != "none":
+            raise pytest.UsageError("Set --port for a Pico bench. --inject is simulation only.")
+        if getattr(config.option, "numprocesses", None):
+            raise pytest.UsageError("One worker per physical bench. Disable xdist.")
+    elif config.getoption("port"):
+        raise pytest.UsageError("A physical port is invalid in simulation.")
+    if mode == "pico-loop" and config.getoption("i2c"):
+        raise pytest.UsageError("--i2c requires a DUT.")
+    config.run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+
+def pytest_collection_modifyitems(config, items):
+    mode = config.getoption("bench")
+    keep, drop = [], []
+    for item in items:
+        if "tests" not in item.path.parts:
+            keep.append(item)
+            continue
+        loop = bool(item.get_closest_marker("loop"))
+        i2c = bool(item.get_closest_marker("i2c"))
+        selected = (loop == (mode == "pico-loop"))
+        if i2c and not (mode.startswith("sim-") or config.getoption("i2c")):
+            selected = False
+        (keep if selected else drop).append(item)
+    items[:] = keep
+    config.hook.pytest_deselected(items=drop)
+
+def pytest_terminal_summary(terminalreporter, config):
+    mode = config.getoption("bench")
+    kind = "SIMULATION ONLY" if mode.startswith("sim-") else "PHYSICAL BENCH"
+    terminalreporter.write_line(f"Bench {mode} | {kind} | Run {config.run_id}")
+
+@pytest.fixture(scope="session")
+def link(pytestconfig):
+    mode = pytestconfig.getoption("bench")
+    if mode.startswith("sim-"):
+        link = SimLink(mode[-1], pytestconfig.getoption("inject"))
+    else:
+        link = UsbLink(pytestconfig.getoption("port"))
+    try:
+        yield link
+    finally:
+        link.close()
+
+@pytest.fixture
+def bench(link, request, pytestconfig):
+    mode = pytestconfig.getoption("bench")
+    folder = Path("artifacts") / mode / pytestconfig.run_id
+    folder.mkdir(parents=True, exist_ok=True)
+    def log(event):
+        event.update(bench=mode, test=request.node.nodeid)
+        with (folder / "events.jsonl").open("a", encoding="utf-8") as stream:
+            print(json.dumps(event, ensure_ascii=False), file=stream)
+    hw = Bench(link, log)
+    try:
+        hw.call("release")
+        yield hw
+    finally:
+        hw.call("release")
+
+@pytest.fixture
+def dut(bench, pytestconfig):
+    return Dut(bench, pytestconfig.getoption("bench")[-1])
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Keep infrastructure exceptions separate in the event log. pytest still fails both."""
+    outcome = yield
+    report = outcome.get_result()
+    if "tests" not in item.path.parts:
+        return
+    mode = item.config.getoption("bench")
+    if report.failed:
+        category = ("EXPECTATION_FAILED" if call.excinfo and
+                    isinstance(call.excinfo.value, AssertionError) else "EXECUTION_ERROR")
+    else:
+        category = report.outcome.upper()
+    folder = Path("artifacts") / mode / item.config.run_id
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "events.jsonl").open("a", encoding="utf-8") as stream:
+        event = dict(bench=mode, test=report.nodeid, phase=report.when, result=category)
+        if report.failed:
+            event["detail"] = str(report.longrepr)
+        print(json.dumps(event, ensure_ascii=False), file=stream)
