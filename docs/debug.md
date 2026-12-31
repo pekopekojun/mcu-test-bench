@@ -1,6 +1,6 @@
 # USB デバッグプローブによる SWD 試験
 
-[時間測定・デバッガ・仮想周辺・要求ID・連続試験の記述例](advanced.md)
+[SWD 拡張 API](advanced.md) ／ [Pack 書込み](automation.md)
 
 | プローブ | 設定例 | PC 側の準備 |
 |---|---|---|
@@ -34,7 +34,7 @@ python -m pyocd list --targets
 - uid は表示された文字列を完全一致で指定する。J-Link は pyOCD が返す先頭ゼロなしの表記を使う。
 - target は pyOCD のターゲット一覧の Name。型番が見つからない場合は対応する CMSIS-Pack を確認する。単純な単一コアの識別だけなら汎用 cortex_m も候補。個別 MCU の接続やリセット動作は要確認。
 - frequency_hz は初期値 1000000。通信が不安定なら配線を確認し、周波数を下げる。
-- 変数名を使う場合や FW を書き込む場合は、対象設定または devices.probe に `"elf": "build/app.elf"` を追加する。実行ディレクトリからの相対パスまたは絶対パスを指定する。
+- 変数名や FW 書込みを使う場合は --dut の設定または devices.probe に `"elf": "build/app.elf"` を追加する。実行ディレクトリからの相対パスまたは絶対パスを指定する。
 
 ## 3　接続確認
 

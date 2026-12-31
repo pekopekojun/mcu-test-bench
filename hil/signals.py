@@ -147,19 +147,23 @@ class LogicPort:
         pair = self.capture(signals=[trigger, response], on_armed=on_armed)
         return pair.measure_delay(str(trigger), str(response), repeat=repeat)
 
+    def _line(self, signal):
+        if isinstance(signal, str):
+            if signal not in self.mapping:
+                raise RigError(f"Unknown logic signal {signal!r}. Check --dut signals")
+            signal = self.mapping[signal]
+        return integer(signal, 0, 15)
+
     def capture_bit(self, *, line, on_armed=None):
         self.last = None
-        self.last = self.backend.capture_bit(line=line, on_armed=on_armed)
+        self.last = self.backend.capture_bit(line=self._line(line), on_armed=on_armed)
         return self.last
 
     def capture(self, *, signals, on_armed=None):
         self.last = None
         if not isinstance(signals, (tuple, list)) or not signals:
             raise ValueError("Specify a list of signals")
-        lines = [
-            integer(self.mapping[s] if isinstance(s, str) else s, 0, 15)
-            for s in signals
-        ]
+        lines = [self._line(s) for s in signals]
         names = [str(s) for s in signals]
         if len(set(lines)) != len(lines) or len(set(names)) != len(names):
             raise ValueError("Duplicate channels")

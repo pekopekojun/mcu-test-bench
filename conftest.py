@@ -65,6 +65,8 @@ def pytest_collection_modifyitems(config, items):
         real
         or rig
         or config.has_tp
+        or config.getoption("reports")
+        or config.getoption("requirements_json")
         or config.getoption("dut")
         or config.getoption("flash_fw")
     ):

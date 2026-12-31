@@ -1,9 +1,5 @@
 # AI向け指示書｜Cortex-M 統合テストの作成
 
-[時間測定・デバッガ・仮想周辺・要求ID・連続試験の記述例](advanced.md)
-
-[Pico の GPIO・単発パルス・PWM・ADC・時間指定シーケンス](pico_io.md) ／ [Pico 本体のソース](../pico/main.py)
-
 あなたは組込みソフトのテスト設計者です。要求仕様を読み、既存の Python / pytest フレームワークで、人が刺激と合否条件を追えるテストプログラム（TP）を作成してください。成果物は実行可能な TP、更新した仕様 JSON、検証結果、未確認事項です。
 
 ## 1　依頼者が渡す情報
@@ -46,76 +42,36 @@ docs/AI_TP_Guide.md に従って TP を追加してください。
 
 分類3と観点は独立です。例えば通常動作のPWM精度は分類3が正常系、観点が性能です。範囲判定を使うだけでは境界値試験になりません。
 
-## 3　実現手段を決める
+## 3　実装する
 
-| 用途 | TPからの呼び出し | 注意点 |
-|---|---|---|
-| 相補PWM | lab.logic.capture(signals=["PWM_U", "PWM_UN"]) | [TP16](../tp/test_complementary.py)。端子は --dut の signals に記載 |
-| 条件待ち | tp.wait_until(condition=lambda: lab.debug.read_variable("ready") == 1, timeout_ms=500, description="起動完了") | 判定は独立した文にする。実機固有変数は模擬モデルにも追加 |
-| SWD | lab.debug.read_memory(0xE000ED00) / lab.debug.read_variable("uart_error") | [TP15](debug.md)。変数は実機と同一版のELFが必要。模擬はCPUIDのみ |
-| DUT診断 | lab.uart.query("PING") | コマンドは対象FWで確認。診断系と異常注入先を区別 |
-| SPI通常通信 | lab.spi.transfer(data) | Pico等がマスター。ループバックだけではDUTを検証できない |
-| パルス・計数 | lab.pulses.send(frequency_hz=16000, count=16) | [TP09](../tp/test_timer.py) のようにロジアナ待機後に刺激を開始 |
-| UART異常 | lab.faults.uart_frame(value=0x55, error="parity") | 8E1、単一バイト。none / parity / framing |
-| SPI異常 | lab.faults.spi_frame(data=bytes.fromhex("A5 5A"), clock_bits=12) | 1～4バイト、1～データ長分のビット。0クロックは非対応 |
-| I²C異常 | lab.faults.i2c_reply(register=0x10, data=bytes([255])) | DUTがマスター。アドレスNACKは with lab.faults.i2c_address_nack() を使用 |
-| アナログ・デジタル | lab.scope.capture() / lab.logic.capture_bit(line=0) | トリガ、時間窓、分解能、しきい値を確認 |
-| 発生器・電源 | lab.awg.square(...) / lab.power.supply(...) | with で出力範囲を限定し、上限と終了時の状態を確認 |
+[TP の記述ルール](tp_authoring.md)と既存 TP に合わせます。機器名・ポートは profiles/、信号名・MCU 情報は targets/ に分けます。
 
-FW 書込みは [共通の初期化処理](automation.md) に任せ、TP 内から自動で有効化しない。型番、ID、Pack、ELF を推測で補完しない。
+| 目的 | 参照先 |
+|---|---|
+| 正常 → 異常 → 復帰を検証 | [TP10～14](../tp/test_faults.py) ／ [DUT 側フック](faults.md) |
+| パルス数や波形を照合 | [TP09](../tp/test_timer.py) ／ [TP16](../tp/test_complementary.py) |
+| GPIO・ADC・PWM | [Pico 入出力](pico_io.md) |
+| 要求対応・条件組合せ・反復 | [TP18](../tp/test_matrix.py) ／ [実行手順](advanced.md) |
+| FW・内部状態・仮想周辺 | [初期化](automation.md) ／ [拡張 API](advanced.md) |
 
-TP は役割を呼び出し、型番・COM・UID は profiles/ で管理します。製品固有の通信や機能が不足する場合は追加すべきドライバ、DUTフック、模擬モデルとその検証を区別して報告します。CAN/CAN FD 制御は未実装です。
+- 未使用の TP 番号を選び、要求 ID がある場合は @tp.case の requirement に配列で指定します。ID や閾値は推測で補いません。
+- 前の TP の状態に依存させず、刺激、観測、判定をコード上で区別します。送信成功と DUT 側の処理成功を別々に確認します。
+- 判定は tp.expect_equal、tp.expect_range、tp.wait_until を独立した文で記述します。画像は判定前に保存します。保存成功と目視合格は区別します。
+- 製品 FW と試験エージェントの処理を区別し、模擬モデルにない動作は明示します。TP 内で FW 書込みを有効化しません。
 
-## 4　実装する
-
-tp/test_*.py にトップレベルの test_ 関数を作ります。下記は既存 TP11 の短縮例です。同じIDで追加せず、カタログで未使用の TP＋数字を選んでください。
-
-~~~python
-from hil import Lab, tp
-
-@tp.case(
-    id="TP11",
-    category1="SPI",
-    category2="スレーブ受信",
-    category3="異常系・クロック不足",
-    description="16クロック必要なフレームを12クロックで打ち切る。",
-    preparation="診断UARTとGP17～19を接続し、DUTをMode 0に設定する。",
-    viewpoint="異常系",
-    criteria="短いフレームを検出し、次の正常フレームを受理できること。",
-)
-def test_tp11_spi_detects_early_cs_release(lab: Lab):
-    lab.faults.spi_frame(data=bytes.fromhex("A5 5A"))
-    tp.expect_equal(actual=lab.uart.query("SPI?"), expected="OK:A5",
-                    description="注入前の正常受信")
-
-    lab.faults.spi_frame(data=bytes.fromhex("A5 5A"), clock_bits=12)
-    tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
-                    description="クロック不足の検出")
-
-    lab.faults.spi_frame(data=bytes.fromhex("12 ED"))
-    tp.expect_equal(actual=lab.uart.query("SPI?"), expected="OK:12",
-                    description="次フレームの正常受信")
-~~~
-
-- 全8項目をキーワードで指定します。description は操作概要、preparation は配線・初期状態、criteria はケース全体の合格条件です。必要なリセットやモード設定は可能な範囲でコード化し、前のTPの状態に依存させません。
-- 自動判定は tp.expect_equal または tp.expect_range で独立した文にします。範囲は両端を含みます。例は tp.expect_range(actual=pwm.frequency_hz, minimum=15840, maximum=16160, unit="Hz", description="PWM周波数")。許容差を緩めて失敗を消さないでください。
-- 波形を残すときは evidence_dir を引数に加え、判定より先に waveform.save(evidence_dir, "scope_pwm", caption="PWM波形") を呼びます。PNGとCSVが残ります。別途保存する画像は images=(tp.image("screen.jpg", "測定画面"),) として宣言し、同名ファイルも保存します。画像のみの成功は目視合格を意味しません。
-- [カタログ生成器](../hil/catalog.py) はコードを実行せず構文を読みます。デコレータは固定値、パラメータは位置引数2つの pytest.mark.parametrize を使います。分類と概要で {引数名} が使えます。判定値に変数を使う場合、等価判定の仕様には式が残ります。分岐・ループ・動的な画像名は避け、補助処理に判定を隠しません。
-- 異常送信に成功しても、DUTの検出結果が不明なら合格としません。製品FWの判定と試験エージェントだけの判定を区別してください。
-
-## 5　検証して提出する
+## 4　検証して提出する
 
 Python 3.12 の仮想環境でリポジトリ直下から実行します。試験作成だけの依頼で実機出力やFW書換えは行いません。
 
 ~~~sh
 python -m pip install -r requirements.txt
 python -m hil.catalog -o docs/tp_catalog.json
-python -m pytest -v tp --junitxml=artifacts/tp.xml
+python -m pytest -v tp --reports --junitxml=artifacts/tp.xml
 python -m pytest -q checks
 git diff --check
 ~~~
 
-1. docs/tp_catalog.json の該当ID、分類、観点、判定基準、操作順、check、images を原仕様と照合します。JSONは手編集しません。
+1. docs/tp_catalog.json の該当ID、requirement、分類、観点、判定基準、操作順、check、images を原仕様と照合します。JSONは手編集しません。
 2. artifacts/simulation/ の今回の実行フォルダで、仕様と checks.json を同一版の id と line で照合します。失敗時は最初の不一致で止まるため未実行を合格に数えません。全体の合否は pytest を使います。
 3. 機器エラー・配線不備・観測不能とDUTの期待値不一致を切り分けます。模擬モデルと期待値が同じ仮定に依存する場合は実機で独立に確認します。
 4. 最終報告には「要求ID → TP ID → ファイル」「試験条件と根拠」「実行コマンド・件数・結果」「生成物」「保留事項・実機での確認点」を含めてください。

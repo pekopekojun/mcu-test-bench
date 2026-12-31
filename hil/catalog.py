@@ -101,6 +101,11 @@ def steps(body, source, params, depth=0):
             and ast.unparse(stmt.value.func) == "tp.wait_until"
         ):
             args = {k.arg: k.value for k in stmt.value.keywords}
+            required = {"condition", "timeout_ms", "description"}
+            if stmt.value.args or not required <= args.keys() <= required | {
+                "interval_ms"
+            }:
+                raise ValueError("Invalid wait_until arguments")
             timeout = ast.literal_eval(render(args["timeout_ms"]))
             row.update(
                 check=dict(

@@ -71,6 +71,8 @@ class SimPico(SimLink):
         self.online = False
 
     def call(self, op, **args):
+        if op == "hello":
+            return dict(super().call(op), faults=1, io=1, virtual=1)
         if op == "virtual":
             mode = args["mode"]
             if mode == "received":
@@ -91,8 +93,11 @@ class SimPico(SimLink):
             raise RigError("Rotating output active")
         if op == "release":
             self.virtual = None
+            self.events.clear()
             self.levels.clear()
+            self.online = False
             self.pwm_pin = None
+            return super().call(op)
         pin = args.get("pin")
         if op == "sequence":
             if self.pwm_pin in range(12, 16):
@@ -130,9 +135,6 @@ class SimPico(SimLink):
             raise RigError("No simulated ADC input")
         if op == "spi":
             return args["hexdata"]
-        if op == "release":
-            self.events.clear()
-            self.online = False
         if op == "register":
             self.online = True
         if op == "uart_frame":

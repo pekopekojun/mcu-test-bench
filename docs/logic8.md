@@ -6,8 +6,9 @@
 |---|---|---|
 | [TP02](../tp/test_signals.py) 10 kHz | AD3 W1 → Logic 8 D0。DUT は外す | [logic8_ad3.json](../profiles/logic8_ad3.json) |
 | [TP09](../tp/test_timer.py) 16 kHz × 16パルス | Pico GP10 → DUTタイマ入力、GP11、Logic 8 D1 に分岐。診断UARTも接続 | [logic8_pico.json](../profiles/logic8_pico.json) |
+| [TP16](automation.md) 相補 PWM | 上側 → D2、下側 → D3 | [logic8_pwm.json](../profiles/logic8_pwm.json) |
 
-[実機試験の注意](instruments.md) に従い、電源を切って配線する。3.3 V ロジック、GND 共通。TP09 はアイドル Low を確保する。
+[実機試験の注意](Instrument_Manual.md) に従い、電源を切って配線する。3.3 V ロジック、GND 共通。TP09 はアイドル Low を確保する。
 
 ## セットアップ
 
@@ -17,15 +18,18 @@
 ```powershell
 python -m pip install -r requirements.txt -r requirements-logic8.txt
 python -m hil.identify --logic8
+# 該当する設定だけ初回にコピー
+Copy-Item profiles/logic8_pwm.json profiles/pwm.local.json
 Copy-Item profiles/logic8_ad3.json profiles/logic8_ad3.local.json
 Copy-Item profiles/logic8_pico.json profiles/logic8_pico.local.json
 ```
 
-3. 使う local.json の device_id に列挙された文字列を設定する。別ポートの場合は port と識別コマンドの --port を合わせる。AD3 の serial または Pico の port と uid も [機器設定手順](instruments.md) に従って指定する。
+3. 使う local.json の device_id に列挙された文字列を設定する。別ポートの場合は port と識別コマンドの --port を合わせる。AD3 の serial または Pico の port と uid も [機器設定手順](Instrument_Manual.md) に従って指定する。
 4. 該当の配線に合わせ、以下から1つ選ぶ。TP02 は -k tp02 で絞り込む。
 
 ```powershell
 python -m pytest -v tp/test_signals.py -k tp02 --rig=profiles/logic8_ad3.local.json --hardware
+python -m pytest -v tp/test_complementary.py --rig profiles/pwm.local.json --dut targets/pwm.json --hardware
 python -m pytest -v tp/test_timer.py --rig=profiles/logic8_pico.local.json --hardware
 ```
 

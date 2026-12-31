@@ -6,8 +6,8 @@ import numpy as np
 
 from bench import RigError
 
-from .debug import Debug, SimCore
 from .bridge import simulated_bridge
+from .debug import Debug, SimCore
 from .sources import Supply, WaveSource, integer
 from .wave import Wave
 
@@ -55,6 +55,8 @@ class Loopback(WaveSource):
             return Wave(
                 (phase >= 0) & (phase < count) & ((phase % 1) < 0.5), 2_000_000, "bit"
             )
+        if line in (2, 3):
+            return self.capture_lines([line])[0]
         wave = self.capture()
         return Wave(
             wave.samples > 1.5 if line == 0 else np.zeros_like(wave.samples),

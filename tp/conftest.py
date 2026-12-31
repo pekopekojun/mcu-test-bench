@@ -8,7 +8,7 @@ import pytest
 
 from hil import DRIVERS, connect
 from hil.api import ROLES
-from hil.catalog import case_id
+from hil.catalog import case_id, export
 from hil.expectations import recording
 from hil.images import check_images
 from hil.plan import snapshot
@@ -24,13 +24,21 @@ def contracts():
     return ROLES.copy()
 
 
-@pytest.fixture
-def evidence_dir(request, pytestconfig):
-    folder = pytestconfig.hil_dir / re.sub(r"[^a-zA-Z0-9_.-]", "_", request.node.nodeid)
-    folder.mkdir(parents=True, exist_ok=False)
-    (pytestconfig.hil_dir / "requirements.json").write_text(
+@pytest.fixture(scope="session")
+def run_dir(pytestconfig):
+    root = pytestconfig.hil_dir
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "requirements.json").write_text(
         json.dumps(pytestconfig.requirements), encoding="utf8"
     )
+    return root
+
+
+@pytest.fixture
+def evidence_dir(request, run_dir):
+    name = re.sub(r"[^a-zA-Z0-9_.-]", "_", request.node.nodeid)
+    folder = run_dir / name
+    folder.mkdir(exist_ok=False)
     request.node.hil_folder = folder
     return folder
 
@@ -105,30 +113,28 @@ def pytest_runtest_call(item):
     images = item.obj.tp_images
     if not images:
         return (yield)
-    params = item.callspec.params if hasattr(item, "callspec") else {}
     folder = item.funcargs.get("evidence_dir")
     if folder is None:
         pytest.fail("Image evidence requires the evidence_dir fixture")
     try:
         result = yield
     finally:
-        invalid = check_images(folder, case_id(item.obj.tp_case.id, params), images)
+        invalid = check_images(folder, item.hil_case_id, images)
     if invalid:
         pytest.fail("Missing or invalid image evidence: " + ", ".join(invalid))
     return result
 
 
-@pytest.fixture(autouse=True)
-def capture_checks(request, evidence_dir):
-    params = request.node.callspec.params if hasattr(request.node, "callspec") else {}
-    from hil.catalog import export
+@pytest.fixture(scope="session")
+def cases(pytestconfig):
+    return {c["id"]: c for c in export(pytestconfig.rootpath / "tp")["cases"]}
 
-    key = case_id(request.function.tp_case.id, params)
-    if not hasattr(request.config, "hil_cases"):
-        request.config.hil_cases = {
-            c["id"]: c for c in export(request.config.rootpath / "tp")["cases"]
-        }
-    spec = request.config.hil_cases[key]
+
+@pytest.fixture(autouse=True)
+def capture_checks(request, evidence_dir, cases):
+    params = request.node.callspec.params if hasattr(request.node, "callspec") else {}
+    key = request.node.hil_case_id = case_id(request.function.tp_case.id, params)
+    spec = cases[key]
     (evidence_dir / "case.json").write_text(
         json.dumps(
             dict(spec, nodeid=request.node.nodeid), ensure_ascii=False, indent=2

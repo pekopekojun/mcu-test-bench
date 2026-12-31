@@ -5,9 +5,10 @@ Python 3.12、リポジトリ直下で実行。以下は PC 模擬検証済み�
 | 設定 | 記載する内容 | 例 |
 |---|---|---|
 | `--rig` | USB 機器の個体、役割、測定条件 | [CMSIS-DAP](../profiles/cmsisdap.json)・[J-Link](../profiles/jlink.json) |
-| `--dut` | MCU 型番、Pack、FW、信号名、共通処理 | [全項目](../targets/board.example.json)・[信号名のみ](../targets/sim.json) |
+| `--dut` | MCU 型番、Pack、FW、信号名、共通処理 | [SWD 用](../targets/board.example.json)・[信号名のみ](../targets/pwm.json) |
 | `--hardware` | 明示した実機構成を使用 | 実機は TP ファイルを1つ選択 |
 | `--flash-fw` | 最初の lab 初期化時に1回だけ書込み | 既定は無効。実機限定 |
+| `--requirements-json` | 要求 ID 一覧 | [例](../targets/requirements.example.json) |
 | `--reports` | 試験終了時に Excel と HTML を出力 | 実機・模擬共通 |
 
 ## 1　ローカルの CMSIS-Pack で FW を書き込む
@@ -32,16 +33,19 @@ Copy-Item targets/board.example.json targets/board.local.json
 | DUT の target | 上で一覧表示した対象品種名。rig の target より優先 |
 | pack | ローカルの .pack ファイル。パスは絶対パスか実行ディレクトリ基準 |
 | elf | リンク済み Arm ELF32 / AXF（リトルエンディアン）。HEX / BIN は対象外 |
+| svd | [周辺レジスタ読出し](advanced.md)に使用するローカルファイル（任意） |
 | identity.address | MCU のマニュアルで確認した、32 bit で安全に読めるデバイス ID レジスタのアドレス |
 | identity.mask / value | `(読出し値 & mask) == value` で照合。16進数は JSON 文字列で指定 |
 
 プローブ UID、CPU の CPUID、MCU のデバイス ID は別の値。ID が複数品種で共通の場合は個別品種まで識別できない。実装品種、容量、リンク先、保護領域は実行前に確認する。
 
+**次のコマンドは Flash の内容を変更する。**
+
 ```powershell
 python -m pytest -v tp/test_debug.py --hardware --rig profiles/swd.local.json --dut targets/board.local.json --flash-fw --reports
 ```
 
-**上のコマンドは Flash の内容を変更する。** 書込みを省く場合は `--flash-fw` を外す。TP15 単体の判定は CPUID の実装者コードのみ。
+書込みを省く場合は `--flash-fw` を外す。TP15 単体の判定は CPUID の実装者コードのみ。
 
 1. 指定 DFP の型番を選択。同名の組込みターゲットより優先する。
 2. ELF のデータを持つ全 PT_LOAD の物理アドレスが FLM のある Flash 領域内か確認する。RAM 宛て、重複、ID 不一致などは書込み前に中止する。
@@ -72,15 +76,15 @@ tp.wait_until(
 
 ## 3　相補 PWM の同時取得
 
-[TP16](../tp/test_complementary.py) はアクティブ High の 20 kHz 相補 PWM が対象。電力段を外し、上側を D2、下側を D3、GND を共通接続する。入力定格と論理レベルを事前に確認する。端子を変える場合は [信号名設定](../targets/sim.json) をコピーし、signals を編集する。
+[TP16](../tp/test_complementary.py) はアクティブ High の 20 kHz 相補 PWM が対象。電力段を外し、上側を D2、下側を D3、GND を共通接続する。入力定格と論理レベルを事前に確認する。端子を変える場合は [信号名設定](../targets/pwm.json) をコピーし、signals を編集する。
 
 [AD3](../profiles/ad3_pwm.json) または [Logic 8](../profiles/logic8_pwm.json) を profiles/pwm.local.json にコピーして USB 個体を指定する。Logic 8 は [Logic 2 の準備](logic8.md) も必要。
 
 ```powershell
-python -m pytest -v tp/test_complementary.py --hardware --rig profiles/pwm.local.json --dut targets/sim.json --reports
+python -m pytest -v tp/test_complementary.py --hardware --rig profiles/pwm.local.json --dut targets/pwm.json --reports
 ```
 
-targets/sim.json は信号名だけの設定。実機と模擬の選択は --hardware と --rig で決まる。書込みも同じ実行内で行う場合は rig の devices と roles に debug プローブを追加し、完全な DUT 設定を使用する。
+targets/pwm.json は信号名だけの設定。実機と模擬の選択は --hardware と --rig で決まる。書込みも同じ実行内で行う場合は rig の devices と roles に debug プローブを追加し、完全な DUT 設定を使用する。
 
 ```python
 pair = lab.logic.capture(signals=["PWM_U", "PWM_UN"])
@@ -106,7 +110,8 @@ python -m hil.report artifacts/simulation/RUN_ID
 
 2行目は既存の実行結果から再生成する場合のみ。RUN_ID は実行終了時に表示されたディレクトリ名に置き換える。実機は artifacts/hardware/ 配下。
 
-- **report.xlsx / report.html**　試験一覧、操作と判定、波形。分類は3列。未実行の判定と後処理エラーも区別する。
+- **report.xlsx / report.html**　試験一覧、操作と判定、要求対応、連続試験、波形。[要求 ID と反復条件](advanced.md)を参照。分類は3列。未実行の判定と後処理エラーも区別する。
 - **case.json / checks.json**　実行時点の試験仕様と各判定の実測値。仕様一覧だけなら `python -m hil.catalog` で生成する。
 - **failure.json**　失敗理由と取得できた診断値。試験本体の失敗時は直近の取得波形を failure_scope / failure_logic の PNG・CSV に保存する。再測定や診断用の CPU 停止は行わない。
+- **停止時**　デバッグ接続中に CPU が停止していればコアの状態を記録する。
 - **追加診断**　DUT 設定の failure_variables に RAM 変数名、failure_registers に停止時に読むコアレジスタ名（例 pc、sp）を指定する。電源の測定値は失敗後の値。取得できない項目は errors に残す。

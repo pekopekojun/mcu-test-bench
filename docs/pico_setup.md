@@ -1,45 +1,12 @@
-# 既存 Pico 用テストと DUT ファーム
+# Pico の初期設定と DUT の接続
 
-[Pico の GPIO・単発パルス・PWM・ADC・時間指定シーケンス](pico_io.md) ／ [Pico 本体のソース](../pico/main.py)
-
-以下の --bench コマンドは従来の tests/ 用です。新しい tp/ とは別に起動します。従来の pico-* 指定では --hardware を使用せず実機を操作します。
-
-## 1. PC だけで試す
-
-リポジトリ直下で実行。Python 3.10 以降を想定。Windows では仮想環境の python を直接指定できる。
-
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest -q --bench=sim-a --junitxml=artifacts/a.xml
-.\.venv\Scripts\python.exe -m pytest -q --bench=sim-b --junitxml=artifacts/b.xml
-```
-
-以下は仮想環境の Python が有効な場合の表記。何も指定しない場合は sim-a。模擬モードでは実機にアクセスしない。
-
-```sh
-python -m pytest -q
-python -m pytest -q --bench=sim-b -k i2c
-python -m pytest -q --inject=lost-edge -k input_count --tb=short
-python -m pytest -q --inject=open-wire -k input_count --tb=short
-```
-
-最後の2行は意図的に失敗させる。lost-edge では 16 パルス指示に対して DUT が 15 を返し、open-wire では帰還データが 0 になる。後者は DUT の判定を保留する。両方とも pytest の終了コードは非ゼロ。出力の deselected は、選択しなかった別の試験構成を表す。
-
-| 実行指定 | 対象 | 実行件数 |
-|---|---|---:|
-| sim-a / sim-b | UART、入力カウント、I²C のソフトモデル | 各8 |
-| pico-loop | DUT を外して Pico の自己試験 | 5 |
-| pico-a / pico-b | 実 DUT の UART と入力カウント | 各4 |
-| pico-a / pico-b に --i2c 追加 | 上記に I²C レジスタと NACK 復帰を追加 | 各8 |
-
-artifacts/モード/UTC実行ID/events.jsonl に機器操作・応答と各フェーズの結果を保存する。EXPECTATION_FAILED は期待値不一致、EXECUTION_ERROR は治具・通信などを含む実行エラー。例外分類だけで不具合の帰属は確定できない。時刻は PC の記録用。端子間の遅延には使えない。
+[通信試験](Instrument_Manual.md#pico) ／ [GPIO・ADC・PWM](pico_io.md) ／ [仮想周辺](advanced.md) ／ [Pico 本体のソース](../pico/main.py)
 
 <a id="pico-setup"></a>
 
-## 2. Pico 単体での試験手順
+## 1. MicroPython の転送
 
-**3.3 V のデジタル信号だけを扱う試作。** まず DUT、負荷、電力段を外す。専用の試験用 Pico / Pico 2 に、ボード対応の MicroPython（v1.27.0 の API を参照）を用意する。既存 main.py を上書きするため空の試験用ボードを使う。COM7 は例。ポートを占有するシリアル端末を閉じる。
+**3.3 V 系の試験用。実機未確認。** まず DUT、負荷、電力段を外す。専用の試験用 Pico / Pico 2 に、ボード対応の MicroPython（v1.27.0 の API を参照）を用意する。既存 main.py を上書きするため空の試験用ボードを使う。COM7 は例。ポートを占有するシリアル端末を閉じる。
 
 ```powershell
 python -m pip install mpremote
@@ -47,7 +14,11 @@ python -m serial.tools.list_ports -v
 python -m mpremote connect COM7 fs cp pico/main.py :main.py
 ```
 
-電源を外し、下表の3組だけをつなぐ。再接続すると main.py が自動実行される。GP は GPIO 番号。括弧内が Pico ヘッダの物理ピン番号。
+USB を抜き、[試験別の配線](instruments.md)を確認する。再接続すると main.py が自動起動する。
+
+### 任意の単体確認（従来の --bench）
+
+**`--bench=pico-*` は --hardware なしで実機を操作する。** 電源を外し、下表の3組だけをつなぐ。再接続すると main.py が自動実行される。GP は GPIO 番号。括弧内が Pico ヘッダの物理ピン番号。
 
 | 機能 | 接続 |
 |---|---|
@@ -61,7 +32,7 @@ python -m pytest -q --bench=pico-loop --port=COM7
 
 Linux の例は `--port=/dev/ttyACM0`。SPI は Pico がコントローラ、モード0、500 kHz 要求、8 bit、MSB first。GP17 (22) が CS、GP18 (24) が SCK。単体試験で確認するのは送受信データのみ。I²C の自己試験は含まない。
 
-## 3. DUT に接続する
+## 2. DUT に接続する
 
 電源を切って単体試験のジャンパをすべて外す。接続先の電圧・方向・基板リビジョン・回路図を確認する。Pico と DUT はそれぞれ給電し、信号 GND を共通化する。3V3 や VBUS 同士は結ばない。片側のみ通電する運用には電源断時に絶縁できるバッファ等が必要。試作には OE インターロックや通信断監視はない。電源断試験・無人運転は対象外。
 
@@ -114,37 +85,14 @@ python -m pytest -q --bench=pico-a --port=COM7
 python -m pytest -q --bench=pico-a --port=COM7 --i2c --junitxml=artifacts/pico-a.xml
 ```
 
-Pico は USB シリアルから @ に続く JSON 1行を受け取る。seq、op、args を使った1要求1応答。hello、release、line、burst、spi、register を実装。I²C には machine.I2CTarget 対応ビルドが必要。USB のタイムアウトは 2 秒。タイムアウト後の自動再送は行わず、状態を確認してから再開する。
+## 3. 動作確認
 
-### パルスと計測器の限界
-
-- PIO 1周期は High 5 tick、Low 5 tick。1〜16個、1〜20 kHz、Duty 50% の要求を受ける。GP11 を1周期2点で読む。実際の周波数には分周丸め等がある。帰還は配線の補助確認で、エッジ数・周波数・ジッタの独立保証にはならない。
-- scope_dho.py は RIGOL DHO800/900 の現在値を読む単独例。VISA ランタイム、または別途 PyVISA-py と接続に応じた依存パッケージが必要。オシロの表示チャネル・レンジ・プローブ倍率・時間軸・トリガは設定済みとする。IP は例。
-
-```powershell
-python -m hil.identify --visa
-# 下の引数を一覧に表示された DHO の USB アドレス全体で置換
-python scope_dho.py "USB0::VID::PID::SERIAL::INSTR" --channel=1
-```
-
-- 周波数は Hz、PDUTy は応答の数値をそのまま返す。既知の連続波で単位を照合する。単発のパルス列との同期や、新規波形の保証は未実装。上記コマンドだけで過去波形を誤判定しないようにするにはトリガ待ち・取り込み完了の確認を別途実装する。
-
-## 4. 動作確認の範囲
-
-PC 側で実施した内容。実機試験の合格を示すものではない。
-
-- Python 3.12、pytest 9.2 で sim-a と sim-b 各8件が合格。模擬異常2種は各3件の想定どおりの失敗を確認。ホストの追加確認は `python -m pytest -q checks` で実行する。
-- C99 のホスト実行試験は次のコマンドの後に生成プログラムを実行。テスト用マクロなしでは公開シンボルを生成しないことも確認。
-- MicroPython 1.27 用 mpy-cross で main.py の構文を確認。仮想シリアルと模擬周辺機能で USB の要求と応答、Pico のコマンド処理、A の C コードの連携を確認。実際の USB・PIO・I²C 等の動作は未確認。
-- 検証用の checks/verify_pio_model.py は手動で命令に換算した等価モデル。任意で rp2040-pio-emulator==0.88.0 を導入し実行できる。1〜16パルスに対し、理想ループバックのエッジ間隔とサンプル値を確認。ファームを変更した際は別途モデルとの一致を再確認する。
-
-```sh
-gcc -std=c99 -Wall -Wextra -Werror -pedantic -DENABLE_BENCH_AGENT dut/agent.c checks/test_agent.c -o check_agent
-./check_agent
-```
+- 通常は `python -m pytest -v tp --reports` で模擬試験を実行する。
+- 従来の [tests/](../tests/) は `python -m pytest -q --bench=sim-a` または sim-b。異常注入は --inject=lost-edge / open-wire。実機例は上記を参照。
+- [PIO のパルス生成](../pico/main.py)は 1～20 kHz、1～16 個、Duty 50%。GP11 の帰還は配線確認用。周波数やジッタは外部機器で測定する。
+- [ホスト検証](../checks/)では `python -m pytest -q checks` を使う。模擬試験の結果は実機での動作保証を含まない。
 
 ## 参照資料
 
 - [ST UM2505 §7.6.5、表15](https://www.st.com/resource/en/user_manual/um2505-getting-started-with-stm32g4-series-nucleo64-board-stmicroelectronics.pdf) ／ [ST AN4776 §2](https://www.st.com/resource/en/application_note/an4776-generalpurpose-timer-cookbook-for-stm32-microcontrollers-stmicroelectronics.pdf)
 - [Pico pinout](https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf) ／ [MicroPython RP2](https://docs.micropython.org/en/v1.27.0/rp2/quickref.html) ／ [I2CTarget](https://docs.micropython.org/en/v1.27.0/library/machine.I2CTarget.html) ／ [StateMachine](https://docs.micropython.org/en/v1.27.0/library/rp2.StateMachine.html)
-- [RIGOL DHO800/900 Programming Guide §3.17.2](https://download.rigol.com/en/Manual/Digital%20Oscilloscope/DHO900/DHO800900_ProgrammingGuide_EN.pdf)

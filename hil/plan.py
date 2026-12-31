@@ -13,26 +13,23 @@ from .sources import bounded, integer
 def configure(profile, path, hardware, flash):
     profile = deepcopy(profile)
     settings = json.loads(Path(path).read_text(encoding="utf-8-sig")) if path else {}
-    allowed = {
-        "signals",
-        "pico_pins",
-        "target",
-        "elf",
-        "svd",
-        "pack",
-        "identity",
+    probe_keys = {"target", "elf", "svd", "pack", "identity"}
+    common = {"signals", "pico_pins", "settle_ms"}
+    controls = {
         "reset_before",
-        "settle_ms",
+        "resume_after",
         "failure_variables",
         "failure_registers",
-        "resume_after",
     }
+    allowed = common | probe_keys | controls
     if not isinstance(settings, dict) or settings.keys() - allowed:
         raise RigError("Unknown target setting")
     for key in ("reset_before", "resume_after"):
         if key in settings and type(settings[key]) is not bool:
             raise RigError(f"{key} must be boolean")
     integer(settings.get("settle_ms", 0), 0, 60000)
+    if not isinstance(settings.get("signals", {}), dict):
+        raise RigError("Expected a signal name to channel mapping")
     for line in settings.get("signals", {}).values():
         integer(line, 0, 15)
     for key in ("failure_variables", "failure_registers"):
@@ -56,19 +53,18 @@ def configure(profile, path, hardware, flash):
             if device["driver"] in ("pico", "sim", "sim_pico"):
                 device["pins"] = pins
     debug = profile["roles"].get("debug")
-    if (
-        hardware
-        and (flash or settings.keys() - {"signals", "settle_ms", "pico_pins"})
-        and not debug
-    ):
+    needs_debug = (
+        flash
+        or bool(settings.keys() & probe_keys)
+        or any(settings.get(key) for key in controls)
+    )
+    if hardware and needs_debug and not debug:
         raise RigError("Select a debug probe in the rig")
     if flash and not hardware:
         raise RigError("Flashing requires --hardware")
     if hardware and debug:
         config = profile["devices"][debug]
-        for key in ("target", "elf", "svd", "pack", "identity"):
-            if key in settings:
-                config[key] = settings[key]
+        config.update({k: settings[k] for k in probe_keys & settings.keys()})
         if flash:
             if config["driver"] not in ("cmsisdap", "jlink") or not all(
                 config.get(k) for k in ("elf", "pack", "target", "identity")

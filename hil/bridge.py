@@ -6,11 +6,23 @@ from bench import Bench, RigError, UsbLink
 
 from .faults import FaultInjector, SimPico
 from .pico_io import PicoIO
+from .sources import integer
 
 
-def io_roles(bench, pins, reference_v):
-    io = PicoIO(bench, pins, reference_v)
-    return dict(gpio=io, pwm=io, adc=io, sequence=io)
+def bridge_roles(hw, pins, reference_v):
+    """Use the same firmware capability negotiation on hardware and in simulation."""
+    bridge = Bridge(hw)
+    roles = dict(uart=bridge, spi=bridge, pulses=bridge)
+    if hw.hello.get("target_i2c"):
+        roles["i2c_device"] = bridge
+    if hw.hello.get("faults") == 1:
+        roles["faults"] = FaultInjector(hw)
+    if hw.hello.get("virtual") == 1:
+        roles["peripheral"] = Peripheral(hw)
+    if hw.hello.get("io") == 1:
+        io = PicoIO(hw, pins, reference_v)
+        roles.update(gpio=io, pwm=io, adc=io, sequence=io)
+    return roles
 
 
 class Bridge:
@@ -39,17 +51,7 @@ def pico(log, *, port, uid, pins=None, reference_v=3.3):
             raise RigError("Pico UID mismatch")
         try:
             hw.call("release")
-            b = Bridge(hw)
-            roles = dict(uart=b, spi=b, pulses=b)
-            if hw.hello.get("virtual") == 1:
-                roles["peripheral"] = Peripheral(hw)
-            if hw.hello.get("io") == 1:
-                roles.update(io_roles(hw, pins, reference_v))
-            if hw.hello["target_i2c"]:
-                roles["i2c_device"] = b
-            if hw.hello.get("faults") == 1:
-                roles["faults"] = FaultInjector(hw)
-            yield roles
+            yield bridge_roles(hw, pins, reference_v)
         finally:
             hw.call("release")
     finally:
@@ -61,16 +63,7 @@ def simulated_bridge(log, *, family="a", pins=None, reference_v=3.3):
     if family not in ("a", "b"):
         raise ValueError("Unknown simulated DUT")
 
-    b = Bridge(Bench(SimPico(family), log))
-    yield dict(
-        **io_roles(b.bench, pins, reference_v),
-        peripheral=Peripheral(b.bench),
-        uart=b,
-        spi=b,
-        pulses=b,
-        i2c_device=b,
-        faults=FaultInjector(b.bench),
-    )
+    yield bridge_roles(Bench(SimPico(family), log), pins, reference_v)
 
 
 class Peripheral:
@@ -88,19 +81,13 @@ class Peripheral:
                 raise RigError("Peripheral stop failed")
 
     def spi_slave(self, *, reply):
-        from .sources import integer
-
         return self._active("spi", reply=integer(reply, 0, 255))
 
     def received(self):
-        from .sources import integer
-
         v = self.bench.call("virtual", mode="received")
         return None if v is None else integer(v, 0, 255)
 
     def _rotate(self, mode, frequency_hz, reverse):
-        from .sources import integer
-
         if type(reverse) is not bool:
             raise ValueError("Expected direction flag")
         return self._active(

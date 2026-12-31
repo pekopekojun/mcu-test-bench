@@ -32,6 +32,23 @@ def outcome(events):
     return "INCOMPLETE"
 
 
+def check_row(key, step, row):
+    condition = {**step.get("check", {}), **row}
+    return [
+        key,
+        step["line"],
+        step.get("operation", step.get("actual_expression", step.get("expected"))),
+        condition.get("description"),
+        condition.get("operator"),
+        condition.get("expected"),
+        condition.get("minimum"),
+        condition.get("maximum"),
+        condition.get("unit"),
+        condition.get("actual"),
+        row.get("result", "NOT RUN" if condition else ""),
+    ]
+
+
 def tables(root):
     events = defaultdict(list)
     for line in (root / "events.jsonl").read_text(encoding="utf-8").splitlines():
@@ -96,14 +113,15 @@ def tables(root):
                     ]
                 )
         phases = events.pop(spec["nodeid"], [])
+        status = outcome(phases)
         for req in spec.get("requirement", []) or ["未紐付け"]:
-            trace.append([req, key, outcome(phases)])
+            trace.append([req, key, status])
             covered.add(req)
         reason = "\n".join(e["detail"] for e in phases if "detail" in e)
         overview.append(
             [
                 key,
-                outcome(phases),
+                status,
                 *[
                     spec[k]
                     for k in (
@@ -122,27 +140,16 @@ def tables(root):
         results = load(folder / "checks.json", {"id": key, "checks": []})
         if results["id"] != key:
             raise ValueError("Mismatched case and results")
-        checks = {r["line"]: r for r in results["checks"]}
+        # A callback can execute the same source line many times.
+        checks = defaultdict(list)
+        for row in results["checks"]:
+            checks[row["line"]].append(row)
         for step in spec["steps"]:
-            cond = step.get("check", {})
-            row = checks.pop(step["line"], {})
-            detail.append(
-                [
-                    key,
-                    step["line"],
-                    step.get(
-                        "operation", step.get("actual_expression", step.get("expected"))
-                    ),
-                    cond.get("description"),
-                    cond.get("operator"),
-                    row.get("expected", cond.get("expected")),
-                    cond.get("minimum"),
-                    cond.get("maximum"),
-                    cond.get("unit"),
-                    row.get("actual"),
-                    row.get("result", "NOT RUN" if cond else ""),
-                ]
-            )
+            for row in checks.pop(step["line"], [{}]):
+                detail.append(check_row(key, step, row))
+        for line, rows in checks.items():
+            for row in rows:
+                detail.append(check_row(key, {"line": line}, row))
         for image in spec["images"] + [
             {"file": f"failure_{r}.png", "caption": f"失敗時 {r}"}
             for r in ("scope", "logic")

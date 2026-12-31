@@ -4,12 +4,7 @@
 
 ## 初回セットアップ
 
-[基本手順と配線上の注意](pico_setup.md#pico-setup)に従い、試験専用 Pico に対応する MicroPython を用意する。実機未確認。DUT や電力段は外し、3.3 V 系で使用する。下記は COM7 の例。既存の main.py は上書きされる。
-
-```powershell
-python -m pip install -r requirements.txt mpremote
-python -m mpremote connect COM7 fs cp pico/main.py :main.py
-```
+[共通の初期設定](pico_setup.md#pico-setup)で main.py を転送する。以下は COM7 の例。
 
 USB を抜き、GP20（物理26番）を GP21（27番）と GP26（31番）へ分岐接続する。USB を再接続して次を実行する。
 

@@ -1,9 +1,5 @@
 # 測定器操作説明書｜Cortex-M HIL
 
-[時間測定・デバッガ・仮想周辺・要求ID・連続試験の記述例](advanced.md)
-
-[Pico の GPIO・単発パルス・PWM・ADC・時間指定シーケンス](pico_io.md) ／ [Pico 本体のソース](../pico/main.py)
-
 **対象**　Windows／PowerShell、Python 3.12。既存のテストプログラム（TP）から測定器を操作する手順です。実機動作は未確認です。
 
 | やりたいこと | 必要な機器 | 操作例 |
@@ -14,7 +10,9 @@
 | 電圧を設定して読み戻す | RIGOL DP832 / DP832A | [電源単体](#power) |
 | USB HID で電源を操作する | ALIENTEK DP100 | [DP100 単体](#dp100) |
 | 通信・パルスを試す | Pico / Pico 2、必要に応じて DUT | [通信・異常注入](#pico) |
-| FW 書込み・RAM 操作・相補 PWM 測定 | CMSIS-DAP / J-Link、AD3 / Logic 8 | [自動実行手順](automation.md) |
+| GPIO・ADC・PWM を使う | Pico / Pico 2 | [入出力とシーケンス](pico_io.md) |
+| 相補 PWM・応答時間を測る | AD3 または Logic 8 | [相補 PWM](automation.md) ／ [応答時間](advanced.md) |
+| FW を書き込む | CMSIS-DAP / J-Link | [Pack 書込み](automation.md) |
 | SWD で CPU・RAM を読む | CMSIS-DAP / J-Link | [TP15 接続手順](debug.md) |
 | 波形・実測値を確認する | PC | [結果とトラブル対処](#results) |
 
@@ -102,6 +100,8 @@ VISA ランタイムを導入し、PC と機器の USB DEVICE 端子を接続し
 
 USB 接続の VISA 機器のみを列挙します。VISA ツールで対象機器に `*IDN?` を送り、第2項目の型番を確認し、第3項目を serial に入力します。resource は `"USB"` のままにします。USB アドレス内のシリアルが異なる場合は、列挙された USB アドレス全体を resource に指定します。接続後も型番と serial を照合します。
 
+既に設定した機器の現在値だけを読む場合は [scope_dho.py](../scope_dho.py) を使えます。新規取得やトリガ同期は行いません。
+
 ### AD3 ＋ DHO の2台で実行
 
 ```powershell
@@ -135,30 +135,7 @@ Copy-Item profiles/mixed.json profiles/dho.local.json
 
 ## 4　Saleae Logic 8 で測る
 
-Logic 2 を同じ PC で起動し、Automation API サーバーを有効にします。Logic 2 は起動したまま、手動取得は停止します。
-
-```powershell
-& $py -m pip install -r requirements-logic8.txt
-& $py -m hil.identify --logic8
-Copy-Item profiles/logic8_ad3.json profiles/logic8_ad3.local.json
-```
-
-analyzer.device_id と discovery.serial を入力します。TP02 では AD3 W1 を **Logic 8 の D0** に接続し、GND を共通にします。
-
-```powershell
-& $py -m pytest -v tp/test_signals.py -k tp02 --rig=profiles/logic8_ad3.local.json --hardware
-```
-
-**確認**　logic_clock.png の周期が約 100 µs。この試験は D0～D7 のうち1本を選択します。設定例は 50 MS/s、100,000点、2 ms です。
-
-```python
-with lab.awg.square(frequency_hz=10_000, duty_percent=50, low_v=0, high_v=3.3):
-    trace = lab.logic.capture_bit(line=0)
-trace.save(evidence_dir, "logic_clock", caption="D0のクロック")
-frequency_hz = trace.pwm(threshold=0.5).frequency_hz
-```
-
-**Pico と組み合わせる場合**　[TP09 の設定例](logic8.md) に従い、GP10 を DUT タイマ入力、GP11、Logic 8 D1 に分岐します。診断 UART も必要です。アイドル Low から取得を開始し、立上りが16回、MCU の計数も16、周波数が 15,840～16,160 Hz であることを確認します。
+[Logic 8 の接続・実行手順](logic8.md)で、TP02（AD3 のクロック）、TP09（Pico のパルス）、TP16（相補 PWM）から選びます。TP02 では logic_clock.png の周期が約 100 µs であることも確認します。
 
 <a id="power"></a>
 
@@ -266,8 +243,10 @@ tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
 
 | 確認事項 | 開くファイル |
 |---|---|
+| 一覧・判定・要求対応・連続試験・波形 | --reports で report.xlsx と report.html |
+| 失敗時の診断 | [failure.json と取得済み波形](automation.md) |
 | 期待値、実測値、単位、個別の合否 | checks.json |
-| 実際に使用した機器と設定 | rig.json、ケース別 events.jsonl |
+| 実際に使用した機器と設定 | rig.json、target.json、ケース別 events.jsonl |
 | 入出力の時系列、失敗した段階 | ケース別および実行全体の events.jsonl |
 | 波形と元データ | PNG、CSV、images.json。PNG は取得値からの再描画 |
 | TP が明示的に記録した数値 | measurements.json |

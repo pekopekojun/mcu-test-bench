@@ -11,7 +11,11 @@ python -m pytest tp/test_matrix.py --reports --requirements-json targets/require
 - `@tp.case(requirement=["SWR-001","SWR-002"], ...)` で多対多の対応を指定する。ID は仕様書に合わせる。DEMO は説明用。
 - `@pytest.mark.parametrize` を重ねると直積になる。TP18 は Low / High × 1 / 100 回の4ケース。値にはリテラルを使う。実機の配線や FW を自動で切り替える機能は含まない。
 - Excel と HTML の「要求対応」に要求 ID・TP・結果を出力する。「未紐付け」は ID のない試験。指定した [ID一覧](../targets/requirements.example.json) のうち今回の結果にない要求は NOT RUN。未設計と実行対象外の両方を含む。
-- 実機は [TP17 の配線と設定](pico_io.md) に従い、GP20 と GP21 を接続して実行する。
+- 実機は [TP17 の設定](pico_io.md)を使い、DUT を外して GP20 と GP21 を接続する。
+
+```sh
+python -m pytest tp/test_matrix.py --hardware --rig profiles/pico_io.local.json --dut targets/pico_io.json --reports
+```
 
 ```python
 def check_uart(index, rng):

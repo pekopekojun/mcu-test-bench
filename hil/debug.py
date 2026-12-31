@@ -77,6 +77,7 @@ class Debug(Inspection):
             identity,
             allow_flash,
         )
+        self._symbols = {}
         self.svd = svd
         self.target, self.log, self.elf = target, log, elf
 
@@ -117,10 +118,15 @@ class Debug(Inspection):
             if resume:
                 self.resume()
 
-    def write_variable(self, name, value, *, signed=False):
+    def _symbol(self, name):
         if not self.elf:
             raise RigError("Set elf to the exact DUT firmware image")
-        address, width = symbol(self.elf, name)
+        if name not in self._symbols:
+            self._symbols[name] = symbol(self.elf, name)
+        return self._symbols[name]
+
+    def write_variable(self, name, value, *, signed=False):
+        address, width = self._symbol(name)
         from .flash import region_at
 
         region = region_at(self.target, address)
@@ -161,9 +167,7 @@ class Debug(Inspection):
         return value
 
     def read_variable(self, name: str, *, signed: bool = False):
-        if not self.elf:
-            raise RigError("Set elf to the exact DUT firmware image")
-        address, width = symbol(self.elf, name)
+        address, width = self._symbol(name)
         value = self.read_memory(address, width=width)
         if signed and value & (1 << (width - 1)):
             value -= 1 << width
