@@ -1087,6 +1087,88 @@
       "source": "tp/test_complementary.py",
       "function": "test_tp16_complementary_pwm",
       "line": 14
+    },
+    {
+      "id": "TP17",
+      "category1": "GPIO",
+      "category2": "Pico入出力",
+      "category3": "正常系",
+      "preparation": "DUTを外し、PicoのGP20をGP21とGP26へ分岐接続する。",
+      "description": "GP20のLowとHighをデジタル入力とADCで確認する。",
+      "viewpoint": "正常系",
+      "criteria": "入力論理が一致し、電圧がLowで0.2 V以下、Highで3.0～3.5 Vであること。",
+      "steps": [
+        {
+          "line": 15,
+          "depth": 0,
+          "operation": "lab.gpio.low(\"DRIVE\")"
+        },
+        {
+          "line": 16,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 0,
+            "description": "Low入力"
+          },
+          "actual_expression": "lab.gpio.read(\"SENSE\")",
+          "expected": "lab.gpio.read(\"SENSE\") == 0"
+        },
+        {
+          "line": 17,
+          "depth": 0,
+          "check": {
+            "operator": "range",
+            "unit": "V",
+            "minimum": 0,
+            "maximum": 0.2,
+            "description": "Low電圧"
+          },
+          "actual_expression": "lab.adc.read_voltage(\"VIN\")",
+          "expected": "0 <= lab.adc.read_voltage(\"VIN\") <= 0.2"
+        },
+        {
+          "line": 24,
+          "depth": 0,
+          "operation": "lab.gpio.high(\"DRIVE\")"
+        },
+        {
+          "line": 25,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 1,
+            "description": "High入力"
+          },
+          "actual_expression": "lab.gpio.read(\"SENSE\")",
+          "expected": "lab.gpio.read(\"SENSE\") == 1"
+        },
+        {
+          "line": 26,
+          "depth": 0,
+          "check": {
+            "operator": "range",
+            "unit": "V",
+            "minimum": 3,
+            "maximum": 3.5,
+            "description": "High電圧"
+          },
+          "actual_expression": "lab.adc.read_voltage(\"VIN\")",
+          "expected": "3 <= lab.adc.read_voltage(\"VIN\") <= 3.5"
+        },
+        {
+          "line": 33,
+          "depth": 0,
+          "operation": "lab.gpio.hiz(\"DRIVE\")"
+        }
+      ],
+      "images": [],
+      "parameters": {},
+      "source": "tp/test_pico_io.py",
+      "function": "test_tp17_pico_loopback",
+      "line": 14
     }
   ]
 }

@@ -1,1 +1,1 @@
-{"signals":{"PWM_U":2,"PWM_UN":3}}
+{"pico_pins":{"DRIVE":20,"SENSE":21,"VIN":26},"signals":{"PWM_U":2,"PWM_UN":3}}

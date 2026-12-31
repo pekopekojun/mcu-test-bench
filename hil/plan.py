@@ -15,6 +15,7 @@ def configure(profile, path, hardware, flash):
     settings = json.loads(Path(path).read_text(encoding="utf-8-sig")) if path else {}
     allowed = {
         "signals",
+        "pico_pins",
         "target",
         "elf",
         "pack",
@@ -42,8 +43,23 @@ def configure(profile, path, hardware, flash):
     for device in profile["devices"].values():
         if "allow_flash" in device:
             raise RigError("Use --flash-fw to enable programming, never a rig file")
+    if "pico_pins" in settings:
+        from .pico_io import DIGITAL, ANALOG
+
+        pins = settings["pico_pins"]
+        if not isinstance(pins, dict) or any(
+            type(n) is not int or n not in DIGITAL + ANALOG for n in pins.values()
+        ):
+            raise RigError("Invalid Pico pins")
+        for device in profile["devices"].values():
+            if device["driver"] in ("pico", "sim", "sim_pico"):
+                device["pins"] = pins
     debug = profile["roles"].get("debug")
-    if hardware and (flash or settings.keys() - {"signals", "settle_ms"}) and not debug:
+    if (
+        hardware
+        and (flash or settings.keys() - {"signals", "settle_ms", "pico_pins"})
+        and not debug
+    ):
         raise RigError("Select a debug probe in the rig")
     if flash and not hardware:
         raise RigError("Flashing requires --hardware")

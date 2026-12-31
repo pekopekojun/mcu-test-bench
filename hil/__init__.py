@@ -41,6 +41,10 @@ DRIVERS = {
 class Lab:
     """Use lab.role(name) for additional capabilities registered by the project."""
 
+    gpio: api.GPIO
+    pwm: api.PWMOutput
+    adc: api.ADC
+    sequence: Callable
     debug: api.DebugProbe
     scope: api.Scope
     faults: api.Faults

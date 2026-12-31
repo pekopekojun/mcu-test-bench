@@ -8,7 +8,7 @@
 from hil import Lab, tp
 
 @tp.case(
-    id="TP17",
+    id="TP18",
     category1="電源",
     category2="起動/停止",
     category3="正常系",
@@ -17,7 +17,7 @@ from hil import Lab, tp
     viewpoint="性能",
     criteria="立上り時のオーバーシュートが製品仕様の上限以下であること（目視判定）。",
 )
-def test_tp16_raw_wave(lab: Lab, evidence_dir):
+def test_tp18_raw_wave(lab: Lab, evidence_dir):
     waveform = lab.scope.capture()
     waveform.save(evidence_dir, "startup", caption="起動時の電圧波形")
 ```

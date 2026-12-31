@@ -1,7 +1,7 @@
 {
   "devices": {"model": {"driver": "sim"}},
   "roles": {
-    "debug": "model",
+    "debug": "model", "gpio": "model", "pwm": "model", "adc": "model", "sequence": "model",
     "faults": "model", "scope": "model", "logic": "model", "awg": "model", "power": "model",
     "pulses": "model", "uart": "model", "spi": "model", "i2c_device": "model"
   }

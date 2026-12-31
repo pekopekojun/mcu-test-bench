@@ -12,7 +12,7 @@ Cortex-M 向け統合テスト自動化フレームワーク（Python 3.12 / pyt
 |---|---|---|---|
 | Digilent Analog Discovery 3（AD3） | USB / WaveForms SDK | オシロ、ロジアナ、矩形波・DC 出力、UART、SPI | [AD3](profiles/ad3.json) |
 | Saleae Logic 8 | USB / Logic 2 Automation | ロジアナ（D0～D7 同時取得）、周波数・パルス数・Duty | [接続手順](docs/logic8.md) |
-| Raspberry Pi Pico / Pico 2 | USB CDC / MicroPython | UART、SPI、I²C、パルス生成、通信異常注入 | [通常](profiles/pico.json)・[異常](profiles/pico_faults.json) |
+| Raspberry Pi Pico / Pico 2 | USB CDC / MicroPython | [GPIO・PWM・ADC・シーケンス](docs/pico_io.md)、UART、SPI、I²C、パルス生成、通信異常注入 | [通常](profiles/pico.json)・[異常](profiles/pico_faults.json) |
 | CMSIS-DAP（Raspberry Pi Debug Probe 等） / SEGGER J-Link | USB / SWD | リセット、停止・再開、メモリ読出し、RAM変数操作、[PackでFW書込み](docs/automation.md) | [接続手順](docs/debug.md) |
 | RIGOL DHO802・804・812・814・914・924・914S・924S | USB / VISA / SCPI | オシロ波形取得 | [AD3＋Pico＋DHO](profiles/mixed.json) |
 | RIGOL DP832 / DP832A | USB / VISA / SCPI | 電圧・電流制限設定、出力 ON/OFF、電圧読出し | [電源](profiles/power.json) |
@@ -25,6 +25,8 @@ Cortex-M 向け統合テスト自動化フレームワーク（Python 3.12 / pyt
 | UART | 送受信 | 送受信 | — | 115200 bps、8N1、ASCII コマンド |
 | SPI | マスター | マスター | — | Mode 0、500 kHz、MSB first |
 | I²C | — | ターゲット | — | 7 bit アドレス 0x50、8 bit レジスタ。I2CTarget 必須 |
+| GPIO / ADC | — | 入出力 / ADC 3入力 | — | [Pico 自己試験](tp/test_pico_io.py) |
+| PWM / 単発パルス | — | 100 Hz～1 MHz / 1～100000 µs | — | [4本の同期出力にも対応](docs/pico_io.md) |
 | パルス生成 | 連続矩形波 | 指定数出力 | — | Pico は 1～20 kHz、1～16 パルス |
 | デジタル入力 | ロジアナ | パルス帰還確認 | ロジアナ | [タイマ入力と MCU 計数の照合](tp/test_timer.py) |
 | 相補PWM | 同時取得 | — | 同時取得 | [デッドタイム・パルス幅・ジッタ・位相差](docs/automation.md) |

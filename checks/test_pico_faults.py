@@ -133,3 +133,71 @@ def test_invalid_stimuli(rig):
     with pytest.raises(ValueError):
         faults.i2c_reply(register=255, data=b"ab")
     assert not engines
+
+
+def test_pico_io_dispatch(rig):
+    from hil.pico_io import PicoIO
+
+    _, engines, handle, _, pins = rig
+    hw = Bench(
+        SimpleNamespace(call=lambda op, **kw: handle(op, kw)), lambda event: None
+    )
+    io = PicoIO(hw, {"A": 12, "B": 13, "VIN": 26})
+    assert hw.hello["io"] == 1
+    io.high("A")
+    assert pins.modes[12] == (pins.OUT, 1)
+    io.hiz("A")
+    assert pins.modes[12] == (pins.IN, None)
+    io.pulse("A", width_us=10)
+    assert engines[-1].words == [18]
+    assert engines[-1].freq == 2_000_000
+    assert pins.modes[12] == (pins.OUT, 0)
+    with io() as seq:
+        seq.high("B")
+        seq.wait_us(1)
+        seq.high("A")
+        seq.wait_us(10)
+        seq.low("A")
+        seq.wait_us(5)
+        seq.low("B")
+    seq.run()
+    assert engines[-1].freq == 8_000_000
+    assert engines[-1].words == [34, 1187, 546, 32]
+    assert all(pins.modes[n] == (pins.OUT, 0) for n in range(12, 16))
+    with pytest.raises(ValueError):
+        seq.wait_us(1)
+    machine = handle.__globals__["machine"]
+    machine.ADC = lambda pin: SimpleNamespace(read_u16=lambda: 32768)
+    assert io.read_voltage("VIN") == pytest.approx(1.65, abs=0.0001)
+    stopped = []
+    machine.PWM = lambda pin, **kw: SimpleNamespace(deinit=lambda: stopped.append(kw))
+    io.start("A", frequency_hz=10000, duty=50)
+    with pytest.raises(ValueError):
+        io.low("A")
+    with pytest.raises(ValueError):
+        seq.run()
+    io.stop("A")
+    assert stopped == [{"freq": 10000, "duty_u16": 32768}]
+    io.start("B", frequency_hz=5000, duty=25)
+    handle("release", {})
+    assert len(stopped) == 2
+    assert pins.modes[13] == (pins.IN, None)
+
+
+@pytest.mark.parametrize(
+    "op,args",
+    [
+        ("gpio_write", {"pin": 0, "level": 1}),
+        ("gpio_write", {"pin": 26, "level": 1}),
+        ("pulse", {"pin": 2, "width_us": 0}),
+        ("pwm_start", {"pin": 2, "hz": 0, "duty": 50}),
+        ("adc", {"pin": 2}),
+        ("sequence", {"steps": [(16, 1)]}),
+        ("sequence", {"steps": [(1, 5)] * 5}),
+    ],
+)
+def test_bad_io_command(rig, op, args):
+    _, engines, handle, *_ = rig
+    with pytest.raises(ValueError):
+        handle(op, args)
+    assert not engines

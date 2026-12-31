@@ -25,8 +25,115 @@ def pulse_feedback():
     push(block)
     wrap()
 
+# Dedicated test pins. GP12..15 form the synchronous output bank.
+DIGITAL = (2, 3, 6, 7, 9, 12, 13, 14, 15, 20, 21, 22)
+BANK = (12, 13, 14, 15)
+ANALOG = (26, 27, 28)
+pwm = pwm_pin = None
+
+@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)
+def one_pulse():
+    pull(block)
+    mov(x, osr)
+    set(pins, 1)
+    label("hold")
+    jmp(x_dec, "hold")
+    set(pins, 0)
+    push(block)
+
+@rp2.asm_pio(out_init=(rp2.PIO.OUT_LOW,) * 4, out_shiftdir=rp2.PIO.SHIFT_RIGHT)
+def timed_bank():
+    wrap_target()
+    pull(block)
+    out(pins, 4)
+    out(x, 28)
+    label("hold")
+    jmp(x_dec, "hold")
+    mov(isr, null)
+    push(block)
+    wrap()
+
+def run_words(engine, words):
+    # Preload the entire TX FIFO before enabling SM4. One RX token per step.
+    try:
+        for word in words:
+            engine.put(word)
+        start = time.ticks_ms()
+        engine.active(1)
+        for _ in words:
+            while not engine.rx_fifo():
+                if time.ticks_diff(time.ticks_ms(), start) > 200:
+                    raise RuntimeError("timing timeout")
+            engine.get()
+    finally:
+        engine.active(0)
+
+def check_int(value, low, high):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError("invalid IO parameter")
+    return value
+
+def stop_pwm():
+    global pwm, pwm_pin
+    if pwm is not None:
+        pwm.deinit()
+        Pin(pwm_pin, Pin.IN, None)
+        pwm = pwm_pin = None
+
+def io_command(op, args):
+    global pwm, pwm_pin
+    if op == "sequence":
+        steps = args["steps"]
+        if not 1 <= len(steps) <= 4 or pwm_pin in BANK:
+            raise ValueError("invalid sequence or PWM active")
+        # From OUT pins to next OUT pins: X+6 ticks at 8 MHz.
+        words = [((check_int(us, 1, 20000)*8-6) << 4) | check_int(mask, 0, 15)
+                 for mask, us in steps]
+        engine = rp2.StateMachine(4, timed_bank, freq=8000000, out_base=Pin(12))
+        run_words(engine, words)
+        for i in range(4):
+            Pin(12+i, Pin.OUT, value=(words[-1] >> i) & 1)
+        return True
+    pin = check_int(args["pin"], 0, 28)
+    if op == "adc" and pin in ANALOG:
+        Pin(pin, Pin.IN, None)
+        return machine.ADC(Pin(pin)).read_u16()
+    if pin not in DIGITAL:
+        raise ValueError("reserved pin")
+    if op == "pwm_stop":
+        if pwm_pin is not None and pin != pwm_pin:
+            raise ValueError("different PWM active")
+        stop_pwm()
+        return True
+    if pin == pwm_pin:
+        raise ValueError("stop PWM first")
+    if op == "gpio_write":
+        Pin(pin, Pin.OUT, value=check_int(args["level"], 0, 1))
+    elif op == "gpio_read":
+        return Pin(pin, Pin.IN, None).value()
+    elif op == "gpio_hiz":
+        Pin(pin, Pin.IN, None)
+    elif op == "pwm_start":
+        if pwm is not None:
+            raise ValueError("only one PWM")
+        hz = check_int(args["hz"], 100, 1000000)
+        duty = check_int(args["duty"], 1, 99)
+        pwm_pin = pin
+        pwm = machine.PWM(Pin(pin), freq=hz, duty_u16=(65535*duty+50)//100)
+    elif op == "pulse":
+        width = check_int(args["width_us"], 1, 100000)
+        engine = rp2.StateMachine(4, one_pulse, freq=2000000, set_base=Pin(pin))
+        run_words(engine, [width*2-2])
+        Pin(pin, Pin.OUT, value=0)
+    else:
+        raise ValueError("invalid IO command")
+    return True
+
 def release():
     global uart, spi, cs, target, sm
+    stop_pwm()
+    for number in DIGITAL + ANALOG:
+        Pin(number, Pin.IN, None)
     if sm is not None:
         sm.active(0)
         sm = None
@@ -217,9 +324,11 @@ def register(reg, value):
 def handle(op, args):
     if op == "hello":
         return {"api": 1, "uid": binascii.hexlify(machine.unique_id()).decode(),
-                "faults": 1, "target_i2c": hasattr(machine, "I2CTarget")}
+                "io": 1, "faults": 1, "target_i2c": hasattr(machine, "I2CTarget")}
     if op == "release":
         return release()
+    if op in ("gpio_write", "gpio_read", "gpio_hiz", "pulse", "pwm_start", "pwm_stop", "adc", "sequence"):
+        return io_command(op, args)
     if op == "uart_frame":
         return uart_frame(args["value"], args["error"])
     if op == "spi_frame":

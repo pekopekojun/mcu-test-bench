@@ -77,9 +77,9 @@ class SimPower(Supply):
 
 
 @contextmanager
-def simulated_lab(log):
+def simulated_lab(log, *, pins=None, reference_v=3.3):
     instrument = Loopback(3.3)
-    with simulated_bridge(log) as roles:
+    with simulated_bridge(log, pins=pins, reference_v=reference_v) as roles:
         bridge = roles["pulses"]
 
         class WiredPulses:

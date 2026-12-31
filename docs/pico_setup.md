@@ -1,5 +1,7 @@
 # 既存 Pico 用テストと DUT ファーム
 
+[Pico の GPIO・単発パルス・PWM・ADC・時間指定シーケンス](pico_io.md) ／ [Pico 本体のソース](../pico/main.py)
+
 以下の --bench コマンドは従来の tests/ 用です。新しい tp/ とは別に起動します。従来の pico-* 指定では --hardware を使用せず実機を操作します。
 
 ## 1. PC だけで試す

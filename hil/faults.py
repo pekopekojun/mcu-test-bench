@@ -65,9 +65,49 @@ class SimPico(SimLink):
     def __init__(self, family):
         super().__init__(family, "none")
         self.events = {}
+        self.levels = {}
+        self.pwm_pin = None
         self.online = False
 
     def call(self, op, **args):
+        if op == "release":
+            self.levels.clear()
+            self.pwm_pin = None
+        pin = args.get("pin")
+        if op == "sequence":
+            if self.pwm_pin in range(12, 16):
+                raise RigError("PWM active")
+            for i in range(4):
+                self.levels[12 + i] = (args["steps"][-1][0] >> i) & 1
+            return True
+        if op == "pwm_stop":
+            if self.pwm_pin not in (None, pin):
+                raise RigError("different PWM active")
+            self.pwm_pin = None
+            return True
+        if pin is not None and pin == self.pwm_pin:
+            raise RigError("stop PWM first")
+        if op == "pwm_start":
+            if self.pwm_pin is not None:
+                raise RigError("only one PWM")
+            self.levels.pop(pin, None)
+            self.pwm_pin = pin
+            return True
+        if op in ("gpio_write", "pulse"):
+            self.levels[pin] = args.get("level", 0)
+            return True
+        if op in ("gpio_read", "gpio_hiz"):
+            self.levels.pop(pin, None)
+            if op == "gpio_hiz":
+                return True
+            # TP17 fixture: GP20 drives GP21 and GP26.
+            if pin == 21 and 20 in self.levels:
+                return self.levels[20]
+            raise RigError("No simulated digital input")
+        if op == "adc":
+            if pin == 26 and 20 in self.levels:
+                return self.levels[20] * 65535
+            raise RigError("No simulated ADC input")
         if op == "spi":
             return args["hexdata"]
         if op == "release":
