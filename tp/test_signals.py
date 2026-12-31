@@ -11,7 +11,7 @@ from hil import Lab, tp
     description="16 kHz、Duty 25% の矩形波をオシロで測る。",
     preparation="AWG出力をオシロ入力に接続し、DC結合にする。",
     viewpoint="性能",
-    acceptance_criteria="PWMの周波数とデューティ比がそれぞれの許容範囲内にあること。",
+    criteria="PWMの周波数とデューティ比がそれぞれの許容範囲内にあること。",
 )
 def test_tp01_scope_measures_16khz_25_percent_pwm(lab: Lab, evidence_dir, record):
     with lab.awg.square(frequency_hz=16_000, duty_percent=25, low_v=0, high_v=3.3):
@@ -46,7 +46,7 @@ def test_tp01_scope_measures_16khz_25_percent_pwm(lab: Lab, evidence_dir, record
     description="ロジアナの DIO0 で 10 kHz クロックを確認する。",
     preparation="AWG出力をロジアナDIO0に接続する。",
     viewpoint="性能",
-    acceptance_criteria="立上り間隔から求めたクロック周波数が許容範囲内にあること。",
+    criteria="立上り間隔から求めたクロック周波数が許容範囲内にあること。",
 )
 def test_tp02_logic_detects_10khz_clock(lab: Lab, evidence_dir, record):
     with lab.awg.square(frequency_hz=10_000, duty_percent=50, low_v=0, high_v=3.3):
@@ -72,7 +72,7 @@ def test_tp02_logic_detects_10khz_clock(lab: Lab, evidence_dir, record):
     description="1.65 V を印加し、直流結合のオシロで平均電圧を確認する。",
     preparation="AWG出力をオシロ入力に接続し、DC結合にする。",
     viewpoint="性能",
-    acceptance_criteria="中間電位を印加したときの平均電圧が許容範囲内にあること。",
+    criteria="中間電位を印加したときの平均電圧が許容範囲内にあること。",
 )
 def test_tp03_scope_reads_half_of_3v3(lab: Lab, evidence_dir, record):
     with lab.awg.dc(voltage_v=1.65):

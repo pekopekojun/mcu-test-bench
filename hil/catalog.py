@@ -180,7 +180,7 @@ def export(folder):
                         preparation=spec.preparation,
                         description=spec.description.format(**params),
                         viewpoint=spec.viewpoint,
-                        acceptance_criteria=spec.acceptance_criteria,
+                        criteria=spec.criteria,
                         steps=sequence,
                         images=images,
                         parameters=params,
@@ -192,7 +192,7 @@ def export(folder):
                 raise ValueError(f"{where} {exc}") from exc
     if not cases:
         raise ValueError("No test cases")
-    return {"schema_version": 3, "cases": [cases[k] for k in sorted(cases)]}
+    return {"schema_version": 4, "cases": [cases[k] for k in sorted(cases)]}
 
 
 def main():

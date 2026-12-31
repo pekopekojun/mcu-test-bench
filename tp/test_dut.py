@@ -11,7 +11,7 @@ from hil import Lab, tp
     description="不正コマンドを拒否した後も応答する。",
     preparation="DUT Aの診断UARTを115200 8N1で接続する。",
     viewpoint="異常系",
-    acceptance_criteria="不正要求にERRを返し、その直後のPINGにPONGを返すこと。",
+    criteria="不正要求にERRを返し、その直後のPINGにPONGを返すこと。",
 )
 def test_tp04_uart_recovers_after_invalid_command(lab: Lab):
     tp.expect_equal(
@@ -33,7 +33,7 @@ def test_tp04_uart_recovers_after_invalid_command(lab: Lab):
     description="タイマ入力に 16 パルスを送り、取りこぼしがないことを確認する。",
     preparation="DUT Aに診断UARTを接続し、GP10をタイマ入力とGP11に分岐する。",
     viewpoint="正常系",
-    acceptance_criteria="クリア直後は0で、入力パルスを取りこぼさずに計数すること。",
+    criteria="クリア直後は0で、入力パルスを取りこぼさずに計数すること。",
 )
 def test_tp05_timer_counts_all_16_rising_edges(lab: Lab):
     tp.expect_equal(
@@ -56,7 +56,7 @@ def test_tp05_timer_counts_all_16_rising_edges(lab: Lab):
     description="未接続の 0x51 で NACK を受けた後、0x50 のレジスタを読む。",
     preparation="DUT Aの診断UARTとI2Cを接続し、0x51は未接続にする。",
     viewpoint="異常系",
-    acceptance_criteria="未接続アドレスでNACKを受けた直後にも別のデバイスから正しい値を読めること。",
+    criteria="未接続アドレスでNACKを受けた直後にも別のデバイスから正しい値を読めること。",
 )
 def test_tp06_i2c_read_succeeds_after_address_nack(lab: Lab):
     lab.i2c_device.set_register(0x10, 0x5A)

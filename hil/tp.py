@@ -34,7 +34,7 @@ class case:
     description: str
     preparation: str
     viewpoint: str
-    acceptance_criteria: str
+    criteria: str
     images: tuple[image, ...] = ()
 
     def __post_init__(self):

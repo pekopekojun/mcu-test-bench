@@ -19,14 +19,14 @@ def test_catalog_matches_repository():
         assert case["parameters"]["fault_name"] in case["category3"]
     spi = next(c for c in data["cases"] if c["id"] == "TP11")
     assert "clock_bits=12" in spi["steps"][2]["operation"]
-    assert data["schema_version"] == 3
+    assert data["schema_version"] == 4
     assert spi["viewpoint"] == "異常系"
-    assert "クロック不足" in spi["acceptance_criteria"]
+    assert "クロック不足" in spi["criteria"]
     assert "SHORT" in spi["steps"][3]["expected"]
 
 
 SPEC = """@tp.case(id="TP15", category1="CAN/CAN FD", category2="TX/RX",
-category3="正常系", description="capture", preparation="connect", viewpoint="正常系", acceptance_criteria="review",
+category3="正常系", description="capture", preparation="connect", viewpoint="正常系", criteria="review",
 images=(tp.image("second.jpg", "after"),))
 def test_capture(lab, evidence_dir):
     \"\"\"Free text: 分類1: ignored\"\"\"
@@ -40,8 +40,8 @@ def test_capture(lab, evidence_dir):
         ('category3="正常系",', ""),
         ('category3="正常系"', 'category3=" "'),
         ('viewpoint="正常系",', ""),
-        ('acceptance_criteria="review",', ""),
-        ('acceptance_criteria="review"', 'acceptance_criteria=" "'),
+        ('criteria="review",', ""),
+        ('criteria="review"', 'criteria=" "'),
         ("second.jpg", "../x.png"),
         ("second.jpg", "first.png"),
         ("category1=", "categoryX="),

@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "cases": [
     {
       "id": "TP01",
@@ -9,7 +9,7 @@
       "preparation": "AWG出力をオシロ入力に接続し、DC結合にする。",
       "description": "16 kHz、Duty 25% の矩形波をオシロで測る。",
       "viewpoint": "性能",
-      "acceptance_criteria": "PWMの周波数とデューティ比がそれぞれの許容範囲内にあること。",
+      "criteria": "PWMの周波数とデューティ比がそれぞれの許容範囲内にあること。",
       "steps": [
         {
           "line": 17,
@@ -83,7 +83,7 @@
       "preparation": "AWG出力をロジアナDIO0に接続する。",
       "description": "ロジアナの DIO0 で 10 kHz クロックを確認する。",
       "viewpoint": "性能",
-      "acceptance_criteria": "立上り間隔から求めたクロック周波数が許容範囲内にあること。",
+      "criteria": "立上り間隔から求めたクロック周波数が許容範囲内にあること。",
       "steps": [
         {
           "line": 52,
@@ -144,7 +144,7 @@
       "preparation": "AWG出力をオシロ入力に接続し、DC結合にする。",
       "description": "1.65 V を印加し、直流結合のオシロで平均電圧を確認する。",
       "viewpoint": "性能",
-      "acceptance_criteria": "中間電位を印加したときの平均電圧が許容範囲内にあること。",
+      "criteria": "中間電位を印加したときの平均電圧が許容範囲内にあること。",
       "steps": [
         {
           "line": 78,
@@ -205,7 +205,7 @@
       "preparation": "DUT Aの診断UARTを115200 8N1で接続する。",
       "description": "不正コマンドを拒否した後も応答する。",
       "viewpoint": "異常系",
-      "acceptance_criteria": "不正要求にERRを返し、その直後のPINGにPONGを返すこと。",
+      "criteria": "不正要求にERRを返し、その直後のPINGにPONGを返すこと。",
       "steps": [
         {
           "line": 17,
@@ -258,7 +258,7 @@
       "preparation": "DUT Aに診断UARTを接続し、GP10をタイマ入力とGP11に分岐する。",
       "description": "タイマ入力に 16 パルスを送り、取りこぼしがないことを確認する。",
       "viewpoint": "正常系",
-      "acceptance_criteria": "クリア直後は0で、入力パルスを取りこぼさずに計数すること。",
+      "criteria": "クリア直後は0で、入力パルスを取りこぼさずに計数すること。",
       "steps": [
         {
           "line": 39,
@@ -316,7 +316,7 @@
       "preparation": "DUT Aの診断UARTとI2Cを接続し、0x51は未接続にする。",
       "description": "未接続の 0x51 で NACK を受けた後、0x50 のレジスタを読む。",
       "viewpoint": "異常系",
-      "acceptance_criteria": "未接続アドレスでNACKを受けた直後にも別のデバイスから正しい値を読めること。",
+      "criteria": "未接続アドレスでNACKを受けた直後にも別のデバイスから正しい値を読めること。",
       "steps": [
         {
           "line": 62,
@@ -362,7 +362,7 @@
       "preparation": "DUTを外し、MOSIとMISOを短絡する。",
       "description": "DUT を外し MOSI と MISO を接続。送信した全バイトが戻る。",
       "viewpoint": "正常系",
-      "acceptance_criteria": "全バイトの値と順序が送信パターンに一致すること。",
+      "criteria": "全バイトの値と順序が送信パターンに一致すること。",
       "steps": [
         {
           "line": 15,
@@ -398,7 +398,7 @@
       "preparation": "専用チャネルから負荷を外す。",
       "description": "電流制限 100 mA で 3.3 V を出力し、電源の実測値を読む。",
       "viewpoint": "性能",
-      "acceptance_criteria": "無負荷時の出力電圧が設定値に対する許容範囲内にあること。",
+      "criteria": "無負荷時の出力電圧が設定値に対する許容範囲内にあること。",
       "steps": [
         {
           "line": 20,
@@ -448,7 +448,7 @@
       "preparation": "DUT Aに診断UARTを接続し、GP10をタイマ入力、GP11、DIO1へ分岐する。",
       "description": "パルスの実測数と MCU のカウント値を照合する。",
       "viewpoint": "正常系",
-      "acceptance_criteria": "入力周波数が許容範囲内で、実測エッジ数が指示数とMCUの計数値の両方に一致すること。",
+      "criteria": "入力周波数が許容範囲内で、実測エッジ数が指示数とMCUの計数値の両方に一致すること。",
       "steps": [
         {
           "line": 17,
@@ -564,7 +564,7 @@
       "preparation": "診断UARTとは別のDUT RXにGP8を接続し、115200 8E1に設定する。",
       "description": "8E1 でストップビット異常を発生させ、正常受信への復帰を確認する。",
       "viewpoint": "異常系",
-      "acceptance_criteria": "エラー種別を識別し、直後の正常バイトを受理できること。",
+      "criteria": "エラー種別を識別し、直後の正常バイトを受理できること。",
       "steps": [
         {
           "line": 28,
@@ -636,7 +636,7 @@
       "preparation": "診断UARTとは別のDUT RXにGP8を接続し、115200 8E1に設定する。",
       "description": "8E1 でパリティ異常を発生させ、正常受信への復帰を確認する。",
       "viewpoint": "異常系",
-      "acceptance_criteria": "エラー種別を識別し、直後の正常バイトを受理できること。",
+      "criteria": "エラー種別を識別し、直後の正常バイトを受理できること。",
       "steps": [
         {
           "line": 28,
@@ -708,7 +708,7 @@
       "preparation": "診断UARTとGP17〜19を接続し、DUTをMode 0のスレーブにする。",
       "description": "16クロック必要なフレームを12クロックで打ち切る。",
       "viewpoint": "異常系",
-      "acceptance_criteria": "CSの途中解除でクロック不足を検出し、次の正常フレームを受理できること。",
+      "criteria": "CSの途中解除でクロック不足を検出し、次の正常フレームを受理できること。",
       "steps": [
         {
           "line": 55,
@@ -776,7 +776,7 @@
       "preparation": "診断UARTとGP17〜19を接続し、DUTをMode 0のスレーブにする。",
       "description": "データと反転値の組で、反転値の1ビットを壊す。",
       "viewpoint": "異常系",
-      "acceptance_criteria": "反転値が不一致のフレームを拒否し、次の正常値を受理できること。",
+      "criteria": "反転値が不一致のフレームを拒否し、次の正常値を受理できること。",
       "steps": [
         {
           "line": 84,
@@ -844,7 +844,7 @@
       "preparation": "診断UARTとGP4・GP5を接続し、0x50にPicoだけを配置する。",
       "description": "センサの予約値 0xFF を無効と判断する。",
       "viewpoint": "異常系",
-      "acceptance_criteria": "予約値を無効と判定し、次の正常値を受理できること。",
+      "criteria": "予約値を無効と判定し、次の正常値を受理できること。",
       "steps": [
         {
           "line": 113,
@@ -912,7 +912,7 @@
       "preparation": "診断UARTとGP4・GP5を接続し、0x50にPicoだけを配置する。",
       "description": "同じアドレス 0x50 で応答を一時停止し、復帰させる。",
       "viewpoint": "異常系",
-      "acceptance_criteria": "応答停止中はNACKを検出し、応答再開後に同一アドレスから元の値を読めること。",
+      "criteria": "応答停止中はNACKを検出し、応答再開後に同一アドレスから元の値を読めること。",
       "steps": [
         {
           "line": 142,

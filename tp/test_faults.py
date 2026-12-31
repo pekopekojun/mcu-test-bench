@@ -20,7 +20,7 @@ from hil import Lab, tp
     description="8E1 で{fault_name}を発生させ、正常受信への復帰を確認する。",
     preparation="診断UARTとは別のDUT RXにGP8を接続し、115200 8E1に設定する。",
     viewpoint="異常系",
-    acceptance_criteria="エラー種別を識別し、直後の正常バイトを受理できること。",
+    criteria="エラー種別を識別し、直後の正常バイトを受理できること。",
 )
 def test_tp10_uart_detects_bad_frame_and_recovers(
     lab: Lab, error, expected, fault_name
@@ -49,7 +49,7 @@ def test_tp10_uart_detects_bad_frame_and_recovers(
     description="16クロック必要なフレームを12クロックで打ち切る。",
     preparation="診断UARTとGP17〜19を接続し、DUTをMode 0のスレーブにする。",
     viewpoint="異常系",
-    acceptance_criteria="CSの途中解除でクロック不足を検出し、次の正常フレームを受理できること。",
+    criteria="CSの途中解除でクロック不足を検出し、次の正常フレームを受理できること。",
 )
 def test_tp11_spi_detects_early_cs_release(lab: Lab):
     lab.faults.spi_frame(data=b"\xa5\x5a")
@@ -78,7 +78,7 @@ def test_tp11_spi_detects_early_cs_release(lab: Lab):
     description="データと反転値の組で、反転値の1ビットを壊す。",
     preparation="診断UARTとGP17〜19を接続し、DUTをMode 0のスレーブにする。",
     viewpoint="異常系",
-    acceptance_criteria="反転値が不一致のフレームを拒否し、次の正常値を受理できること。",
+    criteria="反転値が不一致のフレームを拒否し、次の正常値を受理できること。",
 )
 def test_tp12_spi_rejects_wrong_complement(lab: Lab):
     lab.faults.spi_frame(data=b"\xa5\x5a")
@@ -107,7 +107,7 @@ def test_tp12_spi_rejects_wrong_complement(lab: Lab):
     description="センサの予約値 0xFF を無効と判断する。",
     preparation="診断UARTとGP4・GP5を接続し、0x50にPicoだけを配置する。",
     viewpoint="異常系",
-    acceptance_criteria="予約値を無効と判定し、次の正常値を受理できること。",
+    criteria="予約値を無効と判定し、次の正常値を受理できること。",
 )
 def test_tp13_i2c_rejects_reserved_sample(lab: Lab):
     lab.faults.i2c_reply(register=0x10, data=b"\x25")
@@ -136,7 +136,7 @@ def test_tp13_i2c_rejects_reserved_sample(lab: Lab):
     description="同じアドレス 0x50 で応答を一時停止し、復帰させる。",
     preparation="診断UARTとGP4・GP5を接続し、0x50にPicoだけを配置する。",
     viewpoint="異常系",
-    acceptance_criteria="応答停止中はNACKを検出し、応答再開後に同一アドレスから元の値を読めること。",
+    criteria="応答停止中はNACKを検出し、応答再開後に同一アドレスから元の値を読めること。",
 )
 def test_tp14_i2c_recovers_after_address_nack(lab: Lab):
     lab.faults.i2c_reply(register=0x10, data=b"\x42")

@@ -11,7 +11,7 @@ from hil import Lab, tp
     description="パルスの実測数と MCU のカウント値を照合する。",
     preparation="DUT Aに診断UARTを接続し、GP10をタイマ入力、GP11、DIO1へ分岐する。",
     viewpoint="正常系",
-    acceptance_criteria="入力周波数が許容範囲内で、実測エッジ数が指示数とMCUの計数値の両方に一致すること。",
+    criteria="入力周波数が許容範囲内で、実測エッジ数が指示数とMCUの計数値の両方に一致すること。",
 )
 def test_tp09_timer_and_logic_see_the_same_16_pulses(lab: Lab, evidence_dir, record):
     tp.expect_equal(
