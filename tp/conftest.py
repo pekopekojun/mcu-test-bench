@@ -1,5 +1,6 @@
 """Fixtures for role-based test plans. Each test owns its instruments."""
 
+import inspect
 import json
 import re
 import time
@@ -8,6 +9,8 @@ import pytest
 
 from hil import DRIVERS, connect
 from hil.api import ROLES
+from hil.catalog import case_id, metadata
+from hil.images import check_images
 
 
 @pytest.fixture
@@ -69,3 +72,22 @@ def pytest_collection_modifyitems(config, items):
         raise pytest.UsageError(
             "Select one TP file per hardware run. Wiring differs between files."
         )
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """Fail a passing test on missing evidence, preserving earlier DUT failures."""
+    tp, _, _, images = metadata(inspect.getdoc(item.obj) or "")
+    if not images:
+        return (yield)
+    params = item.callspec.params if hasattr(item, "callspec") else {}
+    folder = item.funcargs.get("evidence_dir")
+    if folder is None:
+        pytest.fail("Image evidence requires the evidence_dir fixture")
+    try:
+        result = yield
+    finally:
+        invalid = check_images(folder, case_id(tp, params), images)
+    if invalid:
+        pytest.fail("Missing or invalid image evidence: " + ", ".join(invalid))
+    return result

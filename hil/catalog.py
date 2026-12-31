@@ -72,6 +72,38 @@ def steps(body, source, params, depth=0):
         yield from steps(nested, source, params, depth + 1)
 
 
+def metadata(doc):
+    title, *notes = doc.splitlines()
+    tp, summary = title.split(maxsplit=1)
+    fields = {}
+    images = []
+    for line in notes:
+        if not line.strip():
+            continue
+        key, sep, value = line.partition(":")
+        value = value.strip()
+        if key == "画像":
+            filename, caption = value.split(maxsplit=1)
+            if not re.fullmatch(r"[a-zA-Z0-9_-]+\.(png|jpe?g)", filename) or any(
+                i["file"].lower() == filename.lower() for i in images
+            ):
+                raise ValueError(f"Invalid or duplicate image: {filename}")
+            images.append(dict(file=filename, caption=caption, required=True))
+        elif (
+            not sep
+            or key in fields
+            or key not in ("分類1", "分類2", "分類3", "準備", "観点")
+        ):
+            raise ValueError(f"Invalid or duplicate field: {key}")
+        else:
+            fields[key] = value
+    return tp, summary, fields, images
+
+
+def case_id(tp, params):
+    return tp + ("[" + ",".join(map(str, params.values())) + "]" if params else "")
+
+
 def export(folder):
     cases = {}
     for path in sorted(folder.rglob("test_*.py")):
@@ -81,23 +113,16 @@ def export(folder):
                 continue
             where = f"{path.name}:{fn.lineno}"
             try:
-                title, *notes = (ast.get_docstring(fn) or "").splitlines()
-                tp, summary = title.split(maxsplit=1)
-                fields = dict(line.split(": ", 1) for line in notes if line.strip())
+                tp, summary, fields, images = metadata(ast.get_docstring(fn) or "")
                 for params in variants(fn):
                     levels = [
-                        part.strip()
-                        for part in fields["分類"].format(**params).split("/")
+                        fields.get(f"分類{i}", "").format(**params).strip()
+                        for i in (1, 2, 3)
                     ]
-                    key = tp + (
-                        "[" + ",".join(map(str, params.values())) + "]"
-                        if params
-                        else ""
-                    )
+                    key = case_id(tp, params)
                     if (
                         not re.fullmatch(r"TP[0-9]+", tp)
                         or key in cases
-                        or len(levels) != 3
                         or not all(levels)
                     ):
                         raise ValueError(
@@ -105,11 +130,13 @@ def export(folder):
                         )
                     sequence = list(steps(fn.body[1:], source, params))
                     if (
-                        not any("expected" in s for s in sequence)
+                        (not images and not any("expected" in s for s in sequence))
                         or not fields["準備"].strip()
                         or not fields["観点"].strip()
                     ):
-                        raise ValueError("Preparation, viewpoint and assert required")
+                        raise ValueError(
+                            "Preparation, viewpoint and assert or image required"
+                        )
                     cases[key] = dict(
                         id=key,
                         category1=levels[0],
@@ -119,6 +146,7 @@ def export(folder):
                         description=summary.format(**params),
                         viewpoint=fields["観点"],
                         steps=sequence,
+                        images=images,
                         parameters=params,
                         source=path.relative_to(folder.parent).as_posix(),
                         function=fn.name,
@@ -128,7 +156,7 @@ def export(folder):
                 raise ValueError(f"{where} {exc}") from exc
     if not cases:
         raise ValueError("No test cases")
-    return {"schema_version": 1, "cases": [cases[k] for k in sorted(cases)]}
+    return {"schema_version": 2, "cases": [cases[k] for k in sorted(cases)]}
 
 
 def main():

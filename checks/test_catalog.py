@@ -28,7 +28,8 @@ def test_requires_three_categories(tmp_path, bad):
         f'''raise RuntimeError("must never import")
 def test_example():
     """TP01 example
-    分類: {bad}
+    分類1: {bad}
+    分類2: mode
     準備: setup
     観点: review
     """
@@ -38,3 +39,42 @@ def test_example():
     )
     with pytest.raises(ValueError, match="classification"):
         export(tmp_path)
+
+
+def test_image_only_case(tmp_path):
+    from PIL import Image
+    from hil.images import check_images
+
+    (tmp_path / "test_image.py").write_text(
+        '''def test_capture(lab, evidence_dir):
+    """TP15 capture
+    分類1: CAN/CAN FD
+    分類2: TX/RX
+    分類3: 正常系
+    準備: connect
+    観点: review
+    画像: first.png before
+    画像: second.jpg after
+    """
+    lab.scope.capture().save(evidence_dir, "first")
+''',
+        encoding="utf-8",
+    )
+    case = export(tmp_path)["cases"][0]
+    assert case["category1"] == "CAN/CAN FD"
+    assert case["category2"] == "TX/RX"
+    (tmp_path / "first.png").write_bytes(b"bad")
+    assert check_images(tmp_path, "TP15", case["images"]) == ["first.png", "second.jpg"]
+    for image in case["images"]:
+        Image.new("RGB", (4, 2)).save(tmp_path / image["file"])
+    assert check_images(tmp_path, "TP15", case["images"]) == []
+
+
+@pytest.mark.parametrize(
+    "line", ["分類1: duplicate", "画像: ../x.png bad", "分類: A/B/C"]
+)
+def test_invalid_fields(line):
+    from hil.catalog import metadata
+
+    with pytest.raises(ValueError):
+        metadata(f"TP01 test\n分類1: SPI\n{line}")

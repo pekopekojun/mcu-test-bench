@@ -192,7 +192,9 @@ gcc -std=c99 -Wall -Wextra -Werror -pedantic -DENABLE_BENCH_AGENT dut/agent.c ch
 ```python
 """TP11　16クロック必要なフレームを12クロックで打ち切る。
 
-分類: SPI / スレーブ受信 / 異常系・クロック不足
+分類1: SPI
+分類2: スレーブ受信
+分類3: 異常系・クロック不足
 準備: 診断UARTとGP17〜19を接続し、DUTをMode 0のスレーブにする。
 観点: 途中でCSが解除されても次フレームの先頭に再同期できること。
 """
@@ -201,3 +203,25 @@ gcc -std=c99 -Wall -Wextra -Werror -pedantic -DENABLE_BENCH_AGENT dut/agent.c ch
 - cases の各要素が Excel の1行に相当する。分類1〜3は category1〜3、準備は preparation、テスト概要は description。観点は設計者の記述を viewpoint にそのまま残す。
 - テスト内容の詳細は steps の operation、期待値は assert から抽出した expected。配列の順を保ち、同じ通し番号で各列に展開できる。depth は with やコールバック定義の入れ子、line はソース行。静的な記載順であり、合否や実測値は含まない。
 - tp/**/test_*.py のトップレベル関数を対象とする。固定値の pytest.mark.parametrize はケース別に展開し、概要と分類で {引数名} が使える。代入、関数呼出し、assert、with、ローカル関数定義に対応。分岐やループは未対応で生成時にエラーにする。
+
+### 画像を証跡として残す
+
+分類1、分類2、分類3 は独立した必須項目。CAN/CAN FD のように値に / を含められる。画像を残す場合は docstring に「画像: ファイル名 説明」を必要な枚数だけ記載し、TP で同名のファイルを evidence_dir に保存する。
+
+```python
+def test_tp15_raw_wave(lab, evidence_dir):
+    """TP15　起動波形を記録する。
+
+    分類1: 電源
+    分類2: 起動/停止
+    分類3: 正常系
+    準備: 電源出力をオシロに接続し、取得範囲を設定する。
+    観点: 立上り時のオーバーシュートを目視確認する。
+    画像: startup.png 起動時の電圧波形
+    """
+    lab.scope.capture().save(evidence_dir, "startup")
+```
+
+- JSON v2 の cases[].images に file、caption、required を格納する。画像なしは空配列。ファイル名は英数字・ハイフン・アンダースコアと拡張子 .png / .jpg / .jpeg を使用する。
+- 実行時はケース別の images.json に同じ ID と画像情報、読込可否、幅・高さを記録する。Excel への貼付時は images.json のあるフォルダを基準に file を解決する。必須画像の欠落・破損は試験失敗となる。
+- 画像を指定した場合は assert を省略できる。この場合の合格は画像保存の成功だけを示す。波形の目視判定は別途行う。Wave.save は取得サンプルから PNG と CSV を生成する。測定器の画面そのものを取り込む機能は含まない。

@@ -8,9 +8,12 @@ from hil import Lab
 def test_tp01_scope_measures_16khz_25_percent_pwm(lab: Lab, evidence_dir, record):
     """TP01　16 kHz、Duty 25% の矩形波をオシロで測る。
 
-    分類: PWM / 波形測定 / 正常系
+    分類1: PWM
+    分類2: 波形測定
+    分類3: 正常系
     準備: AWG出力をオシロ入力に接続し、DC結合にする。
     観点: 周波数とデューティ比を独立に確認する。
+    画像: scope_pwm.png オシロのPWM波形（16 kHz、25%）
     """
     with lab.awg.square(frequency_hz=16_000, duty_percent=25, low_v=0, high_v=3.3):
         waveform = lab.scope.capture()
@@ -27,9 +30,12 @@ def test_tp01_scope_measures_16khz_25_percent_pwm(lab: Lab, evidence_dir, record
 def test_tp02_logic_detects_10khz_clock(lab: Lab, evidence_dir, record):
     """TP02　ロジアナの DIO0 で 10 kHz クロックを確認する。
 
-    分類: クロック / デジタル入力 / 正常系
+    分類1: クロック
+    分類2: デジタル入力
+    分類3: 正常系
     準備: AWG出力をロジアナDIO0に接続する。
     観点: エッジ間隔からクロック周波数を確認する。
+    画像: logic_clock.png DIO0のクロック波形
     """
     with lab.awg.square(frequency_hz=10_000, duty_percent=50, low_v=0, high_v=3.3):
         clock = lab.logic.capture_bit(line=0)
@@ -43,9 +49,12 @@ def test_tp02_logic_detects_10khz_clock(lab: Lab, evidence_dir, record):
 def test_tp03_scope_reads_half_of_3v3(lab: Lab, evidence_dir, record):
     """TP03　1.65 V を印加し、直流結合のオシロで平均電圧を確認する。
 
-    分類: 電圧 / DC測定 / 正常系
+    分類1: 電圧
+    分類2: DC測定
+    分類3: 正常系
     準備: AWG出力をオシロ入力に接続し、DC結合にする。
     観点: 中間電位での測定誤差を確認する。
+    画像: dc_level.png オシロの直流入力波形
     """
     with lab.awg.dc(voltage_v=1.65):
         voltage = lab.scope.capture()
