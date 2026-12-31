@@ -36,7 +36,7 @@ $py = ".\.venv\Scripts\python.exe"
 ### 接続設定の作り方
 
 1. 各節の Copy-Item は初回のみ実行します。既に設定済みの local.json は上書きしないでください。
-2. コピーしたファイルをテキストエディタで開き、YOUR_ で始まる値、サンプルの COM 番号や IP アドレスを実機に置き換えます。JSON にコメントは書けません。
+2. コピーしたファイルをテキストエディタで開き、YOUR_ で始まる値、サンプルの COM 番号を実機に置き換えます。JSON にコメントは書けません。
 3. devices は機器の一覧、roles は用途の割当です。**devices に書いた機器は全台接続**されます。役割を外した機器は devices からも削除します。
 4. --rig には編集した local.json を指定します。--hardware と併用し、実機では一度に1ファイルだけ選びます。-k は TP 番号による絞り込みです。
 
@@ -87,13 +87,13 @@ tp.expect_range(actual=pwm.frequency_hz, minimum=15840, maximum=16160,
 
 ### RIGOL 共通の接続確認（オシロ・電源）
 
-VISA ランタイムを導入し、機器を USB または LAN で接続します。電源は出力 OFF を確認します。
+VISA ランタイムを導入し、PC と機器の USB DEVICE 端子を接続します。電源は出力 OFF を確認します。
 
 ```powershell
 & $py -m hil.identify --visa
 ```
 
-一覧は接続先の候補です。LAN で一覧にない場合は本体の IP と VISA 設定ツールでアドレスを確認します。機器が特定できたら VISA ツールから `*IDN?` を問い合わせ、カンマ区切りの第2項目で型番、第3項目でシリアルを確認します。resource は VISA アドレス全体、serial は第3項目です。
+USB 接続の VISA 機器のみを列挙します。VISA ツールで対象機器に `*IDN?` を送り、第2項目の型番を確認し、第3項目を serial に入力します。resource は `"USB"` のままにします。USB アドレス内のシリアルが異なる場合は、列挙された USB アドレス全体を resource に指定します。接続後も型番と serial を照合します。
 
 ### AD3 ＋ DHO の2台で実行
 
@@ -101,13 +101,13 @@ VISA ランタイムを導入し、機器を USB または LAN で接続しま�
 Copy-Item profiles/mixed.json profiles/dho.local.json
 ```
 
-コピー先を次の構成にします。Pico を使わないので bridge と関連する役割を除いています。例の IP は置き換えてください。
+コピー先を次の構成にします。Pico を使わないので bridge と関連する役割を除いています。
 
 ```json
 {
   "devices": {
     "discovery": {"driver": "ad3", "serial": "YOUR_AD3_SERIAL", "max_v": 3.3},
-    "oscilloscope": {"driver": "rigol_dho", "resource": "TCPIP0::192.0.2.10::INSTR", "serial": "YOUR_DHO_SERIAL", "channel": 1}
+    "oscilloscope": {"driver": "rigol_dho", "resource": "USB", "serial": "YOUR_DHO_SERIAL", "channel": 1}
   },
   "roles": {"awg": "discovery", "scope": "oscilloscope"}
 }
@@ -163,7 +163,7 @@ frequency_hz = trace.pwm(threshold=0.5).frequency_hz
 Copy-Item profiles/power.json profiles/power.local.json
 ```
 
-supply.resource と supply.serial を入力します。channel=1、max_v=3.3、max_a=0.1 を確認します。設定ファイルは上限、TP が実際の指令値です。
+supply.resource は USB のまま、supply.serial に電源のシリアルを入力します。channel=1、max_v=3.3、max_a=0.1 を確認します。設定ファイルは上限、TP が実際の指令値です。
 
 ```powershell
 & $py -m pytest -v tp/test_power.py -k tp08 --rig=profiles/power.local.json --hardware

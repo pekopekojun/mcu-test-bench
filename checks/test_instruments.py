@@ -299,3 +299,32 @@ def test_idn_mismatch_never_writes(monkeypatch):
     dev.write.assert_not_called()
     dev.close.assert_called_once()
     rm.close.assert_called_once()
+
+
+@pytest.mark.parametrize("suffix", ["::INSTR", "::0::INSTR"])
+def test_usb_default_selects_serial(monkeypatch, suffix):
+    rm = Mock()
+    target = "USB0::0x1AB1::0x1234::SN" + suffix
+    rm.list_resources.return_value = ("USB0::1::2::SN2::INSTR", target)
+    dev = rm.open_resource.return_value
+    dev.query.return_value = "RIGOL TECHNOLOGIES,DHO814,SN,1.0"
+    monkeypatch.setattr("pyvisa.ResourceManager", lambda backend: rm)
+    profile = {"devices": {"x": {"driver": "rigol_dho", "serial": "SN"}},
+               "roles": {"scope": "x"}}
+    with connect(profile, hardware=True):
+        rm.list_resources.assert_called_once_with("USB?*::INSTR")
+        rm.open_resource.assert_called_once_with(target)
+        dev.query.assert_called_once_with("*IDN?")
+
+
+@pytest.mark.parametrize("count", [0, 2])
+def test_usb_no_guessing(monkeypatch, count):
+    rm = Mock()
+    rm.list_resources.return_value = [f"USB{i}::1::2::SN::INSTR" for i in range(count)]
+    monkeypatch.setattr("pyvisa.ResourceManager", lambda backend: rm)
+    profile = json.loads((ROOT / "profiles/power.json").read_text())
+    profile["devices"]["supply"]["serial"] = "SN"
+    with pytest.raises(RigError, match="one USB VISA"), connect(profile, hardware=True):
+        pytest.fail()
+    rm.open_resource.assert_not_called()
+    rm.close.assert_called_once()

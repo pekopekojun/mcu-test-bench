@@ -1,7 +1,7 @@
 {
   "devices": {
     "discovery": {"driver": "ad3", "serial": "YOUR_AD3_SERIAL", "max_v": 3.3},
-    "oscilloscope": {"driver": "rigol_dho", "resource": "TCPIP0::192.0.2.10::INSTR", "serial": "YOUR_DHO_SERIAL", "channel": 1},
+    "oscilloscope": {"driver": "rigol_dho", "resource": "USB", "serial": "YOUR_DHO_SERIAL", "channel": 1},
     "bridge": {"driver": "pico", "port": "COM7", "uid": "YOUR_PICO_UID"}
   },
   "roles": {

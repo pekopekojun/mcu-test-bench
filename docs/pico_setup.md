@@ -120,7 +120,9 @@ Pico は USB シリアルから @ に続く JSON 1行を受け取る。seq、op�
 - scope_dho.py は RIGOL DHO800/900 の現在値を読む単独例。VISA ランタイム、または別途 PyVISA-py と接続に応じた依存パッケージが必要。オシロの表示チャネル・レンジ・プローブ倍率・時間軸・トリガは設定済みとする。IP は例。
 
 ```powershell
-python scope_dho.py "TCPIP0::192.0.2.10::INSTR" --channel=1
+python -m hil.identify --visa
+# 下の引数を一覧に表示された DHO の USB アドレス全体で置換
+python scope_dho.py "USB0::VID::PID::SERIAL::INSTR" --channel=1
 ```
 
 - 周波数は Hz、PDUTy は応答の数値をそのまま返す。既知の連続波で単位を照合する。単発のパルス列との同期や、新規波形の保証は未実装。上記コマンドだけで過去波形を誤判定しないようにするにはトリガ待ち・取り込み完了の確認を別途実装する。

@@ -11,7 +11,7 @@ def main():
     options = parser.add_mutually_exclusive_group(required=True)
     options.add_argument("--ad3", action="store_true")
     options.add_argument("--pico", metavar="PORT")
-    options.add_argument("--visa", action="store_true")
+    options.add_argument("--visa", action="store_true", help="List USB VISA instruments")
     options.add_argument("--logic8", action="store_true")
     parser.add_argument(
         "--port", type=int, default=10430, help="Logic 2 Automation port"
@@ -35,9 +35,10 @@ def main():
             print(link.call("hello"))
     else:
         import pyvisa
+        from .rigol import usb_resources
 
         with closing(pyvisa.ResourceManager()) as rm:
-            print(rm.list_resources())
+            print(usb_resources(rm))
 
 
 if __name__ == "__main__":

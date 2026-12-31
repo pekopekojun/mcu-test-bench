@@ -12,13 +12,33 @@ from .sources import Supply, integer
 from .wave import Wave
 
 
+def usb_resources(rm):
+    return rm.list_resources("USB?*::INSTR")
+
+
+def resolve_resource(rm, resource, serial):
+    if resource != "USB":
+        return resource
+    matches = []
+    for address in usb_resources(rm):
+        parts = address.split("::")
+        if len(parts) in (5, 6) and serial and parts[3] == serial:
+            matches.append(address)
+    if len(matches) != 1:
+        raise RigError(
+            f"Expected one USB VISA instrument for {serial!r}, found {len(matches)}. "
+            "Run python -m hil.identify --visa and check the USB resource."
+        )
+    return matches[0]
+
+
 @contextmanager
 def visa(log, resource, serial, backend, models):
     import pyvisa
 
     with (
         closing(pyvisa.ResourceManager(backend)) as rm,
-        closing(rm.open_resource(resource)) as dev,
+        closing(rm.open_resource(resolve_resource(rm, resource, serial))) as dev,
     ):
         dev.timeout = 3000
         dev.write_termination = dev.read_termination = "\n"
@@ -75,7 +95,7 @@ class DHO:
 
 
 @contextmanager
-def dho(log, *, resource, serial, channel=1, backend=""):
+def dho(log, *, resource="USB", serial, channel=1, backend=""):
     models = {
         "DHO802",
         "DHO804",
@@ -133,7 +153,7 @@ class DP832(Supply):
 
 
 @contextmanager
-def dp832(log, *, resource, serial, channel, max_v, max_a, backend=""):
+def dp832(log, *, resource="USB", serial, channel, max_v, max_a, backend=""):
     with visa(log, resource, serial, backend, {"DP832", "DP832A"}) as dev:
         power = DP832(dev, channel, max_v, max_a)
         if power.state():

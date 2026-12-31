@@ -6,13 +6,15 @@ Cortex-M 向け統合テスト自動化フレームワーク（Python 3.12 / pyt
 
 ## 対応機器
 
+標準構成は全機器 USB 接続。外部 LAN は不要です。Logic 2 の API は同じ PC 内で通信します。
+
 | 機器 | PC 接続・制御 | 実装済みの機能 | 設定例 |
 |---|---|---|---|
 | Digilent Analog Discovery 3（AD3） | USB / WaveForms SDK | オシロ、ロジアナ、矩形波・DC 出力、UART、SPI | [AD3](profiles/ad3.json) |
 | Saleae Logic 8 | USB / Logic 2 Automation | ロジアナ（D0～D7 から1本）、周波数・パルス数・Duty | [接続手順](docs/logic8.md) |
 | Raspberry Pi Pico / Pico 2 | USB CDC / MicroPython | UART、SPI、I²C、パルス生成、通信異常注入 | [通常](profiles/pico.json)・[異常](profiles/pico_faults.json) |
-| RIGOL DHO802・804・812・814・914・924・914S・924S | VISA / SCPI | オシロ波形取得 | [AD3＋Pico＋DHO](profiles/mixed.json) |
-| RIGOL DP832 / DP832A | VISA / SCPI | 電圧・電流制限設定、出力 ON/OFF、電圧読出し | [電源](profiles/power.json) |
+| RIGOL DHO802・804・812・814・914・924・914S・924S | USB / VISA / SCPI | オシロ波形取得 | [AD3＋Pico＋DHO](profiles/mixed.json) |
+| RIGOL DP832 / DP832A | USB / VISA / SCPI | 電圧・電流制限設定、出力 ON/OFF、電圧読出し | [電源](profiles/power.json) |
 
 ## 対応インターフェース
 
