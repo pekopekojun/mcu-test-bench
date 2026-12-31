@@ -8,7 +8,7 @@
 from hil import Lab, tp
 
 @tp.case(
-    id="TP16",
+    id="TP17",
     category1="電源",
     category2="起動/停止",
     category3="正常系",

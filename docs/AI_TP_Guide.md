@@ -46,6 +46,8 @@ docs/AI_TP_Guide.md に従って TP を追加してください。
 
 | 用途 | TPからの呼び出し | 注意点 |
 |---|---|---|
+| 相補PWM | lab.logic.capture(signals=["PWM_U", "PWM_UN"]) | [TP16](../tp/test_complementary.py)。端子は --dut の signals に記載 |
+| 条件待ち | tp.wait_until(condition=lambda: lab.debug.read_variable("ready") == 1, timeout_ms=500, description="起動完了") | 判定は独立した文にする。実機固有変数は模擬モデルにも追加 |
 | SWD | lab.debug.read_memory(0xE000ED00) / lab.debug.read_variable("uart_error") | [TP15](debug.md)。変数は実機と同一版のELFが必要。模擬はCPUIDのみ |
 | DUT診断 | lab.uart.query("PING") | コマンドは対象FWで確認。診断系と異常注入先を区別 |
 | SPI通常通信 | lab.spi.transfer(data) | Pico等がマスター。ループバックだけではDUTを検証できない |
@@ -55,6 +57,8 @@ docs/AI_TP_Guide.md に従って TP を追加してください。
 | I²C異常 | lab.faults.i2c_reply(register=0x10, data=bytes([255])) | DUTがマスター。アドレスNACKは with lab.faults.i2c_address_nack() を使用 |
 | アナログ・デジタル | lab.scope.capture() / lab.logic.capture_bit(line=0) | トリガ、時間窓、分解能、しきい値を確認 |
 | 発生器・電源 | lab.awg.square(...) / lab.power.supply(...) | with で出力範囲を限定し、上限と終了時の状態を確認 |
+
+FW 書込みは [共通の初期化処理](automation.md) に任せ、TP 内から自動で有効化しない。型番、ID、Pack、ELF を推測で補完しない。
 
 TP は役割を呼び出し、型番・COM・UID は profiles/ で管理します。製品固有の通信や機能が不足する場合は追加すべきドライバ、DUTフック、模擬モデルとその検証を区別して報告します。CAN/CAN FD 制御は未実装です。
 

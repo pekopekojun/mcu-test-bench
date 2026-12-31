@@ -100,7 +100,12 @@ class Discovery(WaveSource):
         return Wave(adc.statusData(self.input, self.points), adc.frequencyGet())
 
     def capture_bit(self, *, line, on_armed=None):
-        integer(line, 0, 15)
+        return self.capture_lines([line], on_armed=on_armed)[0]
+
+    def capture_lines(self, lines, *, on_armed=None):
+        for line in lines:
+            integer(line, 0, 15)
+        line = lines[0]
         logic = self.device.digitalIn
         logic.reset()
         clock = logic.internalClockInfo()
@@ -114,7 +119,8 @@ class Discovery(WaveSource):
             logic.triggerPositionSet(self.points)
         self._acquire(logic, on_armed)
         raw = logic.statusData(self.points, 16)
-        return Wave((raw >> line) & 1, clock / logic.dividerGet(), "bit")
+        rate = clock / logic.dividerGet()
+        return [Wave((raw >> ch) & 1, rate, "bit") for ch in lines]
 
     def query(self, command):
         if not (

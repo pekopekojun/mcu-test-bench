@@ -1,0 +1,12 @@
+{
+  "target": "YOUR_PDSC_DEVICE",
+  "pack": "YOUR_LOCAL_DFP.pack",
+  "elf": "YOUR_BUILD.elf",
+  "identity": {"address":"YOUR_ID_REGISTER","mask":"YOUR_ID_MASK","value":"YOUR_MASKED_ID"},
+  "signals": {"PWM_U": 2, "PWM_UN": 3},
+  "reset_before": false,
+  "settle_ms": 0,
+  "resume_after": false,
+  "failure_variables": [],
+  "failure_registers": []
+}

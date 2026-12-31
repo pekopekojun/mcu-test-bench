@@ -95,6 +95,24 @@ def steps(body, source, params, depth=0):
             and ast.unparse(stmt.value.func) in ("tp.expect_equal", "tp.expect_range")
         ):
             row.update(condition(stmt.value))
+        elif (
+            isinstance(stmt, ast.Expr)
+            and isinstance(stmt.value, ast.Call)
+            and ast.unparse(stmt.value.func) == "tp.wait_until"
+        ):
+            args = {k.arg: k.value for k in stmt.value.keywords}
+            timeout = ast.literal_eval(render(args["timeout_ms"]))
+            row.update(
+                check=dict(
+                    operator="wait",
+                    unit="ms",
+                    maximum=timeout,
+                    description=ast.literal_eval(render(args["description"])),
+                ),
+                actual_expression=render(args["condition"]),
+                expected=f"True within {timeout} ms",
+                operation=render(stmt),
+            )
         elif isinstance(stmt, ast.With):
             row["operation"] = "with " + ", ".join(
                 render(i.context_expr) for i in stmt.items

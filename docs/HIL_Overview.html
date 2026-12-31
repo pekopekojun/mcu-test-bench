@@ -32,7 +32,7 @@ tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
 <tr><td>波形保存時</td><td>images.json、PNG、CSV</td><td>画像の有無と読込可否、波形、生データ</td></tr>
 <tr><td>調査時</td><td>rig.json、events.jsonl</td><td>機器の設定、送った命令と応答</td></tr>
 <tr><td>全体判定</td><td>pytest ／ JUnit XML</td><td>失敗や実行エラーを含む試験結果</td></tr></table>
-<p>同じ版のケース ID と行番号で照合する。未実行の判定は合格に数えない。</p><footer>画像のみのケースでは保存成功と目視判定を区別する。Excel 出力は未実装。</footer></section><section><header>CORTEX-M HIL　 /　 DEMO<b>08　/　08</b></header><h1>まず PC だけで試す</h1>
+<p>同じ版のケース ID と行番号で照合する。未実行の判定は合格に数えない。</p><footer>画像のみのケースでは保存成功と目視判定を区別する。--reports で Excel / HTML を出力。</footer></section><section><header>CORTEX-M HIL　 /　 DEMO<b>08　/　08</b></header><h1>まず PC だけで試す</h1>
 <p>Python 3.12 の仮想環境を有効にし、リポジトリ直下で実行する。</p>
 <pre>python -m pip install -r requirements.txt
 python -m hil.catalog

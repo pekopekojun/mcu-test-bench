@@ -1005,6 +1005,88 @@
       "source": "tp/test_debug.py",
       "function": "test_tp15_read_arm_cpuid",
       "line": 14
+    },
+    {
+      "id": "TP16",
+      "category1": "PWM",
+      "category2": "相補出力",
+      "category3": "正常系",
+      "preparation": "電力段を外し20 kHzのアクティブHigh相補出力をPWM_UとPWM_UNへ接続する。",
+      "description": "上下アームのPWMを同時取得して両方向のデッドタイムを測定する。",
+      "viewpoint": "性能",
+      "criteria": "同時Highがなく、両方向の全デッドタイムが規定内であること。",
+      "steps": [
+        {
+          "line": 15,
+          "depth": 0,
+          "operation": "pair = lab.logic.capture(signals=[\"PWM_U\", \"PWM_UN\"])"
+        },
+        {
+          "line": 16,
+          "depth": 0,
+          "operation": "pair.save(evidence_dir, \"pwm_pair\", caption=\"上下アームの相補PWM\")"
+        },
+        {
+          "line": 17,
+          "depth": 0,
+          "check": {
+            "operator": "range",
+            "unit": "ns",
+            "minimum": 0,
+            "maximum": 50,
+            "description": "サンプリング間隔"
+          },
+          "actual_expression": "1e9 / pair.rate_hz",
+          "expected": "0 <= 1e9 / pair.rate_hz <= 50"
+        },
+        {
+          "line": 24,
+          "depth": 0,
+          "operation": "forward = pair.deadtimes_ns(\"PWM_U\", \"PWM_UN\")"
+        },
+        {
+          "line": 25,
+          "depth": 0,
+          "operation": "reverse = pair.deadtimes_ns(\"PWM_UN\", \"PWM_U\")"
+        },
+        {
+          "line": 26,
+          "depth": 0,
+          "check": {
+            "operator": "range",
+            "unit": "ns",
+            "minimum": 950,
+            "maximum": 1050,
+            "description": "最短デッドタイム"
+          },
+          "actual_expression": "float(min(forward.min(), reverse.min()))",
+          "expected": "950 <= float(min(forward.min(), reverse.min())) <= 1050"
+        },
+        {
+          "line": 33,
+          "depth": 0,
+          "check": {
+            "operator": "range",
+            "unit": "ns",
+            "minimum": 950,
+            "maximum": 1050,
+            "description": "最長デッドタイム"
+          },
+          "actual_expression": "float(max(forward.max(), reverse.max()))",
+          "expected": "950 <= float(max(forward.max(), reverse.max())) <= 1050"
+        }
+      ],
+      "images": [
+        {
+          "file": "pwm_pair.png",
+          "caption": "上下アームの相補PWM",
+          "required": true
+        }
+      ],
+      "parameters": {},
+      "source": "tp/test_complementary.py",
+      "function": "test_tp16_complementary_pwm",
+      "line": 14
     }
   ]
 }

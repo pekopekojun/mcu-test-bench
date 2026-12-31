@@ -13,6 +13,7 @@ from .debug import cmsisdap, jlink
 from .dp100 import dp100 as open_dp100
 from .logic8 import logic8 as open_logic8
 from .rigol import dho, dp832
+from .signals import LogicPort, ScopePort
 from .sim import simulated_lab
 from .wave import Wave as Wave
 
@@ -43,7 +44,7 @@ class Lab:
     debug: api.DebugProbe
     scope: api.Scope
     faults: api.Faults
-    logic: api.Logic
+    logic: LogicPort
     power: api.Power
     awg: api.Generator
     uart: api.UART
@@ -67,7 +68,13 @@ class Lab:
 
 @contextmanager
 def connect(
-    profile, *, hardware=False, log=lambda event: None, drivers=None, contracts=None
+    profile,
+    *,
+    hardware=False,
+    log=lambda event: None,
+    drivers=None,
+    contracts=None,
+    signals=None,
 ):
     """Open each named device once, validate all capabilities, unwind in reverse order."""
     registry = DRIVERS if drivers is None else drivers
@@ -100,4 +107,12 @@ def connect(
                 if role not in opened or not isinstance(opened[role], schemas[role]):
                     raise RigError(f"{name} cannot supply '{role}'")
                 providers[role] = opened[role]
+        if "logic" in providers:
+            providers["logic"] = LogicPort(providers["logic"], signals or {})
+        if "scope" in providers:
+            instrument = providers["scope"]
+            wrapper = ScopePort(instrument)
+            for role, instance in providers.items():
+                if instance is instrument:
+                    providers[role] = wrapper
         yield Lab(providers)

@@ -141,3 +141,18 @@ def test_profile_guard(name):
         connect(profile, hardware=True),
     ):
         pytest.fail("Placeholder accepted")
+
+
+def test_two_channels_one_capture(rig):
+    profile, manager, capture = rig
+
+    def export(folder, *, digital_channels):
+        line = digital_channels[0]
+        Path(folder, "digital.bin").write_bytes(binary([100 + line, 200 + line]))
+
+    capture.export_raw_data_binary.side_effect = export
+    with connect(profile, hardware=True, signals={"a": 0, "b": 1}) as lab:
+        trace = lab.logic.capture(signals=["a", "b"])
+        assert trace.delays_ns("a", "b")[0] == 20
+    manager.start_capture.assert_called_once()
+    capture.stop.assert_called_once()

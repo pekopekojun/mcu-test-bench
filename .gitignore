@@ -9,3 +9,4 @@ artifacts/
 /check_agent.exe
 /profiles/*.local.json
 /.ruff_cache/
+/targets/*.local.json

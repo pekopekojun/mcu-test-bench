@@ -1,0 +1,4 @@
+{
+  "devices": {"discovery": {"driver": "ad3", "serial": "YOUR_AD3_SERIAL", "rate_hz": 50000000, "points": 4096}},
+  "roles": {"logic": "discovery"}
+}

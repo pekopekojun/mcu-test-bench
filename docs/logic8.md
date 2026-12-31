@@ -34,6 +34,6 @@ python -m pytest -v tp/test_timer.py --rig=profiles/logic8_pico.local.json --har
 - lab.logic.capture_bit(line=0) は指定した1本の先頭区間を返す。line は 0～7。設定例は 50 MS/s、100,000点（2 ms）。rate_hz は Logic 2 が選択可能な値を指定する。
 - on_armed 指定時は手動取得を開始し、50 ms 待って刺激関数を呼ぶ。機器のトリガ待機完了を保証する信号は使わない。最初の立上りの前に最大1/8窓を残す。刺激前後に別の信号が入る連続クロックには使わない。
 - 取得したデジタルバイナリ v0 の遷移時刻をサンプル列へ変換する。最大100万点、1秒窓、取得全体で400万遷移まで。変換後の波形は TP から Wave.save で PNG / CSV に保存する。
-- 同時多チャネル取得、プロトコルデコード、Logic Pro 8 は対象外。
+- [複数チャネル同時取得](automation.md) は同じキャプチャから各信号を抽出する。プロトコルデコード、Logic Pro 8 は対象外。
 
 [Automation API](https://docs.saleae.com/automation/api/automation/LogicDeviceConfiguration) ／ [バイナリ仕様](https://www.saleae.com/support/logic-software/saving-and-exporting-data/binary-export-format-logic-2)

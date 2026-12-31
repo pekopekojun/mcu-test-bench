@@ -85,3 +85,19 @@ def expect_range(
         minimum=minimum,
         maximum=maximum,
     )
+
+
+def record_wait(description, elapsed, timeout, ok):
+    report = _active.get()
+    if report is not None:
+        report["checks"].append(
+            dict(
+                line=sys._getframe(2).f_lineno,
+                operator="wait",
+                unit="ms",
+                description=description,
+                maximum=timeout,
+                actual=elapsed,
+                result="PASS" if ok else "FAIL",
+            )
+        )

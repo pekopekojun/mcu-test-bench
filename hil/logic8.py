@@ -15,7 +15,7 @@ from .wave import Wave
 _HEADER = struct.Struct("<8siiIddQ")
 
 
-def decode(path, rate, points, burst):
+def transitions(path, rate):
     """Reconstruct only the requested window, preserving native sample ticks."""
     with path.open("rb") as stream:
         data = stream.read(_HEADER.size)
@@ -40,18 +40,33 @@ def decode(path, rate, points, burst):
     ticks = np.rint((times - start) * rate).astype(np.int64)
     if np.any(np.diff(ticks) <= 0):
         raise RigError("Unordered or unresolved Logic 8 edges")
+    return start, end, initial, ticks
+
+
+def decode(path, rate, points, burst):
+    return aligned([transitions(path, rate)], rate, points, burst)[0]
+
+
+def aligned(channels, rate, points, burst):
+    start, _, initial, ticks = channels[0]
+    if any(begin != start for begin, _, _, _ in channels):
+        raise RigError("Logic 8 channel origins differ")
     offset = 0
     if burst:
-        if initial or not count or ticks[0] < 1:
+        if initial or not len(ticks) or ticks[0] < 1:
             raise RigError("Expected idle Low then rising edge on Logic 8")
         offset = max(0, int(ticks[0]) - points // 8)
         if ticks[-1] >= offset + points:
             raise RigError("Logic 8 burst exceeds window. Increase points")
-    if round((end - start) * rate) + 1 < offset + points:
+    if any(
+        round((end - start) * rate) + 1 < offset + points for _, end, _, _ in channels
+    ):
         raise RigError("Logic 8 capture shorter than requested window")
     indices = np.arange(offset, offset + points)
-    states = (np.searchsorted(ticks, indices, side="right") & 1) ^ initial
-    return Wave(states, rate, "bit")
+    return [
+        Wave((np.searchsorted(t, indices, side="right") & 1) ^ level, rate, "bit")
+        for _, _, level, t in channels
+    ]
 
 
 @contextmanager
@@ -74,9 +89,13 @@ class Logic8:
         self.rate, self.points, self.log = rate, points, log
 
     def capture_bit(self, *, line, on_armed=None):
-        integer(line, 0, 7)
+        return self.capture_lines([line], on_armed=on_armed)[0]
+
+    def capture_lines(self, lines, *, on_armed=None):
+        for line in lines:
+            integer(line, 0, 7)
         config = self.api.LogicDeviceConfiguration(
-            enabled_digital_channels=[line], digital_sample_rate=self.rate
+            enabled_digital_channels=lines, digital_sample_rate=self.rate
         )
         mode = self.api.CaptureConfiguration(capture_mode=self.api.ManualCaptureMode())
         with (
@@ -95,21 +114,27 @@ class Logic8:
                 time.sleep(0.05 + self.points / self.rate)
             finally:
                 capture.stop()
-            capture.export_raw_data_binary(folder, digital_channels=[line])
-            files = list(Path(folder).glob("*.bin"))
-            if len(files) != 1:
-                raise RigError("Expected a single digital channel export")
-            wave = decode(files[0], self.rate, self.points, on_armed is not None)
+            # Export each channel from the same stopped capture; filenames differ by Logic version.
+            channels = []
+            for line in lines:
+                dest = Path(folder) / str(line)
+                dest.mkdir()
+                capture.export_raw_data_binary(str(dest), digital_channels=[line])
+                files = list(dest.glob("*.bin"))
+                if len(files) != 1:
+                    raise RigError("Expected a single digital channel export")
+                channels.append(transitions(files[0], self.rate))
+            waves = aligned(channels, self.rate, self.points, on_armed is not None)
             self.log(
                 dict(
                     device="logic8",
-                    line=line,
+                    lines=lines,
                     rate_hz=self.rate,
                     points=self.points,
-                    rising_edges=wave.rising_edges,
+                    rising_edges=[w.rising_edges for w in waves],
                 )
             )
-            return wave
+            return waves
 
 
 @contextmanager

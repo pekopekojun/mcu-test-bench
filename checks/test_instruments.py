@@ -309,8 +309,10 @@ def test_usb_default_selects_serial(monkeypatch, suffix):
     dev = rm.open_resource.return_value
     dev.query.return_value = "RIGOL TECHNOLOGIES,DHO814,SN,1.0"
     monkeypatch.setattr("pyvisa.ResourceManager", lambda backend: rm)
-    profile = {"devices": {"x": {"driver": "rigol_dho", "serial": "SN"}},
-               "roles": {"scope": "x"}}
+    profile = {
+        "devices": {"x": {"driver": "rigol_dho", "serial": "SN"}},
+        "roles": {"scope": "x"},
+    }
     with connect(profile, hardware=True):
         rm.list_resources.assert_called_once_with("USB?*::INSTR")
         rm.open_resource.assert_called_once_with(target)
@@ -328,3 +330,14 @@ def test_usb_no_guessing(monkeypatch, count):
         pytest.fail()
     rm.open_resource.assert_not_called()
     rm.close.assert_called_once()
+
+
+def test_ad3_simultaneous_digital_lines(device):
+    logic = device.digitalIn
+    logic.internalClockInfo.return_value = 100_000_000
+    logic.dividerGet.return_value = 50
+    logic.statusData.return_value = np.array([0, 1, 2, 3] * 1024)
+    a, b = Discovery(device).capture_lines([0, 1])
+    logic.statusData.assert_called_once_with(4096, 16)
+    assert list(a.samples[:4]) == [0, 1, 0, 1]
+    assert list(b.samples[:4]) == [0, 0, 1, 1]

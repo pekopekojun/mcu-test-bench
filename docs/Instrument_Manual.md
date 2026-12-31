@@ -10,6 +10,7 @@
 | 電圧を設定して読み戻す | RIGOL DP832 / DP832A | [電源単体](#power) |
 | USB HID で電源を操作する | ALIENTEK DP100 | [DP100 単体](#dp100) |
 | 通信・パルスを試す | Pico / Pico 2、必要に応じて DUT | [通信・異常注入](#pico) |
+| FW 書込み・RAM 操作・相補 PWM 測定 | CMSIS-DAP / J-Link、AD3 / Logic 8 | [自動実行手順](automation.md) |
 | SWD で CPU・RAM を読む | CMSIS-DAP / J-Link | [TP15 接続手順](debug.md) |
 | 波形・実測値を確認する | PC | [結果とトラブル対処](#results) |
 
@@ -144,7 +145,7 @@ analyzer.device_id と discovery.serial を入力します。TP02 では AD3 W1 
 & $py -m pytest -v tp/test_signals.py -k tp02 --rig=profiles/logic8_ad3.local.json --hardware
 ```
 
-**確認**　logic_clock.png の周期が約 100 µs。D0～D7 のうち1本を選択します。設定例は 50 MS/s、100,000点、2 ms です。
+**確認**　logic_clock.png の周期が約 100 µs。この試験は D0～D7 のうち1本を選択します。設定例は 50 MS/s、100,000点、2 ms です。
 
 ```python
 with lab.awg.square(frequency_hz=10_000, duty_percent=50, low_v=0, high_v=3.3):

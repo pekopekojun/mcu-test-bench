@@ -32,7 +32,7 @@ python -m pyocd list --targets
 - uid は表示された文字列を完全一致で指定する。J-Link は pyOCD が返す先頭ゼロなしの表記を使う。
 - target は pyOCD のターゲット一覧の Name。型番が見つからない場合は対応する CMSIS-Pack を確認する。単純な単一コアの識別だけなら汎用 cortex_m も候補。個別 MCU の接続やリセット動作は要確認。
 - frequency_hz は初期値 1000000。通信が不安定なら配線を確認し、周波数を下げる。
-- 変数名を使う場合だけ devices.probe に `"elf": "build/app.elf"` を追加する。実行ディレクトリからの相対パスまたは絶対パスを指定する。
+- 変数名を使う場合や FW を書き込む場合は、対象設定または devices.probe に `"elf": "build/app.elf"` を追加する。実行ディレクトリからの相対パスまたは絶対パスを指定する。
 
 ## 3　接続確認
 
@@ -59,7 +59,7 @@ lab.debug.reset()
 
 - read_variable はリトルエンディアン Arm ELF32 の .symtab から一意な 1・2・4 バイトのオブジェクトを解決する。整数として読み、符号付きは signed=True。実機に書いた FW と同一ビルドの ELF を使用する。自動照合は行わない。
 - 読出しで状態が変わるレジスタ、キャッシュ、低電力状態、割込みとの競合に注意する。デバッグ接続が動作に影響する試験では外部計測を併用する。
-- 接続は attach。自動保護解除・J-Link 給電制御・切断時の自動再開を無効化する。reset は pyOCD のターゲット既定方式。電源再投入とは異なる。書込み・消去は本 API の対象外。
+- 接続は attach。自動保護解除・J-Link 給電制御・切断時の自動再開を無効化する。reset は pyOCD のターゲット既定方式。電源再投入とは異なる。[Pack による FW 書込み・RAM 変数操作](automation.md) は実行前に対象と設定を確認する。
 - 既定の模擬プロファイルは CPUID のみ。独自 RAM 変数やリセット動作は模擬しない。
 
 [pyOCD プローブ一覧](https://pyocd.io/docs/debug_probes.html) ／ [保護設定](https://pyocd.io/docs/security.html)

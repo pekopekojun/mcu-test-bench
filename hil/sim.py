@@ -27,6 +27,22 @@ class Loopback(WaveSource):
         hz, duty, low, high = self.signal or (0, 0, 0, 0)
         return Wave(np.where((t * hz) % 1 < duty / 100, high, low), rate)
 
+    def capture_lines(self, lines, *, on_armed=None):
+        if on_armed is not None:
+            raise RigError("Simulated burst requires capture_bit")
+        # 20 kHz complementary pair with 1 us blanking. D0 follows the generator.
+        rate = 50_000_000
+        ticks = np.arange(10000)
+        phase = ticks % 2500
+        hz, duty, low, high = self.signal or (0, 0, 0, 0)
+        signals = {
+            0: np.where((ticks * hz / rate) % 1 < duty / 100, high, low) > 1.5,
+            2: (phase >= 50) & (phase < 1250),
+            3: phase >= 1300,
+        }
+        idle = np.zeros_like(ticks)
+        return [Wave(signals.get(ch, idle), rate, "bit") for ch in lines]
+
     def capture_bit(self, *, line, on_armed=None):
         integer(line, 0, 15)
         if on_armed is not None:

@@ -6,7 +6,9 @@ import re
 from dataclasses import dataclass, fields
 from typing import Callable, TypeVar
 
-from .expectations import expect_equal as expect_equal, expect_range as expect_range
+from .expectations import expect_equal as expect_equal
+from .expectations import expect_range as expect_range
+from .plan import wait_until as wait_until
 
 F = TypeVar("F", bound=Callable)
 

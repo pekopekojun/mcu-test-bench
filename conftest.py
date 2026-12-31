@@ -4,10 +4,20 @@ from pathlib import Path
 
 import pytest
 
-from bench import Bench, Dut, SimLink, UsbLink
+from bench import Bench, Dut, RigError, SimLink, UsbLink
 
 
 def pytest_addoption(parser):
+    parser.addoption(
+        "--reports", action="store_true", help="Save Excel and HTML TP reports"
+    )
+    parser.addoption("--dut", help="Target JSON, separate from instrument rig")
+    parser.addoption(
+        "--flash-fw",
+        action="store_true",
+        help="Program configured ELF once before first TP using local DFP",
+    )
+
     parser.addoption("--rig", help="JSON profile for tp/ (default profiles/sim.json)")
     parser.addoption(
         "--hardware", action="store_true", help="Allow real devices for tp/"
@@ -48,7 +58,13 @@ def pytest_collection_modifyitems(config, items):
     real = config.getoption("hardware")
     tp_dir = config.rootpath / "tp"
     config.has_tp = any(tp_dir in item.path.parents for item in items)
-    if real or rig or config.has_tp:
+    if (
+        real
+        or rig
+        or config.has_tp
+        or config.getoption("dut")
+        or config.getoption("flash_fw")
+    ):
         if not config.has_tp or any(tp_dir not in item.path.parents for item in items):
             raise pytest.UsageError(
                 "Run tp/ separately. Example: python -m pytest tp --rig=profiles/sim.json"
@@ -67,8 +83,26 @@ def pytest_collection_modifyitems(config, items):
             )
         path = Path(rig) if rig else config.rootpath / "profiles" / "sim.json"
         try:
-            config.hil_profile = json.loads(path.read_text(encoding="utf-8-sig"))
-        except (ValueError, OSError) as exc:
+            from hil.plan import configure
+
+            config.hil_profile, config.hil_settings = configure(
+                json.loads(path.read_text(encoding="utf-8-sig")),
+                config.getoption("dut")
+                or (None if real else config.rootpath / "targets" / "sim.json"),
+                real,
+                config.getoption("flash_fw"),
+            )
+            config.flash_state = (
+                "pending" if config.getoption("flash_fw") else "disabled"
+            )
+        except (
+            ValueError,
+            OSError,
+            RigError,
+            KeyError,
+            TypeError,
+            AttributeError,
+        ) as exc:
             raise pytest.UsageError(str(exc)) from exc
         config.hil_dir = (
             Path("artifacts") / ("hardware" if real else "simulation") / config.run_id
@@ -92,7 +126,8 @@ def pytest_collection_modifyitems(config, items):
 def pytest_terminal_summary(terminalreporter, config):
     mode = config.getoption("bench")
     if getattr(config, "has_tp", False):
-        terminalreporter.write_line(f"TP | {config.hil_dir}")
+        if hasattr(config, "hil_dir"):
+            terminalreporter.write_line(f"TP | {config.hil_dir}")
         return
     kind = "SIMULATION ONLY" if mode.startswith("sim-") else "PHYSICAL BENCH"
     terminalreporter.write_line(f"Bench {mode} | {kind} | Run {config.run_id}")
@@ -163,3 +198,15 @@ def pytest_runtest_makereport(item, call):
         if report.failed:
             event["detail"] = str(report.longrepr)
         print(json.dumps(event, ensure_ascii=False), file=stream)
+
+
+def pytest_sessionfinish(session, exitstatus):
+    config = session.config
+    if (
+        config.getoption("reports")
+        and hasattr(config, "hil_dir")
+        and (config.hil_dir / "events.jsonl").exists()
+    ):
+        from hil.report import generate
+
+        generate(config.hil_dir)

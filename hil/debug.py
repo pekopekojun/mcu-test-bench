@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from bench import RigError
+
 from .sources import integer
 
 
@@ -49,8 +50,85 @@ def symbol(path, name):
 
 
 class Debug:
-    def __init__(self, target, log, elf=None):
+    def __init__(
+        self,
+        target,
+        log,
+        elf=None,
+        *,
+        session=None,
+        pack_class=None,
+        identity=None,
+        allow_flash=False,
+    ):
+        self.session, self.pack_class, self.identity, self.allow_flash = (
+            session,
+            pack_class,
+            identity,
+            allow_flash,
+        )
         self.target, self.log, self.elf = target, log, elf
+
+    def flash(self, path=None):
+        if self.allow_flash is not True or self.session is None or not self.elf:
+            raise RigError("Flash requires explicit enable, pack and configured ELF")
+        if path is not None and Path(path).resolve() != Path(self.elf).resolve():
+            raise RigError("Firmware does not match configured ELF")
+        from .flash import program
+
+        self.allow_flash = False
+        program(self.session, self.pack_class, self.elf, self.identity, self.log)
+
+    def read_register(self, name):
+        if not self.target.is_halted():
+            raise RigError("Core register reads require a halted CPU")
+        return self.target.read_core_register(name)
+
+    def halt(self):
+        self.target.halt()
+        self.log(dict(op="debug.halt"))
+
+    def resume(self):
+        self.target.resume()
+        self.log(dict(op="debug.resume"))
+
+    @contextmanager
+    def halted(self):
+        resume = not self.target.is_halted()
+        if resume:
+            self.halt()
+        try:
+            yield
+        finally:
+            if resume:
+                self.resume()
+
+    def write_variable(self, name, value, *, signed=False):
+        if not self.elf:
+            raise RigError("Set elf to the exact DUT firmware image")
+        address, width = symbol(self.elf, name)
+        from .flash import region_at
+
+        region = region_at(self.target, address)
+        if (
+            not region
+            or not region.is_ram
+            or not region.is_writable
+            or address % (width // 8)
+            or address + width // 8 - 1 > region.end
+        ):
+            raise RigError("Variable must be aligned in writable RAM")
+        limit = 1 << (width - int(signed))
+        integer(value, -limit if signed else 0, limit - 1)
+        self.target.write_memory(
+            address, value & ((1 << width) - 1), transfer_size=width
+        )
+        self.target.flush()
+        self.log(
+            dict(
+                op="debug.write_variable", name=name, address=hex(address), value=value
+            )
+        )
 
     def reset(self):
         self.log(dict(op="debug.reset"))
@@ -82,8 +160,21 @@ class Debug:
 
 
 @contextmanager
-def open_probe(kind, log, *, uid, target, frequency_hz=1_000_000, elf=None):
+def open_probe(
+    kind,
+    log,
+    *,
+    uid,
+    target,
+    frequency_hz=1_000_000,
+    elf=None,
+    pack=None,
+    identity=None,
+    allow_flash=False,
+):
     from pyocd.core.session import Session
+
+    from .flash import selected_pack
 
     integer(frequency_hz, 1, 50_000_000)
     if (
@@ -110,13 +201,25 @@ def open_probe(kind, log, *, uid, target, frequency_hz=1_000_000, elf=None):
         "jlink.non_interactive": True,
     }
     # Suppress project-local pyocd_user.py hooks without changing the TP working directory.
-    with TemporaryDirectory() as root:
+    with selected_pack(pack, target, log) as cls, TemporaryDirectory() as root:
         script = Path(root).resolve() / "empty.py"
         script.touch()
         options["user_script"] = str(script)
         with Session(matches[0], options=options) as session:
             log(dict(probe=kind, uid=uid, target=target, frequency_hz=frequency_hz))
-            yield {"debug": Debug(session.target, log, elf)}
+            if cls is not None and type(session.target) is not cls:
+                raise RigError("Session did not select configured DFP")
+            yield {
+                "debug": Debug(
+                    session.target,
+                    log,
+                    elf,
+                    session=session,
+                    pack_class=cls,
+                    identity=identity,
+                    allow_flash=allow_flash,
+                )
+            }
 
 
 cmsisdap = partial(open_probe, "cmsisdap")
@@ -133,3 +236,11 @@ class SimCore:
 
     def reset(self):
         raise RigError("Simulation does not model reset")
+
+    def halt(self):
+        raise RigError("Simulation does not model core execution")
+
+    resume = halt
+
+    def is_halted(self):
+        return False
