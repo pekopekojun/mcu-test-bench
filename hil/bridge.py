@@ -2,7 +2,9 @@
 
 from contextlib import contextmanager
 
-from bench import Bench, RigError, SimLink, UsbLink
+from bench import Bench, RigError, UsbLink
+
+from .faults import FaultInjector, SimPico
 
 
 class Bridge:
@@ -35,6 +37,8 @@ def pico(log, *, port, uid):
             roles = dict(uart=b, spi=b, pulses=b)
             if hw.hello["target_i2c"]:
                 roles["i2c_device"] = b
+            if hw.hello.get("faults") == 1:
+                roles["faults"] = FaultInjector(hw)
             yield roles
         finally:
             hw.call("release")
@@ -47,11 +51,5 @@ def simulated_bridge(log, *, family="a"):
     if family not in ("a", "b"):
         raise ValueError("Unknown simulated DUT")
 
-    class Loopback(SimLink):
-        def call(self, op, **args):
-            if op == "spi":
-                return args["hexdata"]
-            return super().call(op, **args)
-
-    b = Bridge(Bench(Loopback(family, "none"), log))
-    yield dict(uart=b, spi=b, pulses=b, i2c_device=b)
+    b = Bridge(Bench(SimPico(family), log))
+    yield dict(uart=b, spi=b, pulses=b, i2c_device=b, faults=FaultInjector(b.bench))

@@ -1,6 +1,6 @@
 """Public test vocabulary. Backends own routing, units are explicit at the call site."""
 
-from typing import Callable, ContextManager, Protocol, runtime_checkable
+from typing import Callable, ContextManager, Literal, Protocol, runtime_checkable
 
 from .wave import Wave
 
@@ -51,7 +51,18 @@ class RegisterDevice(Protocol):
     def set_register(self, reg: int, value: int) -> None: ...
 
 
+@runtime_checkable
+class Faults(Protocol):
+    def uart_frame(
+        self, *, value: int, error: Literal["none", "parity", "framing"] = "none"
+    ) -> None: ...
+    def spi_frame(self, *, data: bytes, clock_bits: int | None = None) -> None: ...
+    def i2c_reply(self, *, register: int, data: bytes) -> None: ...
+    def i2c_address_nack(self) -> ContextManager: ...
+
+
 ROLES = dict(
+    faults=Faults,
     scope=Scope,
     logic=Logic,
     awg=Generator,

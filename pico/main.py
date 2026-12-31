@@ -42,7 +42,8 @@ def release():
     if uart is not None:
         uart.deinit()
         uart = None
-    for pin in (0, 1, 4, 5, 10, 11, 16, 17, 18, 19):
+    mem[:] = bytes(256)
+    for pin in (0, 1, 4, 5, 8, 10, 11, 16, 17, 18, 19):
         Pin(pin, Pin.IN, None)
     return True
 
@@ -109,25 +110,124 @@ def spi_transfer(hexdata):
         cs.value(1)
     return binascii.hexlify(rx).decode()
 
-def register(reg, value):
+# SM1: one start, 8 data (LSB first), even parity, stop, two idle bits.
+@rp2.asm_pio(out_init=rp2.PIO.OUT_HIGH, out_shiftdir=rp2.PIO.SHIFT_RIGHT)
+def uart_bits():
+    pull(block)
+    mov(x, osr)
+    pull(block)
+    label("bit")
+    out(pins, 1) [6]
+    jmp(x_dec, "bit")
+    push(block)
+
+# SM2: side-set bits [SCK, /CS] on GP18, GP17. Mode 0, MSB first.
+@rp2.asm_pio(out_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_LEFT,
+             sideset_init=(rp2.PIO.OUT_HIGH, rp2.PIO.OUT_LOW))
+def spi_bits():
+    pull(block).side(1)
+    mov(x, osr).side(1)
+    pull(block).side(1)
+    label("bit")
+    out(pins, 1).side(0) [1]
+    jmp(x_dec, "bit").side(2) [1]
+    nop().side(0)
+    push(block).side(1)
+
+def transmit(engine, count, word):
+    try:
+        engine.put(count - 1)
+        engine.put(word)
+        engine.active(1)
+        start = time.ticks_ms()
+        while not engine.rx_fifo():
+            if time.ticks_diff(time.ticks_ms(), start) > 100:
+                raise RuntimeError("fault PIO timeout")
+        engine.get()
+        return True
+    finally:
+        engine.active(0)
+
+def uart_frame(value, error):
+    if type(value) is not int or not 0 <= value <= 255 or error not in ("none", "parity", "framing"):
+        raise ValueError("UART frame")
+    parity = 0
+    for i in range(8):
+        parity ^= (value >> i) & 1
+    if error == "parity":
+        parity ^= 1
+    stop = 0 if error == "framing" else 1
+    word = (value << 1) | (parity << 9) | (stop << 10) | (3 << 11)
+    tx = Pin(8, Pin.OUT, value=1)
+    try:
+        engine = rp2.StateMachine(1, uart_bits, freq=115200*8, out_base=tx)
+        return transmit(engine, 13, word)
+    finally:
+        Pin(8, Pin.OUT, value=1)
+
+def spi_frame(hexdata, clock_bits):
+    global spi, cs
+    data = binascii.unhexlify(hexdata)
+    if not 1 <= len(data) <= 4 or type(clock_bits) is not int or not 1 <= clock_bits <= 8*len(data):
+        raise ValueError("SPI frame")
+    if spi is not None:
+        spi.deinit()
+        spi = cs = None
+        Pin(16, Pin.IN, None)
+    word = int.from_bytes(data, "big") << (32 - 8*len(data))
+    select = Pin(17, Pin.OUT, value=1)
+    Pin(18, Pin.OUT, value=0)
+    try:
+        engine = rp2.StateMachine(2, spi_bits, freq=2000000,
+                                  out_base=Pin(19), sideset_base=select)
+        return transmit(engine, clock_bits, word)
+    finally:
+        Pin(17, Pin.OUT, value=1)
+        Pin(18, Pin.OUT, value=0)
+        Pin(19, Pin.OUT, value=0)
+
+def i2c_online(enabled):
     global target
-    if not (0 <= reg <= 255 and 0 <= value <= 255):
-        raise ValueError("register bounds")
-    if target is None:
-        mem[:] = bytes(256)
-        mem[reg] = value
+    if not hasattr(machine, "I2CTarget") or type(enabled) is not bool:
+        raise ValueError("I2CTarget required, expected bool")
+    if enabled and target is None:
         target = machine.I2CTarget(0, addr=0x50, scl=Pin(5), sda=Pin(4),
                                    mem=mem, mem_addrsize=8)
-    else:
-        mem[reg] = value
+    elif not enabled and target is not None:
+        target.deinit()
+        target = None
+        Pin(4, Pin.IN, None)
+        Pin(5, Pin.IN, None)
     return True
+
+def i2c_reply(reg, hexdata):
+    data = binascii.unhexlify(hexdata)
+    if type(reg) is not int or not 0 <= reg < 256 or not 1 <= len(data) <= 256-reg:
+        raise ValueError("I2C register range")
+    mem[reg:reg+len(data)] = data
+    return i2c_online(True)
+
+
+def register(reg, value):
+    if not (0 <= reg <= 255 and 0 <= value <= 255):
+        raise ValueError("register bounds")
+    mem[reg] = value
+    return i2c_online(True)
 
 def handle(op, args):
     if op == "hello":
         return {"api": 1, "uid": binascii.hexlify(machine.unique_id()).decode(),
-                "target_i2c": hasattr(machine, "I2CTarget")}
+                "faults": 1, "target_i2c": hasattr(machine, "I2CTarget")}
     if op == "release":
         return release()
+    if op == "uart_frame":
+        return uart_frame(args["value"], args["error"])
+    if op == "spi_frame":
+        return spi_frame(args["hexdata"], args["clock_bits"])
+    if op == "i2c_reply":
+        return i2c_reply(args["reg"], args["hexdata"])
+    if op == "i2c_online":
+        return i2c_online(args["enabled"])
     if op == "burst":
         return burst(args["hz"], args["count"])
     if op == "line":

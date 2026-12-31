@@ -34,6 +34,7 @@ class Lab:
     """Use lab.role(name) for additional capabilities registered by the project."""
 
     scope: api.Scope
+    faults: api.Faults
     logic: api.Logic
     power: api.Power
     awg: api.Generator

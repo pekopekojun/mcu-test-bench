@@ -32,6 +32,7 @@ assert count_from_mcu == trace.rising_edges
 | [TP07](tp/test_spi.py) | SPI ループバック | Pico または AD3 |
 | [TP08](tp/test_power.py) | 電流制限と電圧設定・読戻し | DP832 / DP832A |
 | [TP09](tp/test_timer.py) | ロジアナと MCU のパルス数照合 | AD3 ＋ Pico |
+| [TP10〜14](tp/test_faults.py) | UART・SPI・I²C の異常検出と正常復帰 | [Pico 1台、配線・DUT 実装・CAN FD 方針](docs/faults.md) |
 
 実機用 TP は配線を確認し、ファイルを一つ選んで --hardware と --rig を明示します。CI では模擬 TP、従来の A/B 試験、ホスト検証、C コードのテストを実行します。旧 [設計資料](docs/CortexM_HIL_Design.html) は初期構想の記録です。
 

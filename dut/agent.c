@@ -33,12 +33,52 @@ static size_t decimal(char *out, uint32_t val)
     return n;
 }
 
+#ifdef ENABLE_FAULT_MONITOR
+static size_t diagnostic(char *out, enum bench_event event, uint8_t value)
+{
+    switch (event) {
+    case BENCH_RECEIVED:
+        reply(out, "OK:00");
+        out[3] = hex[value >> 4];
+        out[4] = hex[value & 15U];
+        return 6;
+    case BENCH_PARITY: return reply(out, "PARITY");
+    case BENCH_FRAMING: return reply(out, "FRAMING");
+    case BENCH_SHORT: return reply(out, "SHORT");
+    case BENCH_LONG: return reply(out, "LONG");
+    case BENCH_BAD_DATA: return reply(out, "BAD_DATA");
+    case BENCH_NONE: return reply(out, "NONE");
+    default: return reply(out, "IOERR");
+    }
+}
+#endif
+
 size_t bench_command(const uint8_t *p, size_t n, char out[12])
 {
     if (!out) { return 0; }
     if (!p || n > 65U) { return reply(out, "ERR"); }
     if (n && p[n - 1U] == '\r') { --n; }
     if (n == 4U && !memcmp(p, "PING", 4)) { return reply(out, "PONG"); }
+#ifdef ENABLE_FAULT_MONITOR
+    if (n == 5U && !memcmp(p, "UART?", 5)) {
+        uint8_t value = 0;
+        enum bench_event event = board_take_uart_event(&value);
+        return diagnostic(out, event, value);
+    }
+    if (n == 4U && !memcmp(p, "SPI?", 4)) {
+        uint8_t value = 0;
+        enum bench_event event = board_take_spi_event(&value);
+        return diagnostic(out, event, value);
+    }
+    if (n == 7U && !memcmp(p, "SAMPLE?", 7)) {
+        uint8_t value = 0;
+        enum bench_i2c_result status = board_read_register(0x50, 0x10, &value);
+        if (status == BENCH_ADDR_NACK) { return reply(out, "NACK"); }
+        if (status != BENCH_OK) { return reply(out, "IOERR"); }
+        if (value == 0xFFU) { return reply(out, "INVALID"); }
+        return diagnostic(out, BENCH_RECEIVED, value);
+    }
+#endif
     if (n == 3U && !memcmp(p, "CLR", 3)) {
         board_counter_clear();
         return reply(out, "OK");

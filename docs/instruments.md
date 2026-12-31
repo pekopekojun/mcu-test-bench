@@ -44,6 +44,7 @@ python -m pytest -v tp/test_signals.py -k tp01 --rig=profiles/ad3.local.json --h
 | [07](../tp/test_spi.py) | ad3.json または pico.json | DUT を外して MOSI と MISO を短絡。AD3 は DIO4 → DIO5（CS 2、SCK 3）、Pico は GP19 → GP16（CS 17、SCK 18）。Mode 0、500 kHz 要求、MSB first。 |
 | [08](../tp/test_power.py) | power.json | DP832 / DP832A 単体。3.3 V、100 mA 制限を設定し、出力して電源自身の電圧読出しを確認する。独立した電圧校正は別途行う。 |
 | [09](../tp/test_timer.py) | ad3_pico.json | Pico の UART と TP05 の配線を使用。DUT のタイマ入力から AD3 DIO1 にも分岐し、アイドル Low を確保。ロジアナの立上りトリガを準備してから Pico で 16 パルス送信。実測エッジ数と MCU のカウントを照合。 |
+| [10〜14](faults.md) | pico_faults.json | DUT A の診断 UART と試験対象のバスを接続。TP07 の短絡を外す。 |
 
 実行例は各テンプレートを編集済みの想定。各コマンドの前に対応する配線に変更する。
 
