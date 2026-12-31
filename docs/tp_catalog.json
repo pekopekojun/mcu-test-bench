@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "cases": [
     {
       "id": "TP01",
@@ -8,35 +8,36 @@
       "category3": "正常系",
       "preparation": "AWG出力をオシロ入力に接続し、DC結合にする。",
       "description": "16 kHz、Duty 25% の矩形波をオシロで測る。",
-      "viewpoint": "周波数とデューティ比を独立に確認する。",
+      "viewpoint": "性能",
+      "acceptance_criteria": "PWMの周波数とデューティ比がそれぞれの許容範囲内にあること。",
       "steps": [
         {
-          "line": 16,
+          "line": 17,
           "depth": 0,
           "operation": "with lab.awg.square(frequency_hz=16_000, duty_percent=25, low_v=0, high_v=3.3)"
         },
         {
-          "line": 17,
+          "line": 18,
           "depth": 1,
           "operation": "waveform = lab.scope.capture()"
         },
         {
-          "line": 19,
+          "line": 20,
           "depth": 0,
           "operation": "waveform.save(evidence_dir, \"scope_pwm\", caption=\"オシロのPWM波形（16 kHz、25%）\")"
         },
         {
-          "line": 20,
+          "line": 21,
           "depth": 0,
           "operation": "pwm = waveform.pwm(threshold=1.65, hysteresis=0.2)"
         },
         {
-          "line": 21,
+          "line": 22,
           "depth": 0,
           "operation": "record(\n        frequency_hz=pwm.frequency_hz, duty_percent=pwm.duty_percent, cycles=pwm.cycles\n    )"
         },
         {
-          "line": 24,
+          "line": 25,
           "depth": 0,
           "check": {
             "operator": "range",
@@ -49,7 +50,7 @@
           "expected": "15840 <= pwm.frequency_hz <= 16160"
         },
         {
-          "line": 31,
+          "line": 32,
           "depth": 0,
           "check": {
             "operator": "range",
@@ -72,7 +73,7 @@
       "parameters": {},
       "source": "tp/test_signals.py",
       "function": "test_tp01_scope_measures_16khz_25_percent_pwm",
-      "line": 15
+      "line": 16
     },
     {
       "id": "TP02",
@@ -81,35 +82,36 @@
       "category3": "正常系",
       "preparation": "AWG出力をロジアナDIO0に接続する。",
       "description": "ロジアナの DIO0 で 10 kHz クロックを確認する。",
-      "viewpoint": "エッジ間隔からクロック周波数を確認する。",
+      "viewpoint": "性能",
+      "acceptance_criteria": "立上り間隔から求めたクロック周波数が許容範囲内にあること。",
       "steps": [
         {
-          "line": 50,
+          "line": 52,
           "depth": 0,
           "operation": "with lab.awg.square(frequency_hz=10_000, duty_percent=50, low_v=0, high_v=3.3)"
         },
         {
-          "line": 51,
+          "line": 53,
           "depth": 1,
           "operation": "clock = lab.logic.capture_bit(line=0)"
         },
         {
-          "line": 53,
+          "line": 55,
           "depth": 0,
           "operation": "clock.save(evidence_dir, \"logic_clock\", caption=\"DIO0のクロック波形\")"
         },
         {
-          "line": 54,
+          "line": 56,
           "depth": 0,
           "operation": "frequency_hz = clock.pwm(threshold=0.5).frequency_hz"
         },
         {
-          "line": 55,
+          "line": 57,
           "depth": 0,
           "operation": "record(frequency_hz=frequency_hz)"
         },
         {
-          "line": 56,
+          "line": 58,
           "depth": 0,
           "check": {
             "operator": "range",
@@ -132,7 +134,7 @@
       "parameters": {},
       "source": "tp/test_signals.py",
       "function": "test_tp02_logic_detects_10khz_clock",
-      "line": 49
+      "line": 51
     },
     {
       "id": "TP03",
@@ -141,35 +143,36 @@
       "category3": "正常系",
       "preparation": "AWG出力をオシロ入力に接続し、DC結合にする。",
       "description": "1.65 V を印加し、直流結合のオシロで平均電圧を確認する。",
-      "viewpoint": "中間電位での測定誤差を確認する。",
+      "viewpoint": "性能",
+      "acceptance_criteria": "中間電位を印加したときの平均電圧が許容範囲内にあること。",
       "steps": [
         {
-          "line": 75,
+          "line": 78,
           "depth": 0,
           "operation": "with lab.awg.dc(voltage_v=1.65)"
         },
         {
-          "line": 76,
+          "line": 79,
           "depth": 1,
           "operation": "voltage = lab.scope.capture()"
         },
         {
-          "line": 78,
+          "line": 81,
           "depth": 0,
           "operation": "voltage.save(evidence_dir, \"dc_level\", caption=\"オシロの直流入力波形\")"
         },
         {
-          "line": 79,
+          "line": 82,
           "depth": 0,
           "operation": "mean_v = float(voltage.samples.mean())"
         },
         {
-          "line": 80,
+          "line": 83,
           "depth": 0,
           "operation": "record(mean_v=mean_v)"
         },
         {
-          "line": 81,
+          "line": 84,
           "depth": 0,
           "check": {
             "operator": "range",
@@ -192,7 +195,7 @@
       "parameters": {},
       "source": "tp/test_signals.py",
       "function": "test_tp03_scope_reads_half_of_3v3",
-      "line": 74
+      "line": 77
     },
     {
       "id": "TP04",
@@ -201,10 +204,11 @@
       "category3": "異常系・未定義コマンド",
       "preparation": "DUT Aの診断UARTを115200 8N1で接続する。",
       "description": "不正コマンドを拒否した後も応答する。",
-      "viewpoint": "不正要求を拒否しても次の要求を処理できること。",
+      "viewpoint": "異常系",
+      "acceptance_criteria": "不正要求にERRを返し、その直後のPINGにPONGを返すこと。",
       "steps": [
         {
-          "line": 16,
+          "line": 17,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -216,7 +220,7 @@
           "expected": "lab.uart.query(\"PING\") == \"PONG\""
         },
         {
-          "line": 19,
+          "line": 20,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -228,7 +232,7 @@
           "expected": "lab.uart.query(\"BAD!\") == \"ERR\""
         },
         {
-          "line": 22,
+          "line": 23,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -244,7 +248,7 @@
       "parameters": {},
       "source": "tp/test_dut.py",
       "function": "test_tp04_uart_recovers_after_invalid_command",
-      "line": 15
+      "line": 16
     },
     {
       "id": "TP05",
@@ -253,10 +257,11 @@
       "category3": "正常系",
       "preparation": "DUT Aに診断UARTを接続し、GP10をタイマ入力とGP11に分岐する。",
       "description": "タイマ入力に 16 パルスを送り、取りこぼしがないことを確認する。",
-      "viewpoint": "初期値と入力後の値を比較し、取りこぼしを検出する。",
+      "viewpoint": "正常系",
+      "acceptance_criteria": "クリア直後は0で、入力パルスを取りこぼさずに計数すること。",
       "steps": [
         {
-          "line": 37,
+          "line": 39,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -268,7 +273,7 @@
           "expected": "lab.uart.query(\"CLR\") == \"OK\""
         },
         {
-          "line": 40,
+          "line": 42,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -280,12 +285,12 @@
           "expected": "lab.uart.query(\"COUNT?\") == \"0\""
         },
         {
-          "line": 43,
+          "line": 45,
           "depth": 0,
           "operation": "lab.pulses.send(frequency_hz=16_000, count=16)"
         },
         {
-          "line": 44,
+          "line": 46,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -301,7 +306,7 @@
       "parameters": {},
       "source": "tp/test_dut.py",
       "function": "test_tp05_timer_counts_all_16_rising_edges",
-      "line": 36
+      "line": 38
     },
     {
       "id": "TP06",
@@ -310,15 +315,16 @@
       "category3": "異常系・未接続アドレス",
       "preparation": "DUT Aの診断UARTとI2Cを接続し、0x51は未接続にする。",
       "description": "未接続の 0x51 で NACK を受けた後、0x50 のレジスタを読む。",
-      "viewpoint": "存在しないアドレスへのアクセス後も別のデバイスを読めること。",
+      "viewpoint": "異常系",
+      "acceptance_criteria": "未接続アドレスでNACKを受けた直後にも別のデバイスから正しい値を読めること。",
       "steps": [
         {
-          "line": 59,
+          "line": 62,
           "depth": 0,
           "operation": "lab.i2c_device.set_register(0x10, 0x5A)"
         },
         {
-          "line": 60,
+          "line": 63,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -330,7 +336,7 @@
           "expected": "lab.uart.query(\"RD 51 10\") == \"NACK\""
         },
         {
-          "line": 65,
+          "line": 68,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -346,7 +352,7 @@
       "parameters": {},
       "source": "tp/test_dut.py",
       "function": "test_tp06_i2c_read_succeeds_after_address_nack",
-      "line": 58
+      "line": 61
     },
     {
       "id": "TP07",
@@ -355,15 +361,16 @@
       "category3": "正常系・ループバック",
       "preparation": "DUTを外し、MOSIとMISOを短絡する。",
       "description": "DUT を外し MOSI と MISO を接続。送信した全バイトが戻る。",
-      "viewpoint": "全ビット固定値と交互パターンを含め、順序と値を照合する。",
+      "viewpoint": "正常系",
+      "acceptance_criteria": "全バイトの値と順序が送信パターンに一致すること。",
       "steps": [
         {
-          "line": 14,
+          "line": 15,
           "depth": 0,
           "operation": "pattern = bytes.fromhex(\"00 55 AA FF 12 34\")"
         },
         {
-          "line": 15,
+          "line": 16,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -381,7 +388,7 @@
       "parameters": {},
       "source": "tp/test_spi.py",
       "function": "test_tp07_spi_loopback_preserves_bytes",
-      "line": 13
+      "line": 14
     },
     {
       "id": "TP08",
@@ -390,30 +397,31 @@
       "category3": "正常系",
       "preparation": "専用チャネルから負荷を外す。",
       "description": "電流制限 100 mA で 3.3 V を出力し、電源の実測値を読む。",
-      "viewpoint": "設定値に対する無負荷時の出力誤差を確認する。",
+      "viewpoint": "性能",
+      "acceptance_criteria": "無負荷時の出力電圧が設定値に対する許容範囲内にあること。",
       "steps": [
         {
-          "line": 19,
+          "line": 20,
           "depth": 0,
           "operation": "with lab.power.supply(voltage_v=3.3, current_limit_a=0.1)"
         },
         {
-          "line": 20,
+          "line": 21,
           "depth": 1,
           "operation": "sleep(0.5)"
         },
         {
-          "line": 21,
+          "line": 22,
           "depth": 1,
           "operation": "actual_v = lab.power.measure_voltage_v()"
         },
         {
-          "line": 22,
+          "line": 23,
           "depth": 0,
           "operation": "record(voltage_v=actual_v)"
         },
         {
-          "line": 23,
+          "line": 24,
           "depth": 0,
           "check": {
             "operator": "range",
@@ -430,7 +438,7 @@
       "parameters": {},
       "source": "tp/test_power.py",
       "function": "test_tp08_supply_reaches_3v3",
-      "line": 18
+      "line": 19
     },
     {
       "id": "TP09",
@@ -439,10 +447,11 @@
       "category3": "正常系・実測照合",
       "preparation": "DUT Aに診断UARTを接続し、GP10をタイマ入力、GP11、DIO1へ分岐する。",
       "description": "パルスの実測数と MCU のカウント値を照合する。",
-      "viewpoint": "入力波形とMCU計数値を照合し、刺激側の不具合を区別する。",
+      "viewpoint": "正常系",
+      "acceptance_criteria": "入力周波数が許容範囲内で、実測エッジ数が指示数とMCUの計数値の両方に一致すること。",
       "steps": [
         {
-          "line": 16,
+          "line": 17,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -454,7 +463,7 @@
           "expected": "lab.uart.query(\"CLR\") == \"OK\""
         },
         {
-          "line": 19,
+          "line": 20,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -466,37 +475,37 @@
           "expected": "lab.uart.query(\"COUNT?\") == \"0\""
         },
         {
-          "line": 23,
+          "line": 24,
           "depth": 0,
           "operation": "callback send_16_pulses"
         },
         {
-          "line": 24,
+          "line": 25,
           "depth": 1,
           "operation": "lab.pulses.send(frequency_hz=16_000, count=16)"
         },
         {
-          "line": 26,
+          "line": 27,
           "depth": 0,
           "operation": "trace = lab.logic.capture_bit(line=1, on_armed=send_16_pulses)"
         },
         {
-          "line": 27,
+          "line": 28,
           "depth": 0,
           "operation": "trace.save(evidence_dir, \"timer_input\", caption=\"タイマ入力の16パルス\")"
         },
         {
-          "line": 28,
+          "line": 29,
           "depth": 0,
           "operation": "count_from_mcu = int(lab.uart.query(\"COUNT?\"))"
         },
         {
-          "line": 30,
+          "line": 31,
           "depth": 0,
           "operation": "record(logic_edges=trace.rising_edges, mcu_count=count_from_mcu)"
         },
         {
-          "line": 31,
+          "line": 32,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -508,7 +517,7 @@
           "expected": "trace.rising_edges == 16"
         },
         {
-          "line": 32,
+          "line": 33,
           "depth": 0,
           "check": {
             "operator": "range",
@@ -521,7 +530,7 @@
           "expected": "15840 <= trace.pwm(threshold=0.5).frequency_hz <= 16160"
         },
         {
-          "line": 39,
+          "line": 40,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -545,7 +554,7 @@
       "parameters": {},
       "source": "tp/test_timer.py",
       "function": "test_tp09_timer_and_logic_see_the_same_16_pulses",
-      "line": 15
+      "line": 16
     },
     {
       "id": "TP10[framing,FRAMING,ストップビット異常]",
@@ -554,15 +563,16 @@
       "category3": "異常系・ストップビット異常",
       "preparation": "診断UARTとは別のDUT RXにGP8を接続し、115200 8E1に設定する。",
       "description": "8E1 でストップビット異常を発生させ、正常受信への復帰を確認する。",
-      "viewpoint": "エラー種別を識別し、直後の正常バイトを受理できること。",
+      "viewpoint": "異常系",
+      "acceptance_criteria": "エラー種別を識別し、直後の正常バイトを受理できること。",
       "steps": [
         {
-          "line": 27,
+          "line": 28,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0x55)"
         },
         {
-          "line": 28,
+          "line": 29,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -574,12 +584,12 @@
           "expected": "lab.uart.query(\"UART?\") == \"OK:55\""
         },
         {
-          "line": 32,
+          "line": 33,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0x55, error='framing')"
         },
         {
-          "line": 33,
+          "line": 34,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -591,12 +601,12 @@
           "expected": "lab.uart.query(\"UART?\") == 'FRAMING'"
         },
         {
-          "line": 37,
+          "line": 38,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0xA7)"
         },
         {
-          "line": 38,
+          "line": 39,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -616,7 +626,7 @@
       },
       "source": "tp/test_faults.py",
       "function": "test_tp10_uart_detects_bad_frame_and_recovers",
-      "line": 24
+      "line": 25
     },
     {
       "id": "TP10[parity,PARITY,パリティ異常]",
@@ -625,15 +635,16 @@
       "category3": "異常系・パリティ異常",
       "preparation": "診断UARTとは別のDUT RXにGP8を接続し、115200 8E1に設定する。",
       "description": "8E1 でパリティ異常を発生させ、正常受信への復帰を確認する。",
-      "viewpoint": "エラー種別を識別し、直後の正常バイトを受理できること。",
+      "viewpoint": "異常系",
+      "acceptance_criteria": "エラー種別を識別し、直後の正常バイトを受理できること。",
       "steps": [
         {
-          "line": 27,
+          "line": 28,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0x55)"
         },
         {
-          "line": 28,
+          "line": 29,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -645,12 +656,12 @@
           "expected": "lab.uart.query(\"UART?\") == \"OK:55\""
         },
         {
-          "line": 32,
+          "line": 33,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0x55, error='parity')"
         },
         {
-          "line": 33,
+          "line": 34,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -662,12 +673,12 @@
           "expected": "lab.uart.query(\"UART?\") == 'PARITY'"
         },
         {
-          "line": 37,
+          "line": 38,
           "depth": 0,
           "operation": "lab.faults.uart_frame(value=0xA7)"
         },
         {
-          "line": 38,
+          "line": 39,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -687,7 +698,7 @@
       },
       "source": "tp/test_faults.py",
       "function": "test_tp10_uart_detects_bad_frame_and_recovers",
-      "line": 24
+      "line": 25
     },
     {
       "id": "TP11",
@@ -696,15 +707,16 @@
       "category3": "異常系・クロック不足",
       "preparation": "診断UARTとGP17〜19を接続し、DUTをMode 0のスレーブにする。",
       "description": "16クロック必要なフレームを12クロックで打ち切る。",
-      "viewpoint": "途中でCSが解除されても次フレームの先頭に再同期できること。",
+      "viewpoint": "異常系",
+      "acceptance_criteria": "CSの途中解除でクロック不足を検出し、次の正常フレームを受理できること。",
       "steps": [
         {
-          "line": 53,
+          "line": 55,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\xa5\\x5a\")"
         },
         {
-          "line": 54,
+          "line": 56,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -716,12 +728,12 @@
           "expected": "lab.uart.query(\"SPI?\") == \"OK:A5\""
         },
         {
-          "line": 58,
+          "line": 60,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\xa5\\x5a\", clock_bits=12)"
         },
         {
-          "line": 59,
+          "line": 61,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -733,12 +745,12 @@
           "expected": "lab.uart.query(\"SPI?\") == \"SHORT\""
         },
         {
-          "line": 65,
+          "line": 67,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\x12\\xed\")"
         },
         {
-          "line": 66,
+          "line": 68,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -754,7 +766,7 @@
       "parameters": {},
       "source": "tp/test_faults.py",
       "function": "test_tp11_spi_detects_early_cs_release",
-      "line": 52
+      "line": 54
     },
     {
       "id": "TP12",
@@ -763,15 +775,16 @@
       "category3": "異常系・反転値不一致",
       "preparation": "診断UARTとGP17〜19を接続し、DUTをMode 0のスレーブにする。",
       "description": "データと反転値の組で、反転値の1ビットを壊す。",
-      "viewpoint": "長さが正しくても反転値が不正なら拒否し、次の正常値を受理すること。",
+      "viewpoint": "異常系",
+      "acceptance_criteria": "反転値が不一致のフレームを拒否し、次の正常値を受理できること。",
       "steps": [
         {
-          "line": 81,
+          "line": 84,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\xa5\\x5a\")"
         },
         {
-          "line": 82,
+          "line": 85,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -783,12 +796,12 @@
           "expected": "lab.uart.query(\"SPI?\") == \"OK:A5\""
         },
         {
-          "line": 86,
+          "line": 89,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\xa5\\x5b\")"
         },
         {
-          "line": 87,
+          "line": 90,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -800,12 +813,12 @@
           "expected": "lab.uart.query(\"SPI?\") == \"BAD_DATA\""
         },
         {
-          "line": 93,
+          "line": 96,
           "depth": 0,
           "operation": "lab.faults.spi_frame(data=b\"\\x34\\xcb\")"
         },
         {
-          "line": 94,
+          "line": 97,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -821,7 +834,7 @@
       "parameters": {},
       "source": "tp/test_faults.py",
       "function": "test_tp12_spi_rejects_wrong_complement",
-      "line": 80
+      "line": 83
     },
     {
       "id": "TP13",
@@ -830,15 +843,16 @@
       "category3": "異常系・予約値",
       "preparation": "診断UARTとGP4・GP5を接続し、0x50にPicoだけを配置する。",
       "description": "センサの予約値 0xFF を無効と判断する。",
-      "viewpoint": "通信成功時にも無効なセンサ値を識別できること。",
+      "viewpoint": "異常系",
+      "acceptance_criteria": "予約値を無効と判定し、次の正常値を受理できること。",
       "steps": [
         {
-          "line": 109,
+          "line": 113,
           "depth": 0,
           "operation": "lab.faults.i2c_reply(register=0x10, data=b\"\\x25\")"
         },
         {
-          "line": 110,
+          "line": 114,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -850,12 +864,12 @@
           "expected": "lab.uart.query(\"SAMPLE?\") == \"OK:25\""
         },
         {
-          "line": 114,
+          "line": 118,
           "depth": 0,
           "operation": "lab.faults.i2c_reply(register=0x10, data=b\"\\xff\")"
         },
         {
-          "line": 115,
+          "line": 119,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -867,12 +881,12 @@
           "expected": "lab.uart.query(\"SAMPLE?\") == \"INVALID\""
         },
         {
-          "line": 119,
+          "line": 123,
           "depth": 0,
           "operation": "lab.faults.i2c_reply(register=0x10, data=b\"\\x37\")"
         },
         {
-          "line": 120,
+          "line": 124,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -888,7 +902,7 @@
       "parameters": {},
       "source": "tp/test_faults.py",
       "function": "test_tp13_i2c_rejects_reserved_sample",
-      "line": 108
+      "line": 112
     },
     {
       "id": "TP14",
@@ -897,15 +911,16 @@
       "category3": "異常系・一時的なNACK",
       "preparation": "診断UARTとGP4・GP5を接続し、0x50にPicoだけを配置する。",
       "description": "同じアドレス 0x50 で応答を一時停止し、復帰させる。",
-      "viewpoint": "同一アドレスの応答再開後に再読出しできること。",
+      "viewpoint": "異常系",
+      "acceptance_criteria": "応答停止中はNACKを検出し、応答再開後に同一アドレスから元の値を読めること。",
       "steps": [
         {
-          "line": 137,
+          "line": 142,
           "depth": 0,
           "operation": "lab.faults.i2c_reply(register=0x10, data=b\"\\x42\")"
         },
         {
-          "line": 138,
+          "line": 143,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -917,12 +932,12 @@
           "expected": "lab.uart.query(\"SAMPLE?\") == \"OK:42\""
         },
         {
-          "line": 144,
+          "line": 149,
           "depth": 0,
           "operation": "with lab.faults.i2c_address_nack()"
         },
         {
-          "line": 145,
+          "line": 150,
           "depth": 1,
           "check": {
             "operator": "equal",
@@ -934,7 +949,7 @@
           "expected": "lab.uart.query(\"SAMPLE?\") == \"NACK\""
         },
         {
-          "line": 151,
+          "line": 156,
           "depth": 0,
           "check": {
             "operator": "equal",
@@ -950,7 +965,7 @@
       "parameters": {},
       "source": "tp/test_faults.py",
       "function": "test_tp14_i2c_recovers_after_address_nack",
-      "line": 136
+      "line": 141
     }
   ]
 }

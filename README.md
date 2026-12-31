@@ -199,18 +199,21 @@ from hil import Lab, tp
     category3="正常系",
     description="起動波形を記録する。",
     preparation="オシロを電源出力に接続し、起動時の取得範囲を設定する。",
-    viewpoint="立上り時のオーバーシュートを目視確認する。",
+    viewpoint="性能",
+    acceptance_criteria="立上り時のオーバーシュートが製品仕様の上限以下であること（目視判定）。",
 )
 def test_tp15_raw_wave(lab: Lab, evidence_dir):
     waveform = lab.scope.capture()
     waveform.save(evidence_dir, "startup", caption="起動時の電圧波形")
 ```
 
-- cases の各要素が Excel の1行に相当する。id、分類3項目、概要 description、準備 preparation、観点 viewpoint は必須。オフライン生成のため、デコレータには文字列リテラルを使う。固定値の pytest.mark.parametrize では概要と分類に {引数名} を使える。
+- cases の各要素が Excel の1行に相当する。id、分類3項目、概要 description、準備 preparation、試験観点 viewpoint、判定基準 acceptance_criteria は必須。オフライン生成のため、デコレータには文字列リテラルを使う。固定値の pytest.mark.parametrize では概要と分類に {引数名} を使える。
+- 仕様 JSON v3 では旧 viewpoint の説明文を acceptance_criteria に移す。viewpoint は集計用に主な観点を1つ書く（正常系、異常系、境界値、限界値、性能など）。分類3が正常系でも、精度を評価する場合は観点を性能にできる。許容範囲を使うだけで境界値試験とは扱わない。
+- acceptance_criteria はケース全体の合格条件を文章で示す。個々の数値や応答の自動判定は tp.expect_equal / tp.expect_range に記述する。
 - steps の operation は実行コード、expected は判定式、check は構造化した判定条件。静的な記載順であり、合否や実測値は含まない。tp/ 配下の test_*.py のトップレベル関数を対象とする。代入、関数呼出し、assert、with、ローカル関数定義に対応。分岐やループは未対応。
 - 波形画像は上記の save 呼び出しから自動抽出する。第1引数は evidence_dir、第2引数は拡張子なしの固定名。caption は省略時に固定名を使用。複数回保存できる。Wave.save は取得サンプルから PNG と CSV を生成する。測定器本体の画面キャプチャは含まない。
 - 別の方法で保存する画像は @tp.case に `images=(tp.image("screen.jpg", "測定画面"),)` を追加し、TP 内で同名のファイルを evidence_dir に保存する。自動抽出分との重複は不可。英数字・ハイフン・アンダースコアと拡張子 .png / .jpg / .jpeg が使える。
-- JSON v2 の cases[].images に file、caption、required を格納する。実行後は各ケースの images.json に画像の相対パス、読込可否、幅・高さを記録する。欠落・破損は試験失敗。画像だけの試験は保存成功を判定し、波形の良否は別途確認する。
+- JSON v3 の cases[].images に file、caption、required を格納する。実行後は各ケースの images.json に画像の相対パス、読込可否、幅・高さを記録する。欠落・破損は試験失敗。画像だけの試験は保存成功を判定し、波形の良否は別途確認する。
 
 ### 判定条件と実測値
 

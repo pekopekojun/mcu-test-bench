@@ -13,7 +13,8 @@ from hil import Lab, tp
     category3="正常系",
     description="電流制限 100 mA で 3.3 V を出力し、電源の実測値を読む。",
     preparation="専用チャネルから負荷を外す。",
-    viewpoint="設定値に対する無負荷時の出力誤差を確認する。",
+    viewpoint="性能",
+    acceptance_criteria="無負荷時の出力電圧が設定値に対する許容範囲内にあること。",
 )
 def test_tp08_supply_reaches_3v3(lab: Lab, record):
     with lab.power.supply(voltage_v=3.3, current_limit_a=0.1):
