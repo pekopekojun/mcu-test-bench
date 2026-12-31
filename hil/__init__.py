@@ -1,0 +1,94 @@
+"""Compose independent instrument roles without model branches in the test plan."""
+
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
+from typing import Callable
+
+from bench import RigError
+
+from . import api
+from .ad3 import ad3 as open_ad3
+from .bridge import pico, simulated_bridge
+from .rigol import dho, dp832
+from .sim import simulated_lab
+from .wave import Wave as Wave
+
+
+@dataclass(frozen=True)
+class Driver:
+    open: Callable
+    hardware: bool = True
+
+
+DRIVERS = {
+    "ad3": Driver(open_ad3),
+    "pico": Driver(pico),
+    "rigol_dho": Driver(dho),
+    "rigol_dp832": Driver(dp832),
+    "sim": Driver(simulated_lab, False),
+    "sim_pico": Driver(simulated_bridge, False),
+}
+
+
+class Lab:
+    """Use lab.role(name) for additional capabilities registered by the project."""
+
+    scope: api.Scope
+    logic: api.Logic
+    power: api.Power
+    awg: api.Generator
+    uart: api.UART
+    spi: api.SPI
+    pulses: api.Pulses
+    i2c_device: api.RegisterDevice
+
+    def __init__(self, providers):
+        self._providers = providers
+
+    def role(self, name):
+        if name not in self._providers:
+            raise RigError(f"Role '{name}' is missing in the selected rig")
+        return self._providers[name]
+
+    def __getattr__(self, name):
+        if name in api.ROLES:
+            return self.role(name)
+        raise AttributeError(name)
+
+
+@contextmanager
+def connect(
+    profile, *, hardware=False, log=lambda event: None, drivers=None, contracts=None
+):
+    """Open each named device once, validate all capabilities, unwind in reverse order."""
+    registry = DRIVERS if drivers is None else drivers
+    schemas = api.ROLES if contracts is None else contracts
+    if set(profile) != {"devices", "roles"}:
+        raise RigError("Rig requires devices and roles")
+    devices, roles = profile["devices"], profile["roles"]
+    if (
+        not devices
+        or set(devices) != set(roles.values())
+        or not roles.keys() <= schemas.keys()
+    ):
+        raise RigError("Unknown role, missing device, or unused device")
+    for name, config in devices.items():
+        if hardware and any(str(v).startswith("YOUR_") for v in config.values()):
+            raise RigError(f"Replace example identifiers for {name} before connecting")
+        driver = registry.get(config.get("driver"))
+        if not driver or driver.hardware != hardware:
+            raise RigError(f"Check driver and --hardware selection for {name}")
+    providers = {}
+    with ExitStack() as stack:
+        for name, config in devices.items():
+            options = dict(config)
+            key = options.pop("driver")
+            log(dict(device=name, driver=key, options=options))
+            opened = stack.enter_context(registry[key].open(log, **options))
+            for role, device in roles.items():
+                if device != name:
+                    continue
+                if role not in opened or not isinstance(opened[role], schemas[role]):
+                    raise RigError(f"{name} cannot supply '{role}'")
+                providers[role] = opened[role]
+        yield Lab(providers)

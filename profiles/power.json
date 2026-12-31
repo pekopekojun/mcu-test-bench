@@ -1,0 +1,4 @@
+{
+  "devices": {"supply": {"driver": "rigol_dp832", "resource": "TCPIP0::192.0.2.11::INSTR", "serial": "YOUR_DP832_SERIAL", "channel": 1, "max_v": 3.3, "max_a": 0.1}},
+  "roles": {"power": "supply"}
+}

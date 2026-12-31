@@ -1,0 +1,6 @@
+{
+  "devices": {
+    "discovery": {"driver": "ad3", "serial": "YOUR_AD3_SERIAL", "channel": 1, "output": 1, "max_v": 3.3, "range_v": 25, "rate_hz": 2000000, "points": 4096}
+  },
+  "roles": {"scope": "discovery", "logic": "discovery", "awg": "discovery", "uart": "discovery", "spi": "discovery"}
+}

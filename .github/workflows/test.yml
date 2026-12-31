@@ -17,7 +17,17 @@ jobs:
       - run: python -m pytest -q --bench=sim-a
       - run: python -m pytest -q --bench=sim-b
       - run: python -m pytest -q checks
+      - run: python -m pytest -q tp --junitxml=artifacts/host-tp.xml
       - name: Test DUT command parser on host
         run: |
           gcc -std=c99 -Wall -Wextra -Werror -pedantic -DENABLE_BENCH_AGENT dut/agent.c checks/test_agent.c -o check_agent
           ./check_agent
+      - name: Save simulated TP traces and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulated-tp
+          path: |
+            artifacts/simulation/
+            artifacts/host-tp.xml
+          retention-days: 7

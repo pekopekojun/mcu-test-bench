@@ -1,0 +1,34 @@
+"""Inventory only. --pico PORT sends one API v1 hello to the specified Pico."""
+
+import argparse
+from contextlib import closing
+
+from bench import UsbLink
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    options = parser.add_mutually_exclusive_group(required=True)
+    options.add_argument("--ad3", action="store_true")
+    options.add_argument("--pico", metavar="PORT")
+    options.add_argument("--visa", action="store_true")
+    args = parser.parse_args()
+    if args.ad3:
+        from pydwf import DwfLibrary
+
+        lib = DwfLibrary()
+        enum = lib.deviceEnum
+        for i in range(enum.enumerateDevices()):
+            print(enum.deviceName(i), enum.serialNumber(i))
+    elif args.pico:
+        with closing(UsbLink(args.pico)) as link:
+            print(link.call("hello"))
+    else:
+        import pyvisa
+
+        with closing(pyvisa.ResourceManager()) as rm:
+            print(rm.list_resources())
+
+
+if __name__ == "__main__":
+    main()

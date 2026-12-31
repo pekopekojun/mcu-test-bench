@@ -1,20 +1,38 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+
 import pytest
+
 from bench import Bench, Dut, SimLink, UsbLink
 
+
 def pytest_addoption(parser):
-    parser.addoption("--bench", choices=["sim-a", "sim-b", "pico-loop", "pico-a", "pico-b"], default="sim-a")
+    parser.addoption("--rig", help="JSON profile for tp/ (default profiles/sim.json)")
+    parser.addoption(
+        "--hardware", action="store_true", help="Allow real devices for tp/"
+    )
+    parser.addoption(
+        "--bench",
+        choices=["sim-a", "sim-b", "pico-loop", "pico-a", "pico-b"],
+        default="sim-a",
+    )
     parser.addoption("--port", help="Pico USB CDC path")
-    parser.addoption("--i2c", action="store_true", help="Enable additional I2C cases on pico-a/b")
-    parser.addoption("--inject", choices=["none", "lost-edge", "open-wire"], default="none")
+    parser.addoption(
+        "--i2c", action="store_true", help="Enable additional I2C cases on pico-a/b"
+    )
+    parser.addoption(
+        "--inject", choices=["none", "lost-edge", "open-wire"], default="none"
+    )
+
 
 def pytest_configure(config):
     mode = config.getoption("bench")
     if mode.startswith("pico-"):
         if not config.getoption("port") or config.getoption("inject") != "none":
-            raise pytest.UsageError("Set --port for a Pico bench. --inject is simulation only.")
+            raise pytest.UsageError(
+                "Set --port for a Pico bench. --inject is simulation only."
+            )
         if getattr(config.option, "numprocesses", None):
             raise pytest.UsageError("One worker per physical bench. Disable xdist.")
     elif config.getoption("port"):
@@ -23,8 +41,39 @@ def pytest_configure(config):
         raise pytest.UsageError("--i2c requires a DUT.")
     config.run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 
+
 def pytest_collection_modifyitems(config, items):
     mode = config.getoption("bench")
+    rig = config.getoption("rig")
+    real = config.getoption("hardware")
+    tp_dir = config.rootpath / "tp"
+    config.has_tp = any(tp_dir in item.path.parents for item in items)
+    if real or rig or config.has_tp:
+        if not config.has_tp or any(tp_dir not in item.path.parents for item in items):
+            raise pytest.UsageError(
+                "Run tp/ separately. Example: python -m pytest tp --rig=profiles/sim.json"
+            )
+        if (
+            mode != "sim-a"
+            or config.getoption("inject") != "none"
+            or config.getoption("i2c")
+        ):
+            raise pytest.UsageError(
+                "Use --rig alone for tp/, without legacy test options."
+            )
+        if real and (not rig or getattr(config.option, "numprocesses", None)):
+            raise pytest.UsageError(
+                "Hardware requires an explicit profile and one worker"
+            )
+        path = Path(rig) if rig else config.rootpath / "profiles" / "sim.json"
+        try:
+            config.hil_profile = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (ValueError, OSError) as exc:
+            raise pytest.UsageError(str(exc)) from exc
+        config.hil_dir = (
+            Path("artifacts") / ("hardware" if real else "simulation") / config.run_id
+        )
+        return
     keep, drop = [], []
     for item in items:
         if "tests" not in item.path.parts:
@@ -32,17 +81,22 @@ def pytest_collection_modifyitems(config, items):
             continue
         loop = bool(item.get_closest_marker("loop"))
         i2c = bool(item.get_closest_marker("i2c"))
-        selected = (loop == (mode == "pico-loop"))
+        selected = loop == (mode == "pico-loop")
         if i2c and not (mode.startswith("sim-") or config.getoption("i2c")):
             selected = False
         (keep if selected else drop).append(item)
     items[:] = keep
     config.hook.pytest_deselected(items=drop)
 
+
 def pytest_terminal_summary(terminalreporter, config):
     mode = config.getoption("bench")
+    if getattr(config, "has_tp", False):
+        terminalreporter.write_line(f"TP | {config.hil_dir}")
+        return
     kind = "SIMULATION ONLY" if mode.startswith("sim-") else "PHYSICAL BENCH"
     terminalreporter.write_line(f"Bench {mode} | {kind} | Run {config.run_id}")
+
 
 @pytest.fixture(scope="session")
 def link(pytestconfig):
@@ -56,15 +110,18 @@ def link(pytestconfig):
     finally:
         link.close()
 
+
 @pytest.fixture
 def bench(link, request, pytestconfig):
     mode = pytestconfig.getoption("bench")
     folder = Path("artifacts") / mode / pytestconfig.run_id
     folder.mkdir(parents=True, exist_ok=True)
+
     def log(event):
         event.update(bench=mode, test=request.node.nodeid)
         with (folder / "events.jsonl").open("a", encoding="utf-8") as stream:
             print(json.dumps(event, ensure_ascii=False), file=stream)
+
     hw = Bench(link, log)
     try:
         hw.call("release")
@@ -72,24 +129,34 @@ def bench(link, request, pytestconfig):
     finally:
         hw.call("release")
 
+
 @pytest.fixture
 def dut(bench, pytestconfig):
     return Dut(bench, pytestconfig.getoption("bench")[-1])
+
 
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     """Keep infrastructure exceptions separate in the event log. pytest still fails both."""
     outcome = yield
     report = outcome.get_result()
-    if "tests" not in item.path.parts:
+    tp = getattr(item.config, "has_tp", False)
+    if not tp and "tests" not in item.path.parts:
         return
     mode = item.config.getoption("bench")
     if report.failed:
-        category = ("EXPECTATION_FAILED" if call.excinfo and
-                    isinstance(call.excinfo.value, AssertionError) else "EXECUTION_ERROR")
+        category = (
+            "EXPECTATION_FAILED"
+            if call.excinfo and isinstance(call.excinfo.value, AssertionError)
+            else "EXECUTION_ERROR"
+        )
     else:
         category = report.outcome.upper()
-    folder = Path("artifacts") / mode / item.config.run_id
+    if tp:
+        folder = item.config.hil_dir
+        mode = folder.parent.name
+    else:
+        folder = Path("artifacts") / mode / item.config.run_id
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "events.jsonl").open("a", encoding="utf-8") as stream:
         event = dict(bench=mode, test=report.nodeid, phase=report.when, result=category)

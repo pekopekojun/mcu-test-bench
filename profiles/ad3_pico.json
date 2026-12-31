@@ -1,0 +1,7 @@
+{
+  "devices": {
+    "discovery": {"driver": "ad3", "serial": "YOUR_AD3_SERIAL", "rate_hz": 2000000, "points": 4096},
+    "bridge": {"driver": "pico", "port": "COM7", "uid": "YOUR_PICO_UID"}
+  },
+  "roles": {"logic": "discovery", "uart": "bridge", "pulses": "bridge"}
+}

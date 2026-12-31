@@ -1,10 +1,43 @@
 # cortex-m-hil
 
-Cortex-M 実機統合テストの試作です。[設計資料](docs/CortexM_HIL_Design.html) はダウンロードしてブラウザで開けます。
+Cortex-M の実機試験を Python と pytest で書くためのフレームワークです。テストプログラム（TP）は装置の役割を呼び出し、型番や配線ごとの差は [プロファイル](profiles/) で指定します。共通基板は保留中です。
 
-GitHub Actions では実機を使わずに模擬ターゲット2種類、PC側の補助テスト、DUT 用 C コードのホスト試験を実行します。
+**[最初に読む手順・接続表・ドライバ追加方法](docs/instruments.md)** ／ [TP 一覧](tp/) ／ [API 定義](hil/api.py)
 
-pytest のテストを、模擬ターゲット A / B と Pico 接続の実機で共用する例。最初は PC だけで試せる。実機向けコードは未評価。回路図、実装済み基板、MCU 各社の初期化コード、書込み自動化は含まない。
+## 実機なしで始める
+
+Python 3.12 の仮想環境で実行します。実機ドライバはホストでの模擬試験まで確認済みです。実機動作は未確認です。
+
+```sh
+python -m pip install -r requirements.txt
+python -m pytest -v tp
+```
+
+例えば [TP09](tp/test_timer.py) は AD3 ロジアナが待機してから Pico で刺激を与え、MCU のカウンタと実測値を照合します。既定は PC 内の模擬配線です。
+
+```python
+def send_16_pulses():
+    lab.pulses.send(frequency_hz=16_000, count=16)
+
+trace = lab.logic.capture_bit(line=1, on_armed=send_16_pulses)
+count_from_mcu = int(lab.uart.query("COUNT?"))
+assert trace.rising_edges == 16
+assert count_from_mcu == trace.rising_edges
+```
+
+| 試験 | 役割 | 実機候補 |
+|---|---|---|
+| [TP01〜03](tp/test_signals.py) | 矩形波と DC の生成、アナログ波形取得、デジタル入力 | AD3、DHO800/900 |
+| [TP04〜06](tp/test_dut.py) | UART、タイマ、I²C アドレス NACK 復帰 | Pico、UART は AD3 にも対応 |
+| [TP07](tp/test_spi.py) | SPI ループバック | Pico または AD3 |
+| [TP08](tp/test_power.py) | 電流制限と電圧設定・読戻し | DP832 / DP832A |
+| [TP09](tp/test_timer.py) | ロジアナと MCU のパルス数照合 | AD3 ＋ Pico |
+
+実機用 TP は配線を確認し、ファイルを一つ選んで --hardware と --rig を明示します。CI では模擬 TP、従来の A/B 試験、ホスト検証、C コードのテストを実行します。旧 [設計資料](docs/CortexM_HIL_Design.html) は初期構想の記録です。
+
+## 既存 Pico 用テストと DUT ファーム
+
+以下の --bench コマンドは従来の tests/ 用です。新しい tp/ とは別に起動します。従来の pico-* 指定では --hardware を使用せず実機を操作します。
 
 ## 1. PC だけで試す
 
@@ -36,6 +69,8 @@ python -m pytest -q --inject=open-wire -k input_count --tb=short
 | pico-a / pico-b に --i2c 追加 | 上記に I²C レジスタと NACK 復帰を追加 | 各8 |
 
 artifacts/モード/UTC実行ID/events.jsonl に機器操作・応答と各フェーズの結果を保存する。EXPECTATION_FAILED は期待値不一致、EXECUTION_ERROR は治具・通信などを含む実行エラー。例外分類だけで不具合の帰属は確定できない。時刻は PC の記録用。端子間の遅延には使えない。
+
+<a id="pico-setup"></a>
 
 ## 2. Pico 単体での試験手順
 
@@ -131,7 +166,7 @@ python scope_dho.py "TCPIP0::192.0.2.10::INSTR" --channel=1
 
 PC 側で実施した内容。実機試験の合格を示すものではない。
 
-- Python 3.12、pytest 9.2 で sim-a と sim-b 各8件が合格。模擬異常2種は各3件の想定どおりの失敗を確認。ホストの追加確認は `python -m pytest -q checks` で27件。
+- Python 3.12、pytest 9.2 で sim-a と sim-b 各8件が合格。模擬異常2種は各3件の想定どおりの失敗を確認。ホストの追加確認は `python -m pytest -q checks` で実行する。
 - C99 のホスト実行試験は次のコマンドの後に生成プログラムを実行。テスト用マクロなしでは公開シンボルを生成しないことも確認。
 - MicroPython 1.27 用 mpy-cross で main.py の構文を確認。仮想シリアルと模擬周辺機能で USB の要求と応答、Pico のコマンド処理、A の C コードの連携を確認。実際の USB・PIO・I²C 等の動作は未確認。
 - 検証用の checks/verify_pio_model.py は手動で命令に換算した等価モデル。任意で rp2040-pio-emulator==0.88.0 を導入し実行できる。1〜16パルスに対し、理想ループバックのエッジ間隔とサンプル値を確認。ファームを変更した際は別途モデルとの一致を再確認する。

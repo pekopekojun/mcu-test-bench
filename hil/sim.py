@@ -1,0 +1,80 @@
+"""Ideal, wired loopback for TP development. Does not predict electrical performance."""
+
+from contextlib import contextmanager
+
+import numpy as np
+
+from bench import RigError
+
+from .bridge import simulated_bridge
+from .sources import Supply, WaveSource, integer
+from .wave import Wave
+
+
+class Loopback(WaveSource):
+    signal = None
+
+    def start(self, *settings):
+        self.signal = settings
+
+    def stop(self):
+        self.signal = None
+
+    def capture(self):
+        rate = 2_000_000
+        t = np.arange(4096) / rate
+        hz, duty, low, high = self.signal or (0, 0, 0, 0)
+        return Wave(np.where((t * hz) % 1 < duty / 100, high, low), rate)
+
+    def capture_bit(self, *, line, on_armed=None):
+        integer(line, 0, 15)
+        if on_armed is not None:
+            self.burst = None
+            on_armed()
+            if line != 1 or self.burst is None:
+                raise RigError("No simulated trigger on the requested line")
+            hz, count = self.burst
+            phase = (np.arange(4096) - 512) * hz / 2_000_000
+            return Wave(
+                (phase >= 0) & (phase < count) & ((phase % 1) < 0.5), 2_000_000, "bit"
+            )
+        wave = self.capture()
+        return Wave(
+            wave.samples > 1.5 if line == 0 else np.zeros_like(wave.samples),
+            wave.rate_hz,
+            "bit",
+        )
+
+
+class SimPower(Supply):
+    voltage = 0
+
+    def start(self, v, a):
+        self.voltage = v
+
+    def stop(self):
+        self.voltage = 0
+
+    def measure_voltage_v(self):
+        return self.voltage
+
+
+@contextmanager
+def simulated_lab(log):
+    instrument = Loopback(3.3)
+    with simulated_bridge(log) as roles:
+        bridge = roles["pulses"]
+
+        class WiredPulses:
+            def send(self, *, frequency_hz, count):
+                bridge.send(frequency_hz=frequency_hz, count=count)
+                instrument.burst = (frequency_hz, count)
+
+        roles.update(
+            scope=instrument,
+            awg=instrument,
+            logic=instrument,
+            power=SimPower(3.3, 0.5),
+            pulses=WiredPulses(),
+        )
+        yield roles

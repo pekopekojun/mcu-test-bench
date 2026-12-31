@@ -7,3 +7,5 @@ artifacts/
 *.o
 /check_agent
 /check_agent.exe
+/profiles/*.local.json
+/.ruff_cache/

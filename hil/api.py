@@ -1,0 +1,63 @@
+"""Public test vocabulary. Backends own routing, units are explicit at the call site."""
+
+from typing import Callable, ContextManager, Protocol, runtime_checkable
+
+from .wave import Wave
+
+
+@runtime_checkable
+class Scope(Protocol):
+    def capture(self) -> Wave: ...
+
+
+@runtime_checkable
+class Logic(Protocol):
+    def capture_bit(
+        self, *, line: int, on_armed: Callable[[], None] | None = None
+    ) -> Wave: ...
+
+
+@runtime_checkable
+class Generator(Protocol):
+    def square(
+        self, *, frequency_hz: float, duty_percent: float, low_v: float, high_v: float
+    ) -> ContextManager: ...
+    def dc(self, *, voltage_v: float) -> ContextManager: ...
+
+
+@runtime_checkable
+class Power(Protocol):
+    def supply(self, *, voltage_v: float, current_limit_a: float) -> ContextManager: ...
+    def measure_voltage_v(self) -> float: ...
+
+
+@runtime_checkable
+class UART(Protocol):
+    def query(self, command: str) -> str: ...
+
+
+@runtime_checkable
+class SPI(Protocol):
+    def transfer(self, data: bytes) -> bytes: ...
+
+
+@runtime_checkable
+class Pulses(Protocol):
+    def send(self, *, frequency_hz: int, count: int) -> None: ...
+
+
+@runtime_checkable
+class RegisterDevice(Protocol):
+    def set_register(self, reg: int, value: int) -> None: ...
+
+
+ROLES = dict(
+    scope=Scope,
+    logic=Logic,
+    awg=Generator,
+    power=Power,
+    uart=UART,
+    spi=SPI,
+    pulses=Pulses,
+    i2c_device=RegisterDevice,
+)
