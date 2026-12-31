@@ -6,9 +6,9 @@
 
 ## 1. MicroPython の転送
 
-**3.3 V 系の試験用。実機未確認。** まず DUT、負荷、電力段を外す。試験用の Pico 2 無印に [公式 Arm 版 MicroPython](https://micropython.org/download/RPI_PICO2/)（v1.27.0 を基準）を用意する。初代、2 W、RISC-V 版は対象外。別機器の CMSIS-DAP プローブにはこの制限は適用しない。
+**3.3 V 系の試験用。実機未確認。** まず DUT、負荷、電力段を外す。試験用の Pico 2 無印に [公式 Arm 版 MicroPython](https://micropython.org/download/RPI_PICO2/)（v1.27.0 を基準）を用意する。
 
-**旧版からの移行**　PC と main.py は同じ版に揃える。既存 main.py を上書きするので必要なファイルを退避する。profiles/ の driver 名は pico のまま。COM7 は例。ポートを占有するシリアル端末を閉じる。
+転送先の main.py は上書きされる。COM7 は実際のポートに置き換える。ポートを占有するシリアル端末を閉じる。
 
 ```powershell
 python -m pip install mpremote
@@ -26,9 +26,9 @@ USB を抜き、[試験別の配線](instruments.md)を確認する。再接続�
 | PIO1 | 4、5、6 | DMA シーケンス・単発パルス・GP10 帰還付きパルス |
 | PIO2 | 8、9 | AB／Hall・SPI スレーブ |
 
-端子割当は従来と同じ。仮想周辺の各モードは排他。
+仮想周辺の各モードは排他。
 
-### 任意の単体確認（従来の --bench）
+### 任意の単体確認（--bench）
 
 **`--bench=pico-*` は --hardware なしで実機を操作する。** 電源を外し、下表の3組だけをつなぐ。再接続すると main.py が自動実行される。GP は GPIO 番号。括弧内が Pico ヘッダの物理ピン番号。
 
@@ -100,7 +100,7 @@ python -m pytest -q --bench=pico-a --port=COM7 --i2c --junitxml=artifacts/pico-a
 ## 3. 動作確認
 
 - 通常は `python -m pytest -v tp --reports` で模擬試験を実行する。
-- 従来の [tests/](../tests/) は `python -m pytest -q --bench=sim-a` または sim-b。異常注入は --inject=lost-edge / open-wire。実機例は上記を参照。
+- [tests/](../tests/) は `python -m pytest -q --bench=sim-a` または sim-b。異常注入は --inject=lost-edge / open-wire。実機例は上記を参照。
 - [PIO のパルス生成](../pico/main.py)は 1～20 kHz、1～16 個、Duty 50%。GP11 の帰還は配線確認用。周波数やジッタは外部機器で測定する。
 - [ホスト検証](../checks/)では `python -m pytest -q checks` を使う。模擬試験の結果は実機での動作保証を含まない。
 

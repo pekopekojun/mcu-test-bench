@@ -100,7 +100,7 @@ class Bench:
         self.log = log
         self.hello = self.call("hello")
         if self.hello.get("api") != 2 or self.hello.get("build") != "RPI_PICO2":
-            raise RigError("Expected Pico 2 Arm bridge v2. Update pico/main.py.")
+            raise RigError("Expected Pico 2 Arm with pico/main.py (API 2).")
 
     def call(self, op, **args):
         event = {"op": op, "args": args, "host_ns": time.time_ns()}

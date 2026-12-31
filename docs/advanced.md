@@ -72,7 +72,7 @@ with lab.debug.breakpoint("HardFault_Handler") as address:
 
 ## Pico 仮想周辺機器
 
-[Pico の更新手順](pico_io.md) で main.py を再転送し hello の virtual が 1 であることを確認する。[設定例](../profiles/pico_virtual.json) の port と uid を実機に合わせる。DUT や電力段との出力競合を避け、事前に波形を確認する。
+[Pico 2 の初期設定](pico_setup.md#pico-setup)後、hello 応答の virtual が 1 であることを確認する。[設定例](../profiles/pico_virtual.json) の port と uid を実機に合わせる。DUT や電力段との出力競合を避け、事前に波形を確認する。
 
 ```python
 with lab.peripheral.spi_slave(reply=0xA5) as sensor:

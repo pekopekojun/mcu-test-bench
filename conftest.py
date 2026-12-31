@@ -80,7 +80,7 @@ def pytest_collection_modifyitems(config, items):
             or config.getoption("i2c")
         ):
             raise pytest.UsageError(
-                "Use --rig alone for tp/, without legacy test options."
+                "For tp/ use --rig. Omit --bench, --inject and --i2c."
             )
         if real and (not rig or getattr(config.option, "numprocesses", None)):
             raise pytest.UsageError(

@@ -11,7 +11,7 @@
 
 ## 1　配線・準備
 
-- Pico をプローブとして使う場合は [Raspberry Pi 公式手順](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) に従い、ボードに合う CMSIS-DAP 対応 debugprobe ファームを使用する。旧 Picoprobe 専用プロトコルは対象外。通信刺激用 main.py と同時に使う場合は別の Pico を用意する。
+- Pico をプローブとして使う場合は [Raspberry Pi 公式手順](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) に従い、ボードに合う CMSIS-DAP 対応 debugprobe ファームを使用する。通信刺激用 main.py と同時に使う場合は別の Pico を用意する。
 - 初回は負荷・電力段を外す。給電を止め、対応する信号電圧と端子配列を両機器の説明書で確認する。SWDIO、SWCLK、GND、プローブで必要な VTref を接続する。ハードウェアリセットを使う構成では nRESET の接続も確認する。
 - DUT は別給電。オンボードのデバッガとの競合を避け、IDE のデバッグ接続を閉じる。
 

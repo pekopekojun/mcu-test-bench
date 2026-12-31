@@ -13,7 +13,7 @@ python -m hil.identify --pico COM7
 Copy-Item profiles/pico_io.json profiles/pico_io.local.json
 ```
 
-応答に `io: 1` があることを確認し、コピーした設定の port と uid を合わせる。コピーは初回だけ。従来の通信機能も同じ main.py に含む。
+応答に `io: 1` があることを確認し、コピーした設定の port と uid を合わせる。コピーは初回だけ。
 
 ```powershell
 python -m pytest -v tp/test_pico_io.py --hardware --rig profiles/pico_io.local.json --dut targets/pico_io.json --reports
@@ -67,4 +67,4 @@ seq.run()
 
 - wait_us までの変更を同時に反映する。最後に待ち時間を省いた変更も1状態（1 µs）として数える。終了後は最終レベルを保持する。
 - 単発は SM5、シーケンスは SM4。全ステップを USB で一括送信し、Pico 2 の RAM から DMA で PIO に転送する。最大 20.48 秒。実行中は次の USB コマンドを処理しない。PC からの開始時刻と終了応答には USB 等の遅延がある。出力の精度は実機で確認する。
-- 従来の GP10 の指定個数出力は lab.pulses.send を使用する。別の役割を併用する場合は [接続設定](../profiles/pico_io.json) の roles に同じ bridge を指定する。
+- GP10 の指定個数出力は lab.pulses.send を使用する。別の役割を併用する場合は [接続設定](../profiles/pico_io.json) の roles に同じ bridge を指定する。

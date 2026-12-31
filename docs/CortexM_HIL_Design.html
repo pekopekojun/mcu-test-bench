@@ -33,7 +33,7 @@ td,th,.snug td,.snug th{padding:6px 8px}aside{font-size:12px;margin-top:12px;pad
 <main>
 <section>
 <header><span>01 &nbsp; / &nbsp; SYSTEM ARCHITECTURE</span><span>2026.12.28 &nbsp; · &nbsp; CONCEPT</span></header>
-<h1>初期設計案（参考資料）</h1><p>現行の操作方法と対応範囲は <a href="../README.md">README</a> を参照。以下は旧 --bench API と構想段階の機能を含む。</p>
+<h1>設計案（参考資料）</h1><p>操作方法と対応範囲は <a href="../README.md">README</a> を参照。構想段階の機能を含む。</p>
 <p class="lead">テストは Python で記述し、端子の時間制御は Pico 2 に任せる。MCU が変わっても、同じ入出力仕様を持つ機能には同じ試験を適用する。対象は Cortex-M0〜M33 クラスの評価ボードと自社基板。</p>
 <figure>
 <svg viewBox="0 0 854 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PC上のpytestがPico 2、外部計測器、書込みプローブを別経路で制御し、3経路がテスト対象基板に接続する。Picoはオシロにハードウェアトリガを出す。">

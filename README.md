@@ -13,7 +13,7 @@ python -m pytest -v tp --reports
 
 ## 対応機器
 
-信号生成・通信治具は **Pico 2 無印（Arm 版 MicroPython）専用**。従来の設定名 `pico` は共通。旧版から移行する場合は [main.py を更新](docs/pico_setup.md#pico-setup)する。
+信号生成・通信治具は **Pico 2 無印（Arm 版 MicroPython）専用**。
 
 | 機器 | 用途 | 手順 |
 |---|---|---|
