@@ -10,6 +10,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group(required=True)
     options.add_argument("--ad3", action="store_true")
+    options.add_argument("--dp100", action="store_true")
     options.add_argument("--pico", metavar="PORT")
     options.add_argument("--visa", action="store_true", help="List USB VISA instruments")
     options.add_argument("--logic8", action="store_true")
@@ -24,6 +25,10 @@ def main():
         enum = lib.deviceEnum
         for i in range(enum.enumerateDevices()):
             print(enum.deviceName(i), enum.serialNumber(i))
+    elif args.dp100:
+        from .dp100 import identify
+
+        print(identify())
     elif args.logic8:
         from .logic8 import session
 

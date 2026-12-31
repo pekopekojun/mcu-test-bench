@@ -1,0 +1,4 @@
+{
+  "devices": {"supply": {"driver": "alientek_dp100", "serial": "YOUR_DP100_SERIAL", "preset": 9, "max_v": 3.3, "max_a": 0.1}},
+  "roles": {"power": "supply"}
+}

@@ -15,6 +15,7 @@ Cortex-M 向け統合テスト自動化フレームワーク（Python 3.12 / pyt
 | Raspberry Pi Pico / Pico 2 | USB CDC / MicroPython | UART、SPI、I²C、パルス生成、通信異常注入 | [通常](profiles/pico.json)・[異常](profiles/pico_faults.json) |
 | RIGOL DHO802・804・812・814・914・924・914S・924S | USB / VISA / SCPI | オシロ波形取得 | [AD3＋Pico＋DHO](profiles/mixed.json) |
 | RIGOL DP832 / DP832A | USB / VISA / SCPI | 電圧・電流制限設定、出力 ON/OFF、電圧読出し | [電源](profiles/power.json) |
+| ALIENTEK DP100 | USB HID（USBD） | 電圧・電流制限設定、出力 ON/OFF、電圧・電流読出し | [接続手順](docs/Instrument_Manual.md#dp100)・[設定](profiles/dp100.json) |
 
 ## 対応インターフェース
 

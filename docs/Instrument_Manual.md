@@ -8,6 +8,7 @@
 | オシロを外付けに替える | AD3 ＋ RIGOL DHO800/900 系 | [単発取得](#dho) |
 | デジタル信号を測る | Saleae Logic 8 ＋ AD3 または Pico | [ロジアナ](#logic8) |
 | 電圧を設定して読み戻す | RIGOL DP832 / DP832A | [電源単体](#power) |
+| USB HID で電源を操作する | ALIENTEK DP100 | [DP100 単体](#dp100) |
 | 通信・パルスを試す | Pico / Pico 2、必要に応じて DUT | [通信・異常注入](#pico) |
 | 波形・実測値を確認する | PC | [結果とトラブル対処](#results) |
 
@@ -180,6 +181,37 @@ tp.expect_range(actual=actual_v, minimum=3.2, maximum=3.4,
 ```
 
 **確認**　電源自身の読出しが 3.2～3.4 V、終了後は本体表示で CH1 が OFF。外部電圧計による校正は別途必要です。通信断や強制終了時は自動停止を前提にせず、直ちに本体で出力を停止してください。
+
+<a id="dp100"></a>
+
+### 5.1　ALIENTEK DP100（USB HID）
+
+**初回は無負荷で実施。** 公開された通信解析例に基づく試作ドライバです。実機・ファームウェアごとの互換性は未確認です。
+
+1. DUT と負荷を外し、DP100 に給電します。出力 OFF、起動時の自動出力 OFF を確認します。
+2. **PC と接続する前に** DP100 の USB-A をスレーブモード（USBD）に設定します。USBH は給電側になるため PC に接続しません。USBD 表示を確認してからメーカー指定の通信ケーブルで接続します。
+3. 試験専用プリセットを本体で選びます。例は P9 です。**選択したプリセットの電圧・電流設定は変更され、終了後も元に戻しません。** OVP・OCP は読み取った値を維持します。試験中は本体設定を変更せず、他の制御ソフトは終了してください。
+4. DP100 は1台だけ接続し、次のコマンドで識別します。VISA は不要です。
+
+```powershell
+& $py -m pip install -r requirements-dp100.txt
+& $py -m hil.identify --dp100
+Copy-Item profiles/dp100.json profiles/dp100.local.json
+```
+
+5. 表示された serial（機器情報の4バイトを受信順に16進表示）と preset を設定ファイルに転記します。output が False であることを確認します。識別できない場合は実行を中止してください。
+6. max_v=3.3、max_a=0.1 のまま TP08 を実行します。出力操作中は本体を監視します。
+
+```powershell
+& $py -m pytest -v tp/test_power.py -k tp08 --rig=profiles/dp100.local.json --hardware
+```
+
+**確認**　電源の電圧読出しが 3.2～3.4 V、終了後は本体で OFF を確認します。通信断や OFF unconfirmed の場合は本体で直ちに出力停止を確認してください。自動停止の保証はありません。
+
+- 電圧は 10 mV、電流は 1 mA 刻み。フレームワーク共通上限は 5 V、3 A。各設定ファイルの上限も適用します。
+- 電圧取得時に電流も読み取り、ケース別 events.jsonl の measured_mV と measured_mA に記録します。DP100 固有の電流取得は lab.power.measure_current_a() です。
+- USB HID の VID/PID は 2E3C:AF01。識別、プリセット、出力状態、応答長、CRC が合わない場合は確認を省略せず、機種・FW・通信モードを確認してください。
+- [本体取扱説明書 §4.2](https://akizukidenshi.com/goodsaffix/DP100_manual.pdf) ／ [HID 通信の解析例](https://www.weigu.lu/other_projects/python_coding/dp100_manipulator/index.html)
 
 <a id="pico"></a>
 
