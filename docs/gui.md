@@ -33,6 +33,7 @@ GUI は機器設定の `roles` に割り当てた操作を表示します。`--d
 |---|---|---|
 | 矩形波・直流の出力 | `awg` | AD3。変更前に「信号 OFF」 |
 | オシロで取得 | `scope` | AD3 または [DHO](Instrument_Manual.md#dho)。DHO は本体でトリガを設定 |
+| DHO の現在値を読む | `scope` | [DHO 単体](../profiles/dho.json) の周波数と PDUTy 生値を表示。再取得なし |
 | ロジアナで取得 | `logic` | AD3 または [Logic 8](logic8.md)。複数入力は `0,1` |
 | 電源 ON・実測値の読出し | `power` | [DP832 系](Instrument_Manual.md#power) は電圧、[DP100](Instrument_Manual.md#dp100) は電圧と電流。変更前に「電源 OFF」 |
 | UART・SPI 送受信 | `uart` / `spi` | AD3 または Pico 2。UART は `PING`、SPI は16進数 `A5 5A` など |

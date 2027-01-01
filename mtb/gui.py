@@ -40,6 +40,7 @@ ACTIONS = {
     ),
     "dc": ("直流を出力", "awg", {"電圧 (V)": "1.65"}),
     "scope": ("オシロで取得", "scope", {}),
+    "dho_current": ("DHO の現在値を読む", "scope", {}),
     "logic": ("ロジアナで取得", "logic", {"入力番号 (カンマ区切り)": "0"}),
     "supply": ("電源を ON", "power", {"電圧 (V)": "3.3", "電流制限 (A)": "0.1"}),
     "measure": ("電源の実測値を読む", "power", {}),
@@ -345,6 +346,13 @@ class Window(QWidget):
             self.result.setText(str(value)[:160])
         if op == "open" and self.connected:
             for key, (title, role, _) in ACTIONS.items():
+                if key == "dho_current":
+                    name = self.profile["roles"].get("scope")
+                    if (
+                        not name
+                        or self.profile["devices"][name]["driver"] != "rigol_dho"
+                    ):
+                        continue
                 if role in self.profile["roles"] and (
                     self.real or role not in ("adc", "gpio")
                 ):

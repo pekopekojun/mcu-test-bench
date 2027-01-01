@@ -61,6 +61,25 @@ class DHO:
         self.dev = dev
         self.channel = integer(channel, 1, 4)
 
+    def read_current(self):
+        """Read front-panel measurements without arming a new acquisition."""
+
+        def read(item):
+            raw = self.dev.query(f":MEASure:ITEM? {item},CHANnel{self.channel}")
+            try:
+                value = float(raw)
+            except ValueError as exc:
+                raise RigError(f"Invalid DHO {item}: {raw!r}") from exc
+            if not math.isfinite(value) or abs(value) >= 1e30:
+                raise RigError(f"Invalid DHO {item}: {raw!r}")
+            return value
+
+        frequency = read("FREQuency")
+        duty = read("PDUTy")
+        if frequency <= 0 or not 0 <= duty <= 100:
+            raise RigError(f"Invalid DHO readings: {frequency}, {duty}")
+        return frequency, duty
+
     def _wait(self, ready, message):
         deadline = time.monotonic() + 5
         while not ready(self.dev.query(":TRIG:STAT?").strip().upper()):

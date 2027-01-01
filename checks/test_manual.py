@@ -99,3 +99,54 @@ def test_gui_simulation(monkeypatch, tmp_path):
     finally:
         w.close()
         wait()
+
+
+@pytest.mark.parametrize(
+    "identity,hz,duty,ok",
+    [
+        ("RIGOL,DHO914,SN,FW", "1.6E+04", "25", True),
+        ("OTHER,XYZ,SN,FW", "1", "50", False),
+        ("RIGOL,DHO814,SN,FW", "9.9E37", "50", False),
+        ("RIGOL,DHO814,SN,FW", "nan", "50", False),
+        ("RIGOL,DHO814,SN,FW", "10", "101", False),
+        ("RIGOL,DHO814,SN,FW", "0", "0", False),
+    ],
+)
+def test_dho_passive_readout(monkeypatch, identity, hz, duty, ok):
+    from unittest.mock import Mock
+    from mtb.bench import RigError
+
+    rm = Mock()
+    rm.list_resources.return_value = ("USB0::1::2::SN::INSTR",)
+    dev = rm.open_resource.return_value
+    dev.query.side_effect = [identity, hz, duty]
+    monkeypatch.setattr("pyvisa.ResourceManager", lambda backend: rm)
+    s = Session()
+
+    def run():
+        s.open(
+            {
+                "devices": {
+                    "scope": {"driver": "rigol_dho", "serial": "SN", "channel": 2}
+                },
+                "roles": {"scope": "scope"},
+            },
+            True,
+            lambda event: None,
+        )
+        return s.run("dho_current", [])
+
+    try:
+        if ok:
+            assert run() == "CH2   16000 Hz   PDUTy (raw) 25"
+            assert [c.args[0] for c in dev.query.call_args_list] == [
+                "*IDN?",
+                ":MEASure:ITEM? FREQuency,CHANnel2",
+                ":MEASure:ITEM? PDUTy,CHANnel2",
+            ]
+        else:
+            with pytest.raises(RigError):
+                run()
+        dev.write.assert_not_called()
+    finally:
+        s.close()

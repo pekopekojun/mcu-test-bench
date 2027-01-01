@@ -1,0 +1,6 @@
+{
+  "devices": {
+    "oscilloscope": {"driver": "rigol_dho", "resource": "USB", "serial": "YOUR_DHO_SERIAL", "channel": 1}
+  },
+  "roles": {"scope": "oscilloscope"}
+}
