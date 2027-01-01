@@ -102,16 +102,16 @@
 <circle cx="4.064" cy="26.162" r=".73" fill="#92abb6"/>
 <circle cx="4.064" cy="33.782" r=".73" fill="#92abb6"/>
 <text transform="translate(1.6 30) rotate(-90)" fill="white" font-size="1.5">SG1</text>
-<rect x="37.836" y="45.455999999999996" width="10.179999999999998" height="5.100000000000007" rx="0.8" fill="#061e2d"/>
-<circle cx="39.116" cy="46.736" r=".73" fill="#ffda86"/>
-<circle cx="39.116" cy="49.276" r=".73" fill="#ffda86"/>
-<circle cx="41.656" cy="46.736" r=".73" fill="#ffda86"/>
-<circle cx="41.656" cy="49.276" r=".73" fill="#ff9770"/>
-<circle cx="44.196" cy="46.736" r=".73" fill="#ffda86"/>
-<circle cx="44.196" cy="49.276" r=".73" fill="#ffda86"/>
-<circle cx="46.736" cy="46.736" r=".73" fill="#ffda86"/>
-<circle cx="46.736" cy="49.276" r=".73" fill="#ffda86"/>
-<text transform="translate(42.926 44.836) rotate(0)" fill="white" font-size="1.7">JPL</text>
+<rect x="40.884" y="45.455999999999996" width="10.179999999999998" height="5.100000000000007" rx="0.8" fill="#061e2d"/>
+<circle cx="42.164" cy="46.736" r=".73" fill="#ffda86"/>
+<circle cx="42.164" cy="49.276" r=".73" fill="#ffda86"/>
+<circle cx="44.704" cy="46.736" r=".73" fill="#ffda86"/>
+<circle cx="44.704" cy="49.276" r=".73" fill="#ff9770"/>
+<circle cx="47.244" cy="46.736" r=".73" fill="#ffda86"/>
+<circle cx="47.244" cy="49.276" r=".73" fill="#ffda86"/>
+<circle cx="49.784" cy="46.736" r=".73" fill="#ffda86"/>
+<circle cx="49.784" cy="49.276" r=".73" fill="#ffda86"/>
+<text transform="translate(45.974000000000004 44.836) rotate(0)" fill="white" font-size="1.7">JPL</text>
 <rect x="47.742" y="21.072" width="5.1" height="7.639999999999999" rx="0.8" fill="#061e2d"/>
 <circle cx="49.022" cy="24.892" r=".73" fill="#ffda86"/>
 <circle cx="51.562" cy="24.892" r=".73" fill="#ffda86"/>
@@ -142,6 +142,33 @@
 <circle cx="10.16" cy="73.914" r=".73" fill="#ffda86"/>
 <circle cx="12.7" cy="73.914" r=".73" fill="#92abb6"/>
 <text transform="translate(11.43 72.014) rotate(0)" fill="white" font-size="1.7">J7</text>
+<rect x="37.407999999999994" y="46.977999999999994" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="37.407999999999994" y="41.897999999999996" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="37.407999999999994" y="39.358" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="37.407999999999994" y="49.517999999999994" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="4.814" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="7.353999999999999" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="26.658" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="34.278" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="36.818" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="29.198" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="8.878" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="11.418000000000001" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="39.358" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="41.897999999999996" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="46.977999999999994" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="12.262" y="49.517999999999994" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="37.407999999999994" y="36.818" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="37.407999999999994" y="34.278" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="37.407999999999994" y="29.198" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="41.98" y="24.118000000000002" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="41.98" y="21.578" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="41.98" y="16.498" width="2.4" height="1.04" rx="0.8" fill="#77ebff"/>
+<rect x="37.407999999999994" y="24.118000000000002" width="2.4" height="1.04" rx="0.8" fill="#899996"/>
+<rect x="37.407999999999994" y="21.578" width="2.4" height="1.04" rx="0.8" fill="#899996"/>
+<rect x="37.407999999999994" y="16.498" width="2.4" height="1.04" rx="0.8" fill="#899996"/>
+<rect x="12.262" y="13.958" width="2.4" height="1.04" rx="0.8" fill="#899996"/>
+<rect x="12.262" y="16.498" width="2.4" height="1.04" rx="0.8" fill="#899996"/>
 </g>
 <g transform="translate(13 65.102)">
 <rect x="0" y="0" width="99" height="50" rx="0.8" fill="#10354b"/>
@@ -246,4 +273,4 @@
 <circle cx="12.7" cy="19.812" r=".73" fill="#92abb6"/>
 <text transform="translate(11.43 17.912000000000003) rotate(0)" fill="white" font-size="1.7">J7</text>
 </g>
-<text transform="translate(62 121) rotate(0)" fill="#123744" font-size="2.25">Orange = SCK     /     J1 and J6 shown through panel     /     5.1 mm overhang</text></g></svg>
+<text transform="translate(62 121) rotate(0)" fill="#123744" font-size="2.25">Cyan = 0R    /    Grey = DNP    /    Orange = SCK    /    J1, J6 on back</text></g></svg>

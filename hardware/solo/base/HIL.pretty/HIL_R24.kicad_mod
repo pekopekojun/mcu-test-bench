@@ -1,0 +1,8 @@
+(footprint "HIL_R24" (version 20221018)(generator pcbnew)(layer "F.Cu")(attr smd dnp exclude_from_pos_files)
+(fp_text reference "R24" (at 0 0)(layer "F.SilkS") hide (effects(font(size 1 1)(thickness 0.15))))
+(fp_text value "DNP" (at 0 0)(layer "F.SilkS") hide (effects(font(size 1 1)(thickness 0.15))))
+(fp_rect(start -1.4 -0.75)(end 1.4 0.75)(layer "F.CrtYd")(width 0.05)(fill none))
+(fp_rect(start -0.8 -0.4)(end 0.8 0.4)(layer "F.Fab")(width 0.1)(fill none))
+(pad "1" smd roundrect (at -0.762 0)(size 0.90 0.95)(layers "F.Cu"  "F.Mask")(roundrect_rratio 0.2))
+(pad "2" smd roundrect (at 0.762 0)(size 0.90 0.95)(layers "F.Cu"  "F.Mask")(roundrect_rratio 0.2))
+)
