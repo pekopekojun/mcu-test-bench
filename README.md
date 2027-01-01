@@ -11,6 +11,15 @@ python -m pytest -v tp --reports
 
 出力は `artifacts/simulation/<実行ID>/` の report.html と report.xlsx。試験仕様だけを出す場合は `python -m hil.catalog`。
 
+## 測定器の動作確認（GUI）
+
+```sh
+python -m pip install -r requirements.txt -r requirements-gui.txt
+python -m hil.gui
+```
+
+初期状態は模擬モード。[波形取得・電源操作・実機接続の手順](docs/gui.md)
+
 ## 対応機器
 
 信号生成・通信治具は **Pico 2 無印（Arm 版 MicroPython）専用**。
