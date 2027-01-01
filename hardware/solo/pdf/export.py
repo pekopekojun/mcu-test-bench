@@ -17,7 +17,7 @@ def page(doc,board,kind,sub,foot,w=1191,h=842):
     p=doc.new_page(width=w,height=h)
     name='共通基板' if board=='base' else '手配線基板'
     p.draw_rect((0,0,w,8),fill=TEAL,color=None)
-    text(p,32,34,'CORTEX-M HIL    /    SOLO     +     '+board.upper(),13,TEAL,'hebo')
+    text(p,32,34,'HIL BASE' if board=='base' else 'HIL BREAKOUT',13,TEAL,'hebo')
     text(p,32,70,name+'　'+kind,24,NAVY,'japan')
     text(p,w-296,63,sub,14,TEAL,'hebo')
     p.draw_line((32,h-49),(w-32,h-49),color=TEAL)

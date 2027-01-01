@@ -889,5 +889,5 @@
 (gr_text "G" (at 72.832000 47.500000 0)(layer "F.SilkS")(effects(font(size 1 1)(thickness 0.16))))
 (gr_text "5V OUT" (at 26.350000 46.500000 0)(layer "F.SilkS")(effects(font(size 1.35 1.35)(thickness 0.22))))
 (gr_text "G" (at 27.620000 54.000000 0)(layer "F.SilkS")(effects(font(size 1 1)(thickness 0.16))))
-(gr_text "HIL   /   SOLO     PANEL     3V3 IO" (at 69.500000 66.400000 0)(layer "F.SilkS")(effects(font(size 1.42 1.42)(thickness 0.22))))
+(gr_text "HIL BREAKOUT     /     3V3 IO" (at 69.500000 66.400000 0)(layer "F.SilkS")(effects(font(size 1.42 1.42)(thickness 0.22))))
 )
