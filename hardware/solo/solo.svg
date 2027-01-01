@@ -130,6 +130,18 @@
 <circle cx="74.93" cy="22.352" r=".73" fill="#ffda86"/>
 <circle cx="74.93" cy="27.432" r=".73" fill="#ffda86"/>
 <text transform="translate(76.2 20.452) rotate(0)" fill="white" font-size="1.7">P2</text>
+<rect x="8.88" y="3.8" width="2.56" height="7.640000000000001" rx="0.8" fill="#061e2d"/>
+<circle cx="10.16" cy="5.08" r=".73" fill="#ffda86"/>
+<circle cx="10.16" cy="10.16" r=".73" fill="#ffda86"/>
+<text transform="translate(10.16 3.18) rotate(0)" fill="white" font-size="1.7">F1</text>
+<rect x="8.88" y="15.484" width="2.56" height="5.1" rx="0.8" fill="#061e2d"/>
+<circle cx="10.16" cy="16.764" r=".73" fill="#ffda86"/>
+<circle cx="10.16" cy="19.304" r=".73" fill="#ffda86"/>
+<text transform="translate(10 22.5) rotate(0)" fill="#ffcf77" font-size="1.7">5V EN</text>
+<rect x="8.88" y="72.634" width="5.1" height="2.56" rx="0.8" fill="#061e2d"/>
+<circle cx="10.16" cy="73.914" r=".73" fill="#ffda86"/>
+<circle cx="12.7" cy="73.914" r=".73" fill="#92abb6"/>
+<text transform="translate(11.43 72.014) rotate(0)" fill="white" font-size="1.7">J7</text>
 </g>
 <g transform="translate(13 65.102)">
 <rect x="0" y="0" width="99" height="50" rx="0.8" fill="#10354b"/>
@@ -223,5 +235,15 @@
 <circle cx="85.09" cy="42.926" r=".73" fill="#92abb6"/>
 <circle cx="92.71" cy="42.926" r=".73" fill="#92abb6"/>
 <text transform="translate(88.9 41.026) rotate(0)" fill="white" font-size="1.7">SG3</text>
+<rect x="3.8" y="29.2" width="5.1" height="2.56" rx="0.8" fill="#061e2d"/>
+<circle cx="5.08" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="7.62" cy="30.48" r=".73" fill="#92abb6"/>
+<text transform="translate(6.5 26) rotate(0)" fill="#ffcf77" font-size="1.8">5V OUT</text>
+<text transform="translate(5 34) rotate(0)" fill="white" font-size="1.55">+</text>
+<text transform="translate(7.62 34) rotate(0)" fill="white" font-size="1.55">G</text>
+<rect x="8.88" y="18.532" width="5.1" height="2.56" rx="0.8" fill="#061e2d"/>
+<circle cx="10.16" cy="19.812" r=".73" fill="#ffda86"/>
+<circle cx="12.7" cy="19.812" r=".73" fill="#92abb6"/>
+<text transform="translate(11.43 17.912000000000003) rotate(0)" fill="white" font-size="1.7">J7</text>
 </g>
 <text transform="translate(62 121) rotate(0)" fill="#123744" font-size="2.25">Orange = SCK     /     J1 and J6 shown through panel     /     5.1 mm overhang</text></g></svg>

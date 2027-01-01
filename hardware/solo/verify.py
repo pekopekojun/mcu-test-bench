@@ -1,4 +1,4 @@
-"""Check exported placement tables for the R0 board pair."""
+"""Check exported placement tables for the Solo board pair."""
 import csv
 from collections import Counter
 from pathlib import Path
@@ -25,11 +25,21 @@ for i, pin in enumerate([31,32,34],1):
     assert base['J2',pin]['Net'] == panel['JM',i+1]['Net'] == 'M'+str(i)
 print('80 contacts and 3 ADC channels OK')
 expected = """U1 U2 GND GP2 GP3 I1 I2 GND NC NC U3 GP9 GND T1 T2 Q1 Q2 GND Q3 Q4
-S4 S1 GND S2 S3 X1 X2 GND X3 NC M1 M2 GND M3 NC NC NC GND NC NC""".split()
+S4 S1 GND S2 S3 X1 X2 GND X3 NC M1 M2 GND M3 NC NC NC GND NC VBUS""".split()
 for i, signal in enumerate(expected, 1):
     assert base['J2', i]['Net'] == signal
-assert set(r for r, _ in base) == set('J1 J2 J4A J4B J5 J6 SG1 JPL JPM1 JPM2 JPM3'.split())
+assert set(r for r, _ in base) == set('J1 J2 J4A J4B J5 J6 SG1 JPL JPM1 JPM2 JPM3 F1 JP5 J7'.split())
 for i, name in enumerate(['T3', 'P1', 'P2'], 1):
     assert [base['JPM'+str(i), j]['Net'] for j in range(1,5)] == [
         name, expected[[11,3,4][i-1]], 'DIO'+str(i), 'D'+str(i)]
 print('Single Pico and JP-M OK')
+for pin, net in enumerate(['AUX5', 'GND'], 1):
+    a, b = base['J7', pin], panel['J7', pin]
+    assert a['Net'] == b['Net'] == panel['J8', pin]['Net'] == net
+    assert a['Side'] == 'F' and b['Side'] == 'B'
+    assert a['X_mm'] == b['X_mm']
+    assert abs(float(a['Y_mm']) - float(b['Y_mm']) - 54.102) < 0.001
+assert base['F1', 1]['Net'] == base['J2', 40]['Net'] == 'VBUS'
+assert base['F1', 2]['Net'] == base['JP5', 1]['Net'] == 'FUSED'
+assert base['JP5', 2]['Net'] == 'AUX5'
+print('USB VBUS to J8 via F1, JP5 and J7 OK')

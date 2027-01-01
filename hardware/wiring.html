@@ -76,7 +76,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
 <footer>手配線基板（J1＋J6）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　共通 GND クリップ用 SG1（左端）・SG2（左手前）・SG3（右手前）。AD3 オシロは別配線。SPI は DUT スレーブ時の方向。<br>
-試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
+J8 は 5V 出力専用。JP5 は通常開放。IO は 3.3V。試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
 <script>
 const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
  ["T", "GPIO", "#ffca74", [["GPIO", "↔", "GP10"], ["GPIO", "↔", "GP11"], ["GPIO", "↔", "GP9"]]],

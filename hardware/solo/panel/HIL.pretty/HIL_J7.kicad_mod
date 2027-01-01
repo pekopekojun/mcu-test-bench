@@ -1,0 +1,6 @@
+(footprint "HIL_J7" (version 20221018)(generator pcbnew)(layer "F.Cu")(attr through_hole)
+(fp_text reference "J7" (at 0 -0.0)(layer "F.SilkS") hide (effects(font(size 1 1)(thickness 0.15))))
+(fp_text value "HIL_J7" (at 0 -0.0)(layer "F.SilkS") hide (effects(font(size 1 1)(thickness 0.15))))
+(pad "1" thru_hole circle (at 0.0 -0.0)(size 1.55 1.55)(drill 1)(layers "*.Cu" "*.Mask"))
+(pad "2" thru_hole circle (at 2.54 -0.0)(size 1.55 1.55)(drill 1)(layers "*.Cu" "*.Mask"))
+)
