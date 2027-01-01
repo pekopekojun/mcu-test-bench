@@ -173,11 +173,6 @@ class Inspection:
             description=f"{name} == {expected}",
         )
 
-    def expect_variable(self, name, *, expected):
-        actual = self.read_variable(name)
-        if actual != expected:
-            raise AssertionError(f"{name}: {actual} != {expected}")
-
     @contextmanager
     def breakpoint(self, function):
         from elftools.elf.elffile import ELFFile

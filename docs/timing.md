@@ -18,10 +18,10 @@ AD3 か Logic 8 で複数の信号を同時に取り込み、信号どうしの�
 pair = lab.logic.capture(signals=["IRQ_INPUT", "IRQ_OUTPUT"])
 pair.save(evidence_dir, "latency", caption="割込み入力から応答まで")
 result = pair.measure_delay("IRQ_INPUT", "IRQ_OUTPUT", repeat=100)
-tp.expect_range(actual=result.max_us, minimum=0, maximum=5, unit="us", description="最大応答時間")
+tp.expect_range(actual=result.max_ns, minimum=0, maximum=5000, unit="ns", description="最大応答時間")
 ```
 
-- 例の 5 µs は仮の仕様値です。DUT の割込み処理で応答ピンを立ち上げます。GPIO 操作時間も含みます。
+- 例の 5000 ns（5 µs）は仮の仕様値です。DUT の割込み処理で応答ピンを立ち上げます。GPIO 操作時間も含みます。
 - repeat は、1回の取得に必要な最小のペア数です。両信号の立上りを順番に照合し、全ペアを集計します。
 - 取得範囲の端で切れた応答や、信号の欠落で対応が崩れた場合はエラーです。
 - 両方の信号が同時に欠落すると検出できません。送った刺激の回数とも照合します。
@@ -31,20 +31,25 @@ tp.expect_range(actual=result.max_us, minimum=0, maximum=5, unit="us", descripti
 
 ## 2　周期と幅を測る
 
-取得した `pair` から、次の測定ができます。**関数によって単位が違います。**
+取得した `pair` から、次の測定ができます。**時間の単位は、すべて ns です。**
 
-| 関数 | 測定内容 | 単位・結果 |
+| 関数 | 測定内容 | 結果 |
 |---|---|---|
-| `pair.measure_delay("A", "B")` | 立上りから立上りまで | µs の統計 |
-| `pair.measure_period("A")` | 立上りの周期 | µs の統計 |
-| `pair.measure_width("A", high=True)` | High 幅。`high=False` で Low 幅 | µs の統計 |
-| `pair.widths_ns("A")` | High 幅。`high=False` で Low 幅 | ns の配列 |
-| `pair.delays_ns("A", "B")` | 立上りから、相手側の次の立上りまで | ns の配列 |
-| `pair.jitter_ns("A")` | 立上り周期の最大値と最小値の差 | ns の値 |
-| `pair.phase_deg("A", "B")` | 同じ周期の信号間の平均遅れ角 | 度 |
-| `pair.deadtimes_ns("A", "B")` | A の立下りから B の立上りまで。逆方向は引数を交換 | ns の配列 |
+| `pair.measure_delay("A", "B")` | 刺激 A の立上りから応答 B の立上りまで。A と B の数が合わないとエラー | 統計 |
+| `pair.measure_period("A")` | 立上りの周期 | 統計 |
+| `pair.measure_width("A", high=True)` | High 幅。`high=False` で Low 幅 | 統計 |
+| `pair.delays_ns("A", "B")` | 連続して動く信号で、A の立上りから B の次の立上りまで。端で切れた分は除く | 全データの配列 |
+| `pair.deadtimes_ns("A", "B")` | A の立下りから B の立上りまで。逆方向は引数を交換 | 全データの配列 |
+| `pair.phase_deg("A", "B")` | 同じ周期の信号間の平均遅れ角 | 角度（度） |
 
-µs の統計では、`count`、`min_us`、`max_us`、`mean_us`、`std_us`（母標準偏差）、`jitter_us`（最大－最小）を使えます。
+統計では、次の値を使えます。
+
+| 項目 | 内容 |
+|---|---|
+| `count` | 測定できた個数 |
+| `min_ns`・`max_ns`・`mean_ns` | 最小、最大、平均 |
+| `std_ns` | 母標準偏差 |
+| `jitter_ns` | 最大－最小。**1個しか測れなかったときは 0 になる**ため、`count` も確認 |
 
 <a id="pwm"></a>
 

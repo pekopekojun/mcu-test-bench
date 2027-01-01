@@ -27,15 +27,15 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Timing:
     count: int
-    min_us: float
-    max_us: float
-    mean_us: float
-    std_us: float
-    jitter_us: float
+    min_ns: float
+    max_ns: float
+    mean_ns: float
+    std_ns: float
+    jitter_ns: float
 
 
 def stats(samples_ns):
-    v = np.asarray(samples_ns) / 1000
+    v = np.asarray(samples_ns)
     if not len(v):
         raise RigError("No complete samples")
     return Timing(
@@ -66,20 +66,12 @@ class Traces:
         return stats((ends - starts) * 1e9 / self.rate_hz)
 
     def measure_width(self, name, *, high=True):
-        return stats(self.widths_ns(name, high=high))
+        w = self[name]
+        widths = paired(edges(w, high), edges(w, not high))
+        return stats(widths * 1e9 / self.rate_hz)
 
     def measure_period(self, name):
         return stats(np.diff(edges(self[name])) * 1e9 / self.rate_hz)
-
-    def widths_ns(self, name, *, high=True):
-        w = self[name]
-        return paired(edges(w, high), edges(w, not high)) * 1e9 / self.rate_hz
-
-    def jitter_ns(self, name):
-        periods = np.diff(edges(self[name]))
-        if len(periods) < 2:
-            raise RigError("Need two complete periods")
-        return float(np.ptp(periods) * 1e9 / self.rate_hz)
 
     def delays_ns(self, source, destination):
         return (
@@ -119,9 +111,6 @@ class Traces:
         falling = edges(a, False)
         rising = edges(b)
         return paired(falling, rising) * 1e9 / self.rate_hz
-
-    def deadtime_ns(self, a, b):
-        return float(min(self.deadtimes_ns(a, b).min(), self.deadtimes_ns(b, a).min()))
 
     def save(self, folder, name, *, caption=None):
         from matplotlib.figure import Figure

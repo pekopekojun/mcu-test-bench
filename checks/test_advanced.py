@@ -16,14 +16,14 @@ def test_delay():
     b = Wave([0, 0, 1, 0, 0, 0, 0, 1, 0], 1e6, "bit")
     pair = Traces(dict(a=a, b=b))
     result = pair.measure_delay("a", "b", repeat=2)
-    assert (result.count, result.mean_us, result.std_us, result.jitter_us) == (
+    assert (result.count, result.mean_ns, result.std_ns, result.jitter_ns) == (
         2,
-        1.5,
-        0.5,
-        1,
+        1500,
+        500,
+        1000,
     )
-    assert pair.measure_width("a").min_us == 1
-    assert pair.measure_period("b").max_us == 5
+    assert pair.measure_width("a").min_ns == 1000
+    assert pair.measure_period("b").max_ns == 5000
     with pytest.raises(RigError):
         pair.measure_delay("a", "b", repeat=3)
 
