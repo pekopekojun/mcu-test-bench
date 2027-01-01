@@ -9,6 +9,7 @@ Cortex-M0～M33 の実機統合テスト環境です。Python 3.12 / pytest、�
 | 測定器ドライバを追加する | [ドライバの追加](docs/instruments.md#drivers) |
 | 基板・配線を扱う | [接続治具](hardware/README.md) |
 | どこまで実機で確認済みか | [確認状況](docs/status.md) |
+| 残っている課題を選ぶ | [GitHub Issues](https://github.com/pekopekojun/mcu-test-bench/issues) |
 
 ## 守ること
 
@@ -17,6 +18,13 @@ Cortex-M0～M33 の実機統合テスト環境です。Python 3.12 / pytest、�
 3. 模擬試験の合格を、実機で確認したとは書きません。[確認状況](docs/status.md)の実機欄は、依頼者が実機の記録を示したときだけ更新します。
 4. `docs/tp_catalog.json` は手で編集せず、コマンドで生成します。
 5. 個体の番号や COM 番号は `*.local.json` に書き、コミットしません。
+
+## 課題の引き継ぎ
+
+- 残課題は GitHub Issues だけで管理します。資料やコードに TODO 一覧を作りません。
+- 着手前に該当する Issue の「完了条件」を読みます。満たした項目だけを報告し、PR に Issue 番号を書きます。
+- 作業の範囲外で見つけた問題はその場で直さず、報告します。Issue の作成は依頼者の了承を得てから行い、現状・影響・対応案・完了条件を書きます。
+- **「要判断」の Issue は、所有者の決定を確認してから着手します。**「実機が必要」の Issue は、模擬の合格だけで閉じません。
 
 ## 提出前に実行する
 
