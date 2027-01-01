@@ -1687,7 +1687,7 @@
 <rect x="493" y="550" width="29" height="14" rx="2" fill="#bb9e72" stroke="none" stroke-width="2"/>
 <text x="350" y="485" font-size="26" fill="#102f40" text-anchor="middle">NUCLEO-G474RE</text>
 <text x="350" y="741" font-size="34" fill="#197a9b" text-anchor="middle">STM32G4</text></g>
-<text x="2164" y="2640" font-size="44" fill="#f7fbff" text-anchor="middle">J1</text>
+<text x="2164" y="2640" font-size="44" fill="#f7fbff" text-anchor="middle">J1 + J6</text>
 <text x="2164" y="2692" font-size="32" fill="#f7fbff" text-anchor="middle">裏面</text>
 <text x="70" y="1930" font-size="41" fill="#102f40" text-anchor="start">積層イメージ</text>
 <rect x="210" y="2176" width="60" height="134" rx="0" fill="#8597a3" stroke="none" stroke-width="2"/>
@@ -1701,7 +1701,7 @@
 <rect x="70" y="2530" width="920" height="86" rx="9" fill="#102f40" stroke="none" stroke-width="2"/>
 <text x="530.0" y="2587" font-size="36" fill="#f7fbff" text-anchor="middle">共通基板</text>
 <text x="470" y="2260" font-size="30" fill="#102f40" text-anchor="middle">CN7 / CN10</text>
-<text x="470" y="2480" font-size="32" fill="#102f40" text-anchor="middle">J1</text>
+<text x="470" y="2480" font-size="32" fill="#102f40" text-anchor="middle">J1 + J6</text>
 <text x="70" y="2780" font-size="36" fill="#102f40" text-anchor="start">USB は左へ引き出し</text>
 <text x="70" y="2850" font-size="36" fill="#102f40" text-anchor="start">手前に 5 mm 張り出し</text>
 <text x="70" y="3050" font-size="32" fill="#102f40" text-anchor="start">配置検討図   /   コネクタの高さ・穴位置・配線経路は実装前に確認</text></g></svg>

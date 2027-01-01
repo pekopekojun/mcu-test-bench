@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="1110" viewBox="0 0 1720 1110"><title>交換部の上面図と J6 ピン配置案</title><g font-family="Arial,Noto Sans CJK JP,sans-serif" font-weight="bold">
+<rect x="0" y="0" width="1720" height="1110" rx="0" fill="#eef4f5"/>
+<text x="52" y="71" font-size="39" fill="#123346" text-anchor="start">下駄基板を外した共通基板　/　交換部の上面</text>
+<text x="54" y="122" font-size="24" fill="#123346" text-anchor="start">奥側：Pico 2・測定器コネクタ　　｜　　単位 mm</text>
+<rect x="50" y="170" width="1200" height="620" rx="17" fill="#123346"/>
+<circle cx="85" cy="205" r="23" stroke="#b4c7cf" stroke-width="10" fill="#091b25"/>
+<circle cx="1215" cy="205" r="23" stroke="#b4c7cf" stroke-width="10" fill="#091b25"/>
+<circle cx="85" cy="755" r="23" stroke="#b4c7cf" stroke-width="10" fill="#091b25"/>
+<circle cx="1185" cy="755" r="23" stroke="#b4c7cf" stroke-width="10" fill="#091b25"/>
+<text x="565" y="290" font-size="29" fill="#fff" text-anchor="middle">NUCLEO-G474RE   /   82.5 × 70</text>
+<rect x="150" y="170" width="825" height="700" fill="none" stroke="#42b5ae" stroke-width="4" stroke-dasharray="15 8"/>
+<text x="565" y="348" font-size="24" fill="#86e7cc" text-anchor="middle">CN7・CN10 は下駄基板の上面</text>
+<text x="650" y="481" font-size="32" fill="#96d9ff" text-anchor="middle">J1   /   Pico 2    2 × 25</text>
+<text x="650" y="528" font-size="24" fill="#fff" text-anchor="middle">24 信号    +    25 GND    +    NC</text>
+<rect x="300" y="580" width="700" height="80" rx="6" fill="#06161b"/>
+<rect x="338.20000000000005" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="338.20000000000005" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="363.6" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="363.6" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="389.0" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="389.0" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="414.4" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="414.4" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="439.8" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="439.8" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="465.20000000000005" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="465.20000000000005" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="490.6" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="490.6" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="516.0" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="516.0" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="541.4" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="541.4" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="566.8" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="566.8" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="592.2" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="592.2" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="617.6" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="617.6" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="643.0" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="643.0" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="668.4" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="668.4" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="693.8" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="693.8" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="719.2" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="719.2" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="744.6" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="744.6" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="770.0" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="770.0" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="795.4" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="795.4" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="820.8" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="820.8" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="846.2" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="846.2" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="871.6" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="871.6" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="897.0" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="897.0" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="922.4" y="600.3" width="14" height="14" rx="0" fill="#96d9ff"/>
+<rect x="922.4" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<rect x="947.8" y="600.3" width="14" height="14" rx="0" fill="#444"/>
+<rect x="947.8" y="625.7" width="14" height="14" rx="0" fill="#73878c"/>
+<text x="308" y="571" font-size="18" fill="#ffcf77" text-anchor="start">▼ 1</text>
+<rect x="1035" y="200" width="80" height="560" rx="6" fill="#06161b"/>
+<text x="1042" y="193" font-size="18" fill="#ffcf77" text-anchor="start">▼ 1</text>
+<text x="1172" y="353" font-size="37" fill="#ffcf77" text-anchor="middle">J6</text>
+<text x="1172" y="408" font-size="22" fill="#fff" text-anchor="middle">2 × 20</text>
+<text x="1172" y="500" font-size="24" fill="#86e7cc" text-anchor="middle">AD3</text>
+<text x="1172" y="554" font-size="22" fill="#d4bbff" text-anchor="middle">Logic 8</text>
+<text x="562" y="714" font-size="21" fill="#fff" text-anchor="middle">破線は MCU ボードの外形</text>
+<text x="562" y="835" font-size="22" fill="#123346" text-anchor="middle">手前へ 5 mm</text>
+<text x="52" y="950" font-size="31" fill="#123346" text-anchor="start">手配線</text>
+<text x="255" y="950" font-size="28" fill="#123346" text-anchor="start">J1 のみ使用。測定器は共通基板の端子から配線。</text>
+<text x="52" y="1024" font-size="31" fill="#123346" text-anchor="start">専用下駄</text>
+<text x="255" y="1024" font-size="28" fill="#123346" text-anchor="start">J1 と J6 を使用。オシロ入力は測定点に直結。</text>
+<rect x="1288" y="42" width="392" height="1025" rx="16" fill="#123346"/>
+<text x="1484" y="105" font-size="34" fill="#fff" text-anchor="middle">J6   /   測定器</text>
+<text x="1484" y="152" font-size="22" fill="#fff" text-anchor="middle">上面　左が奇数ピン</text>
+<rect x="1055.3" y="231.70000000000002" width="14" height="14" rx="0" fill="#ffcf77"/>
+<text x="1310" y="209" font-size="21" fill="#b4d0db" text-anchor="start">1</text>
+<text x="1356" y="209" font-size="23" fill="#ffcf77" text-anchor="start">W1</text>
+<rect x="1080.7" y="231.70000000000002" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1493" y="209" font-size="21" fill="#b4d0db" text-anchor="start">2</text>
+<text x="1539" y="209" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1055.3" y="257.1" width="14" height="14" rx="0" fill="#ffcf77"/>
+<text x="1310" y="249" font-size="21" fill="#b4d0db" text-anchor="start">3</text>
+<text x="1356" y="249" font-size="23" fill="#ffcf77" text-anchor="start">W2</text>
+<rect x="1080.7" y="257.1" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1493" y="249" font-size="21" fill="#b4d0db" text-anchor="start">4</text>
+<text x="1539" y="249" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1055.3" y="282.5" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1310" y="289" font-size="21" fill="#b4d0db" text-anchor="start">5</text>
+<text x="1356" y="289" font-size="23" fill="#86e7cc" text-anchor="start">DIO0</text>
+<rect x="1308" y="260" width="344" height="2" rx="0" fill="#86e7cc"/>
+<rect x="1080.7" y="282.5" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1493" y="289" font-size="21" fill="#b4d0db" text-anchor="start">6</text>
+<text x="1539" y="289" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1055.3" y="307.9" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1310" y="329" font-size="21" fill="#b4d0db" text-anchor="start">7</text>
+<text x="1356" y="329" font-size="23" fill="#86e7cc" text-anchor="start">DIO1</text>
+<rect x="1080.7" y="307.9" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1493" y="329" font-size="21" fill="#b4d0db" text-anchor="start">8</text>
+<text x="1539" y="329" font-size="23" fill="#86e7cc" text-anchor="start">DIO2</text>
+<rect x="1055.3" y="333.3" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1310" y="369" font-size="21" fill="#b4d0db" text-anchor="start">9</text>
+<text x="1356" y="369" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1080.7" y="333.3" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1493" y="369" font-size="21" fill="#b4d0db" text-anchor="start">10</text>
+<text x="1539" y="369" font-size="23" fill="#86e7cc" text-anchor="start">DIO3</text>
+<rect x="1055.3" y="358.7" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1310" y="409" font-size="21" fill="#b4d0db" text-anchor="start">11</text>
+<text x="1356" y="409" font-size="23" fill="#86e7cc" text-anchor="start">DIO4</text>
+<rect x="1080.7" y="358.7" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1493" y="409" font-size="21" fill="#b4d0db" text-anchor="start">12</text>
+<text x="1539" y="409" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1055.3" y="384.1" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1310" y="449" font-size="21" fill="#b4d0db" text-anchor="start">13</text>
+<text x="1356" y="449" font-size="23" fill="#86e7cc" text-anchor="start">DIO5</text>
+<rect x="1080.7" y="384.1" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1493" y="449" font-size="21" fill="#b4d0db" text-anchor="start">14</text>
+<text x="1539" y="449" font-size="23" fill="#86e7cc" text-anchor="start">DIO6</text>
+<rect x="1055.3" y="409.5" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1310" y="489" font-size="21" fill="#b4d0db" text-anchor="start">15</text>
+<text x="1356" y="489" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1080.7" y="409.5" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1493" y="489" font-size="21" fill="#b4d0db" text-anchor="start">16</text>
+<text x="1539" y="489" font-size="23" fill="#86e7cc" text-anchor="start">DIO7</text>
+<rect x="1055.3" y="434.9" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1310" y="529" font-size="21" fill="#b4d0db" text-anchor="start">17</text>
+<text x="1356" y="529" font-size="23" fill="#86e7cc" text-anchor="start">DIO8</text>
+<rect x="1080.7" y="434.9" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1493" y="529" font-size="21" fill="#b4d0db" text-anchor="start">18</text>
+<text x="1539" y="529" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1055.3" y="460.3" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1310" y="569" font-size="21" fill="#b4d0db" text-anchor="start">19</text>
+<text x="1356" y="569" font-size="23" fill="#86e7cc" text-anchor="start">DIO9</text>
+<rect x="1080.7" y="460.3" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1493" y="569" font-size="21" fill="#b4d0db" text-anchor="start">20</text>
+<text x="1539" y="569" font-size="23" fill="#86e7cc" text-anchor="start">DIO10</text>
+<rect x="1055.3" y="485.7" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1310" y="609" font-size="21" fill="#b4d0db" text-anchor="start">21</text>
+<text x="1356" y="609" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1080.7" y="485.7" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1493" y="609" font-size="21" fill="#b4d0db" text-anchor="start">22</text>
+<text x="1539" y="609" font-size="23" fill="#86e7cc" text-anchor="start">DIO11</text>
+<rect x="1055.3" y="511.1" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1310" y="649" font-size="21" fill="#b4d0db" text-anchor="start">23</text>
+<text x="1356" y="649" font-size="23" fill="#86e7cc" text-anchor="start">DIO12</text>
+<rect x="1080.7" y="511.1" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1493" y="649" font-size="21" fill="#b4d0db" text-anchor="start">24</text>
+<text x="1539" y="649" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1055.3" y="536.5" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1310" y="689" font-size="21" fill="#b4d0db" text-anchor="start">25</text>
+<text x="1356" y="689" font-size="23" fill="#86e7cc" text-anchor="start">DIO13</text>
+<rect x="1080.7" y="536.5" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1493" y="689" font-size="21" fill="#b4d0db" text-anchor="start">26</text>
+<text x="1539" y="689" font-size="23" fill="#86e7cc" text-anchor="start">DIO14</text>
+<rect x="1055.3" y="561.9" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1310" y="729" font-size="21" fill="#b4d0db" text-anchor="start">27</text>
+<text x="1356" y="729" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1080.7" y="561.9" width="14" height="14" rx="0" fill="#86e7cc"/>
+<text x="1493" y="729" font-size="21" fill="#b4d0db" text-anchor="start">28</text>
+<text x="1539" y="729" font-size="23" fill="#86e7cc" text-anchor="start">DIO15</text>
+<rect x="1055.3" y="587.3" width="14" height="14" rx="0" fill="#d4bbff"/>
+<text x="1310" y="769" font-size="21" fill="#b4d0db" text-anchor="start">29</text>
+<text x="1356" y="769" font-size="23" fill="#d4bbff" text-anchor="start">D0</text>
+<rect x="1308" y="740" width="344" height="2" rx="0" fill="#d4bbff"/>
+<rect x="1080.7" y="587.3" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1493" y="769" font-size="21" fill="#b4d0db" text-anchor="start">30</text>
+<text x="1539" y="769" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1055.3" y="612.7" width="14" height="14" rx="0" fill="#d4bbff"/>
+<text x="1310" y="809" font-size="21" fill="#b4d0db" text-anchor="start">31</text>
+<text x="1356" y="809" font-size="23" fill="#d4bbff" text-anchor="start">D1</text>
+<rect x="1080.7" y="612.7" width="14" height="14" rx="0" fill="#d4bbff"/>
+<text x="1493" y="809" font-size="21" fill="#b4d0db" text-anchor="start">32</text>
+<text x="1539" y="809" font-size="23" fill="#d4bbff" text-anchor="start">D2</text>
+<rect x="1055.3" y="638.1" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1310" y="849" font-size="21" fill="#b4d0db" text-anchor="start">33</text>
+<text x="1356" y="849" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1080.7" y="638.1" width="14" height="14" rx="0" fill="#d4bbff"/>
+<text x="1493" y="849" font-size="21" fill="#b4d0db" text-anchor="start">34</text>
+<text x="1539" y="849" font-size="23" fill="#d4bbff" text-anchor="start">D3</text>
+<rect x="1055.3" y="663.5" width="14" height="14" rx="0" fill="#d4bbff"/>
+<text x="1310" y="889" font-size="21" fill="#b4d0db" text-anchor="start">35</text>
+<text x="1356" y="889" font-size="23" fill="#d4bbff" text-anchor="start">D4</text>
+<rect x="1080.7" y="663.5" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1493" y="889" font-size="21" fill="#b4d0db" text-anchor="start">36</text>
+<text x="1539" y="889" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1055.3" y="688.9" width="14" height="14" rx="0" fill="#d4bbff"/>
+<text x="1310" y="929" font-size="21" fill="#b4d0db" text-anchor="start">37</text>
+<text x="1356" y="929" font-size="23" fill="#d4bbff" text-anchor="start">D5</text>
+<rect x="1080.7" y="688.9" width="14" height="14" rx="0" fill="#d4bbff"/>
+<text x="1493" y="929" font-size="21" fill="#b4d0db" text-anchor="start">38</text>
+<text x="1539" y="929" font-size="23" fill="#d4bbff" text-anchor="start">D6</text>
+<rect x="1055.3" y="714.3" width="14" height="14" rx="0" fill="#9aabb6"/>
+<text x="1310" y="969" font-size="21" fill="#b4d0db" text-anchor="start">39</text>
+<text x="1356" y="969" font-size="23" fill="#9aabb6" text-anchor="start">GND</text>
+<rect x="1080.7" y="714.3" width="14" height="14" rx="0" fill="#d4bbff"/>
+<text x="1493" y="969" font-size="21" fill="#b4d0db" text-anchor="start">40</text>
+<text x="1539" y="969" font-size="23" fill="#d4bbff" text-anchor="start">D7</text>
+<text x="1484" y="1031" font-size="22" fill="#fff" text-anchor="middle">DIO = AD3    /    D = Logic 8</text></g></svg>
