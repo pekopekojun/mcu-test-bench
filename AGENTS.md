@@ -29,6 +29,9 @@ Cortex-M0～M33 の実機統合テスト環境です。Python 3.12 / pytest、�
 ## 提出前に実行する
 
 ```sh
+python -m pip install ruff==0.11.12
+ruff check .
+ruff format --check .
 python -m mtb.catalog -o docs/tp_catalog.json
 python -m pytest -q --bench=sim-a
 python -m pytest -q --bench=sim-b
@@ -47,3 +50,7 @@ git diff --check
 | `mtb/` | 共通 API、ドライバ、模擬、レポート |
 | `pico/main.py` ／ `dut/` | Pico 側 MicroPython ／ DUT 側の診断 C コード |
 | `profiles/` ／ `targets/` | 機器設定 ／ ボード設定 |
+
+## 資料の文体
+
+日本語の本文は「です・ます」で統一します。表の項目、見出し、図のラベルでは体言止めを使えます。略語は初出で説明するか、用語集にリンクします。

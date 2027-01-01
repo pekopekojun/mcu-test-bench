@@ -5,7 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 from time import monotonic, sleep
 
-from bench import RigError
+from .bench import RigError
 
 from .sources import bounded, integer
 

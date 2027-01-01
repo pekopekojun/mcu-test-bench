@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from bench import RigError
+from .bench import RigError
 
 from .manual import InputError, Session, load_profile
 from .signals import Traces

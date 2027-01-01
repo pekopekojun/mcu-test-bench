@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from bench import RigError
+from .bench import RigError
 
 from .expectations import expect_equal
 from .sources import integer

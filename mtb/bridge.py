@@ -2,7 +2,7 @@
 
 from contextlib import contextmanager
 
-from bench import Bench, RigError, UsbLink
+from .bench import Bench, RigError, UsbLink
 
 from .faults import FaultInjector, SimPico
 from .pico_io import PicoIO

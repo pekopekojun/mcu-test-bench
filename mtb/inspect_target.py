@@ -5,7 +5,7 @@ import time
 from contextlib import contextmanager
 from xml.etree import ElementTree
 
-from bench import RigError
+from .bench import RigError
 
 from .sources import integer
 

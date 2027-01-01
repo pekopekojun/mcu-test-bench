@@ -4,7 +4,7 @@ import struct
 from contextlib import contextmanager
 from decimal import Decimal
 
-from bench import RigError
+from .bench import RigError
 from .sources import Supply, integer
 
 VID, PID = 0x2E3C, 0xAF01

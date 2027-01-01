@@ -5,7 +5,8 @@ from contextlib import contextmanager
 
 import pydwf as dwf
 
-from bench import RigError
+from .limits import valid_spi, valid_uart, MAX_SPI_BYTES, MAX_UART_CHARS
+from .bench import RigError
 
 from .sources import WaveSource, bounded, integer
 from .wave import Wave
@@ -123,10 +124,8 @@ class Discovery(WaveSource):
         return [Wave((raw >> ch) & 1, rate, "bit") for ch in lines]
 
     def query(self, command):
-        if not (
-            command.isascii() and command.isprintable() and 1 <= len(command) <= 64
-        ):
-            raise ValueError("UART expects 1..64 printable ASCII characters")
+        if not valid_uart(command):
+            raise ValueError(f"UART expects 1..{MAX_UART_CHARS} printable ASCII characters")
         uart = self.device.protocol.uart
         uart.reset()
         try:
@@ -155,8 +154,8 @@ class Discovery(WaveSource):
             uart.reset()
 
     def transfer(self, data):
-        if not isinstance(data, bytes) or not 1 <= len(data) <= 64:
-            raise ValueError("Expected 1..64 SPI bytes")
+        if not isinstance(data, bytes) or not valid_spi(data):
+            raise ValueError(f"Expected 1..{MAX_SPI_BYTES} SPI bytes")
         spi = self.device.protocol.spi
         spi.reset()
         try:

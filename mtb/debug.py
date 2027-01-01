@@ -6,7 +6,7 @@ from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from bench import RigError
+from .bench import RigError
 
 from .inspect_target import Inspection, member, register
 from .sources import integer

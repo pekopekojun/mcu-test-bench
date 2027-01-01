@@ -4,7 +4,7 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from typing import Callable
 
-from bench import RigError
+from .bench import RigError
 
 from . import api
 from .bridge import pico, simulated_bridge

@@ -3,7 +3,7 @@
 import argparse
 from contextlib import closing
 
-from bench import UsbLink
+from .bench import UsbLink
 
 
 def main():

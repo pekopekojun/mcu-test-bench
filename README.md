@@ -72,3 +72,7 @@ CAN / CAN FD は[拡張案](docs/faults.md)のみ。外部 LAN は不要。Logic
 | 実機での確認状況を見る | [確認状況](docs/status.md) | [実行環境の記録](docs/automation.md#evidence) |
 | AI に作業を依頼する | [AI エージェント向けの入口](AGENTS.md) | [TP 作成の指示書](docs/AI_TP_Guide.md) |
 | 機器を追加する | [ドライバ追加](docs/instruments.md#drivers) | [機器設定例](profiles/) |
+
+## 設計と保守
+
+[設計資料](docs/MTB_Design.html) ・ [用語集](docs/glossary.md) ・ [変更履歴](CHANGELOG.md)

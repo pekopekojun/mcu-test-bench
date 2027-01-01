@@ -4,7 +4,8 @@ import json
 from contextlib import ExitStack
 from pathlib import Path
 
-from bench import RigError
+from .limits import valid_spi, valid_uart, MAX_SPI_BYTES, MAX_UART_CHARS
+from .bench import RigError
 
 from . import connect
 from .pico_io import ANALOG, DIGITAL
@@ -99,16 +100,16 @@ class Session:
             return [pin]
         if op == "uart":
             text = values[0]
-            if not (text.isascii() and text.isprintable() and 1 <= len(text) <= 64):
-                raise InputError("コマンド: 表示可能な ASCII 文字を1～64文字で入力してください")
+            if not valid_uart(text):
+                raise InputError(f"コマンド: 表示可能な ASCII 文字を1～{MAX_UART_CHARS}文字で入力してください")
             return [text]
         if op == "spi":
             try:
                 data = bytes.fromhex(values[0])
             except ValueError:
                 raise InputError("送信データ: 16進数で入力してください。例 A5 5A") from None
-            if not 1 <= len(data) <= 64:
-                raise InputError("送信データ: 1～64バイトで入力してください")
+            if not valid_spi(data):
+                raise InputError(f"送信データ: 1～{MAX_SPI_BYTES}バイトで入力してください")
             return [data]
         return list(values)
 
