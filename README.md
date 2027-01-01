@@ -25,7 +25,7 @@ PC（Python / pytest） ──USB──> 測定器・Pico 2 ──信号──> 
 | **まず試す**（機器不要・初めての方） | 下の[最初の実行](#start) → [説明スライド](docs/MTB_Overview.html) → [GUI](docs/gui.md) |
 | **測定器だけで試す**（DUT 不要） | [測定器操作説明書](docs/Instrument_Manual.md)。Pico 2 を使う場合は [Pico 2 の初期設定](docs/pico_setup.md) |
 | **自分のマイコンを試験する** | [Pico 2 の初期設定](docs/pico_setup.md) → [DUT の接続](docs/dut_setup.md) → [TP 別の配線](docs/instruments.md) |
-| **自分の試験を書く** | [TP の書き方](docs/tp_authoring.md) → [判定・自動化](docs/automation.md) |
+| **自分の試験を書く** | [TP の書き方](docs/tp_authoring.md) → [試験の実行と結果](docs/automation.md) |
 | **うまく動かない** | [困ったとき](docs/troubleshooting.md) |
 
 <a id="start"></a>
@@ -61,7 +61,7 @@ Pico を治具に使う場合は **Pico 2 無印（Arm 版 MicroPython）** を�
 | Digilent Analog Discovery 3 | オシロ・ロジアナ・波形生成・通信 | [AD3](docs/Instrument_Manual.md#ad3) |
 | Saleae Logic 8 | D0～D7 同時取得・波形解析 | [Logic 2](docs/logic8.md) |
 | Raspberry Pi Pico 2 | 通信・異常注入・GPIO・ADC・PIO | [初期設定](docs/pico_setup.md#pico-setup) ／ [ソース](pico/main.py) |
-| CMSIS-DAP（Raspberry Pi Debug Probe 等） / SEGGER J-Link | SWD・RAM 操作・ブレークポイント・FW 書込み | [接続](docs/debug.md) ／ [Pack](docs/automation.md) |
+| CMSIS-DAP（Raspberry Pi Debug Probe 等） / SEGGER J-Link | SWD・RAM 操作・ブレークポイント・FW 書込み | [接続](docs/debug.md) ／ [書込み](docs/debug.md#flash) |
 | RIGOL DHO802・804・812・814・914・924・914S・924S | オシロ波形取得 | [USB VISA](docs/Instrument_Manual.md#dho) |
 | RIGOL DP832 / DP832A | 電圧・電流制限・出力・電圧読出し | [USB VISA](docs/Instrument_Manual.md#power) |
 | ALIENTEK DP100 | 電圧・電流制限・出力・電圧／電流読出し | [USB HID](docs/Instrument_Manual.md#dp100) |
@@ -73,12 +73,12 @@ Pico を治具に使う場合は **Pico 2 無印（Arm 版 MicroPython）** を�
 | 機能 | AD3 | Pico 2 | Logic 8 |
 |---|---|---|---|
 | UART | 115200、8N1 | 115200、8N1 ／ [8E1 異常送信](docs/faults.md) | — |
-| SPI | マスター、Mode 0 | マスター・[スレーブ](docs/advanced.md#virtual)、Mode 0 ／ [異常送信](docs/faults.md) | — |
+| SPI | マスター、Mode 0 | マスター・[スレーブ](docs/pico_io.md#virtual)、Mode 0 ／ [異常送信](docs/faults.md) | — |
 | I²C | — | ターゲット 0x50・[NACK](docs/faults.md)（I2CTarget 必須） | — |
 | GPIO・ADC | — | [入出力・ADC 3入力](docs/pico_io.md) | — |
 | 波形生成 | 矩形波・DC | [PWM・単発・同期出力（最大1,024状態）](docs/pico_io.md)・[指定数パルス](tp/test_timer.py) | — |
-| 回転信号 | — | [AB相・Hall](docs/advanced.md#virtual) | — |
-| [相補 PWM](docs/automation.md#pwm)・[応答時間](docs/advanced.md#timing) | 同時取得 | — | 同時取得 |
+| 回転信号 | — | [AB相・Hall](docs/pico_io.md#virtual) | — |
+| [相補 PWM](docs/timing.md#pwm)・[応答時間](docs/timing.md#timing) | 同時取得 | — | 同時取得 |
 
 CAN / CAN FD は[拡張案](docs/faults.md#can)だけで、未実装です。外部 LAN は不要です。Logic 2 とは同じ PC の中で通信します。
 
@@ -91,9 +91,10 @@ CAN / CAN FD は[拡張案](docs/faults.md#can)だけで、未実装です。外
 | 測定器を設定する | [測定器設定 JSON リファレンス](docs/rig.md) ／ [設定例](profiles/) |
 | 治具（接続基板）で配線する | [接続治具](hardware/README.md) ／ [AD3 の接続](hardware/ad3.md) ／ [TP 別配線カード（HTML）](hardware/wiring.html) |
 | 通信異常を試す | [異常注入](docs/faults.md) |
-| GPIO・PWM・ADC を使う | [Pico 2 の入出力](docs/pico_io.md) |
-| マイコンの内部を読む、FW を書き込む | [SWD 接続](docs/debug.md) ／ [FW 書込み](docs/automation.md#flash) |
-| 条件の組合せ、連続試験、応答時間 | [拡張機能](docs/advanced.md) |
+| GPIO・PWM・ADC、仮想周辺機器を使う | [Pico 2 の入出力](docs/pico_io.md) |
+| マイコンの内部を読む、FW を書き込む | [SWD](docs/debug.md) |
+| 応答時間、周期、デッドタイムを測る | [波形の時間測定](docs/timing.md) |
+| 実行オプション、条件の組合せ、連続試験、結果の見方 | [試験の実行と結果](docs/automation.md) |
 | 通信が切れたときの出力を知る | [停止時の動作](docs/pico_maintenance.md#stop) |
 
 ### 保守・開発する人向け

@@ -1,77 +1,38 @@
-# MCU の切替えと試験の自動実行
+# 試験の実行と結果
 
-[FW 書込み](#flash) ／ [初期化・RAM 変数](#setup) ／ [相補 PWM](#pwm) ／ [結果・失敗時の調査](#evidence)
+[共通処理](#setup) ／ [条件待ち](#wait) ／ [条件の組合せ・要求対応](#matrix) ／ [連続試験](#endurance) ／ [結果・失敗時の調査](#evidence)
 
-必要な節だけを参照してください。通常の TP 実行で FW 書込みは不要です。Python 3.12、リポジトリ直下で実行します。実機での確認状況は[一覧](status.md)を参照してください。
+必要な節だけを参照してください。コマンドは Python 3.12 の環境で、リポジトリ直下から実行します。`lab` や `tp` を使う Python 例は、[TP 関数内](tp_authoring.md)の抜粋です。
+
+## 実行オプション
 
 | 設定 | 記載する内容 | 例 |
 |---|---|---|
-| `--rig` | USB 機器の個体、役割、測定条件 | [CMSIS-DAP](../profiles/cmsisdap.json)・[J-Link](../profiles/jlink.json) |
-| `--dut` | MCU 型番、Pack、FW、信号名、共通処理 | [SWD 用](../targets/board.example.json)・[信号名のみ](../targets/pwm.json) |
+| `--rig` | USB 機器の個体、役割、測定条件 | [Pico 2](../profiles/pico.json)・[AD3](../profiles/ad3.json)。[設定方法](rig.md) |
+| `--dut` | MCU 型番、Pack、FW、信号名、[共通処理](#setup) | [SWD 用](../targets/board.example.json)・[信号名のみ](../targets/pwm.json) |
 | `--hardware` | 明示した実機構成を使用 | 実機は TP ファイルを1つ選択 |
-| `--flash-fw` | 最初の lab 初期化時に1回だけ書込み | 既定は無効。実機限定 |
+| `--flash-fw` | 最初の lab 初期化時に1回だけ[書込み](debug.md#flash) | 既定は無効。実機限定 |
 | `--requirements-json` | 要求 ID 一覧 | [例](../targets/requirements.example.json) |
 | `--reports` | 試験終了時に Excel と HTML を出力 | 実機・模擬共通 |
 
-<a id="flash"></a>
-
-## 1　ローカルの CMSIS-Pack で FW を書き込む
-
-MCU メーカーから入手した信頼できる Device Family Pack（DFP、拡張子 .pack）を使います。Pack 内の対象型番の定義と Flash アルゴリズム（FLM）を pyOCD で使用します。自動ではダウンロードしません。Pack の中に対象領域用の FLM がない場合は書き込めません。
-
-[SWD の配線・プローブ選択](debug.md)を確認し、負荷と電力段を外します。以下は PowerShell と CMSIS-DAP の例です。J-Link の場合は `cmsisdap` を `jlink` に変更します。すでに [TP15](debug.md) でプローブを設定した場合は `profiles/swd.local.json` を再利用します。コピーし直さないでください。
-
-`mtb.flash` の引数は実際の .pack パスに置き換えます。このコマンド単体は型番の一覧表示だけを行います。
-
-```powershell
-python -m pip install -r requirements.txt -r requirements-debug.txt
-python -m mtb.identify --debug cmsisdap
-python -m mtb.flash "C:/Packs/Vendor.Device_DFP.1.0.0.pack"
-```
-
-初めて使うファイルだけをコピーします。
-
-```powershell
-Copy-Item profiles/cmsisdap.json profiles/swd.local.json
-Copy-Item targets/board.example.json targets/board.local.json
-```
-
-個別設定は Git 管理外の `*.local.json` に保存します。
-
-| 項目 | 設定方法 |
-|---|---|
-| rig の devices.probe.uid | USB プローブの UID に完全一致させる |
-| DUT の target | 上で一覧表示した対象品種名。rig の target より優先 |
-| pack | ローカルの .pack ファイル。パスは絶対パスか実行ディレクトリ基準 |
-| elf | リンク済み Arm ELF32 / AXF（リトルエンディアン）。HEX / BIN は対象外 |
-| svd | [周辺レジスタ読出し](advanced.md#swd)に使用するローカルファイル（任意） |
-| identity.address | MCU のマニュアルで確認した、32 bit で安全に読めるデバイス ID レジスタのアドレス |
-| identity.mask / value | `(読出し値 & mask) == value` で照合。16進数は JSON 文字列で指定 |
-
-プローブ UID、CPU の CPUID、MCU のデバイス ID は別の値です。ID が複数品種で共通の場合は個別品種まで識別できません。実装品種、容量、リンク先、保護領域は実行前に確認します。
-
-**次のコマンドは Flash の内容を変更します。**
-
-```powershell
-python -m pytest -v tp/test_debug.py --hardware --rig profiles/swd.local.json --dut targets/board.local.json --flash-fw --reports
-```
-
-書込みを省く場合は `--flash-fw` を外します。TP15 単体の判定は CPUID の実装者コードのみです。
-
-このコマンドは次の順に動きます。
-
-1. 指定 DFP の型番を選択します。同名の組込みターゲットより優先します。
-2. ELF のデータを持つ全 PT_LOAD の物理アドレスが FLM のある Flash 領域内か確認します。RAM 宛て、重複、ID 不一致などは書込み前に中止します。
-3. CPU を停止し、セクタ消去方式で書き込みます。自動保護解除は無効です。**途中で止まっても、元の FW には戻りません。**
-4. リセットして停止し、対象データを全バイト読み戻します。一致後に再開します。失敗時は後続の lab 試験も中止します。
-
-Pack と ELF の SHA-256、読出し ID、対象範囲、照合完了は最初の TP の events.jsonl で追跡できます。実機対応範囲は対象 DFP と pyOCD に依存します。[pyOCD の Pack 対応](https://pyocd.io/docs/target_support.html)
-
 <a id="setup"></a>
 
-## 2　共通処理・RAM 変数・条件待ち
+## 1　TP の前後に行う共通処理
 
-各 TP の lab 初期化時に `reset_before`（既定 false）、`settle_ms`（既定 0）の順で実行します。`resume_after`（既定 false）は TP の後処理で CPU を再開します。失敗時も再開するため、停止保持が必要なら false のまま使います。
+`--dut` の JSON に書くと、すべての TP に適用されます。
+
+| 項目 | 既定値 | 動作 |
+|---|---|---|
+| `reset_before` | `false` | TP の前に MCU をリセットします。[SWD プローブ](debug.md)が必要です |
+| `settle_ms` | `0` | リセットの後に、指定した時間だけ待ちます |
+| `read_dut_version` | `false` | 待ち時間の後に [DUT の FW 版](pico_maintenance.md#version)を読み、結果に残します |
+| `resume_after` | `false` | TP の後処理で CPU を再開します。失敗したときも再開するため、停止状態を保つなら `false` のまま使います |
+
+<a id="wait"></a>
+
+## 2　条件の成立を待つ
+
+次の例は、SWD で RAM 変数を書き換え、起動完了を待ちます。
 
 ```python
 with lab.debug.halted():
@@ -85,49 +46,63 @@ tp.wait_until(
 )
 ```
 
-- halted() はブロックの間だけ停止し、元が実行中の場合に再開します。個別操作は halt() / resume()、停止中のレジスタ読出しは read_register("pc") を使います。
-- 変数名は同一ビルドの ELF の .symtab から解決します。書込みは整列済みで書込み可能な RAM の 1・2・4 バイト整数用です。符号付きの変数には `signed=True` を付けます。模擬のプローブは CPUID の読出し専用です。
-- wait_until は独立した文にし、制限時間と説明をリテラルで記載します。PC が条件成立を確認した時間を記録します。コールバック自体の中断は行いません。µs 単位の応答時間は波形から測ります。
+- `tp.wait_until` は独立した文にし、制限時間と説明をリテラルで書きます。
+- 記録するのは、条件の成立を PC が確認した時間です。µs 単位の応答時間は[波形](timing.md)から測ります。
+- 条件を調べる処理そのものは中断しません。
+- `lab.debug` の使い方は [SWD の変数操作](debug.md#variables)を参照してください。
 
-<a id="pwm"></a>
+<a id="matrix"></a>
 
-## 3　相補 PWM の同時取得
+## 3　条件の組合せ・要求対応
 
-[TP16](../tp/test_complementary.py) はアクティブ High の 20 kHz 相補 PWM が対象です。電力段を外し、上側を D2、下側を D3、GND を共通接続します。入力定格と論理レベルを事前に確認します。端子を変える場合は [信号名設定](../targets/pwm.json) をコピーし、signals を編集します。
+[TP18](../tp/test_matrix.py) を PC で試します。
 
-| 使用する機器 | 初回の準備 |
-|---|---|
-| AD3 | [ad3_pwm.json](../profiles/ad3_pwm.json) を `profiles/ad3_pwm.local.json` にコピーし、[serial](rig.md#ad3) を設定 |
-| Logic 8 | [Logic 2 の準備と TP16 実行手順](logic8.md)を参照。設定は `profiles/logic8_pwm.local.json` |
-
-AD3 で実行する場合は次のコマンドを使います。
-
-```powershell
-python -m pytest -v tp/test_complementary.py --hardware --rig profiles/ad3_pwm.local.json --dut targets/pwm.json --reports
+```sh
+python -m pytest tp/test_matrix.py --reports --requirements-json targets/requirements.example.json
 ```
 
-`targets/pwm.json` は信号名の設定だけを含みます。FW も同時に書き込む場合は、機器設定に `debug` プローブを追加し、[書込み用の設定](#flash)に `signals` を含めます。
+| 目的 | 指定方法 | TP18 での動作 |
+|---|---|---|
+| 要求との対応付け | `@tp.case(requirement=["SWR-001","SWR-002"], ...)` | 複数の要求と複数の TP を関連付け可能。DEMO は説明用の ID |
+| 条件の組合せ | 固定値の `@pytest.mark.parametrize` を重ねる | Low / High × 1 / 100 回で4ケース。配線と FW は固定 |
+| 要求ごとの結果 | `--reports` | Excel・HTML の「要求対応」に要求 ID、TP、結果を表示 |
 
-TP 内での取得・保存例です。
+**「未紐付け」** は要求 ID がない試験です。**NOT RUN** は[指定した要求一覧](../targets/requirements.example.json)のうち、今回の結果にない要求です。試験未設計と今回の実行対象外の両方を含みます。
+
+実機は [TP17 の設定](pico_io.md)を使い、DUT を外して GP20 と GP21 を接続します。
+
+```sh
+python -m pytest tp/test_matrix.py --hardware --rig profiles/pico.local.json --dut targets/pico_io.json --reports
+```
+
+<a id="endurance"></a>
+
+## 4　連続試験
+
+TP18 では GPIO を繰り返し読みます。次は UART の応答確認に応用する例です。`uart` が使える機器設定と、`PING` に `PONG` を返す DUT が必要です。
 
 ```python
-pair = lab.logic.capture(signals=["PWM_U", "PWM_UN"])
-pair.save(evidence_dir, "pwm_pair", caption="上下アームの相補PWM")
+def check_uart(index, rng):
+    assert lab.uart.query("PING") == "PONG"
+
+count = tp.endurance(check_uart, folder=evidence_dir, iterations=10000,
+                     duration_s=3600, seed=42, stop_on_failure=False)
 ```
 
-| API | 測定内容 |
+| 項目 | 上の例での動作 |
 |---|---|
-| pair.widths_ns("PWM_U") | High 幅の配列。high=False で Low 幅 |
-| pair.jitter_ns("PWM_U") | 立上り周期の最大値と最小値の差 |
-| pair.delays_ns("PWM_U", "PWM_UN") | 立上りから相手側の次の立上りまで |
-| pair.phase_deg("PWM_U", "PWM_UN") | 同一周期の信号間の平均遅れ角 |
-| pair.deadtimes_ns("PWM_U", "PWM_UN") | 上側の立下りから下側の立上りまで。逆方向は引数を交換 |
+| 終了条件 | 1万回または1時間の早い方。片方だけでも指定可能。実行中の1回は中断しないため、通信にもタイムアウトを設定 |
+| 条件の再現 | コールバック内では引数 `rng` を使う。例の乱数シードは 42 |
+| 判定失敗 | `AssertionError` で通知。既定は即停止。`stop_on_failure=False` なら継続し、1件でも失敗があれば最終結果は失敗 |
+| 通信例外 | 設定にかかわらず即停止 |
+| 各回の記録 | `endurance.jsonl` に番号、経過秒、失敗、シードを保存。1ケースにつき1回の呼出しを想定 |
+| 集計 | レポートの「連続試験」に累計と失敗率を表示 |
 
-TP16 の設定例は 950～1050 ns、サンプル間隔 50 ns 以下です。両方向の最短・最長を判定し、同時 High は DUT の不合格（FAIL）、交互に切り替わらない波形は観測不成立（ERROR）とします。測定窓外やサンプル間の重なりは判定できません。閾値と時間分解能は対象仕様に合わせます。
+開始前にログ用の空き容量を確認します。USB 切断で出力が残る可能性があり、負荷をつないだ無人運転は検証対象外です。
 
 <a id="evidence"></a>
 
-## 4　結果と失敗時の証跡
+## 5　結果と失敗時の証跡
 
 | 目的 | コマンド |
 |---|---|
@@ -138,7 +113,7 @@ TP16 の設定例は 950～1050 ns、サンプル間隔 50 ns 以下です。両
 
 | 確認したいこと | ファイル | 確認内容 |
 |---|---|---|
-| 試験全体の合否 | `report.xlsx` / `report.html` | 分類3列、操作と判定、[要求対応・連続試験](advanced.md)、波形、未実行の判定、後処理エラー |
+| 試験全体の合否 | `report.xlsx` / `report.html` | 分類3列、操作と判定、[要求対応](#matrix)・[連続試験](#endurance)、波形、未実行の判定、後処理エラー |
 | 実行時の条件 | `case.json` | 実行時点のケース仕様。[全 TP の仕様生成](tp_authoring.md) |
 | 使ったソフトの版 | `environment.json` | コミットと未コミット変更の有無、Python・OS・ライブラリの版、PC 上の `pico/main.py` と設定した ELF の SHA-256。レポートの「実行環境」にも表示。**Pico や DUT で実際に動いている版の証明ではない** |
 | 期待値との差 | `checks.json` | 判定ごとの条件・実測値・合否 |

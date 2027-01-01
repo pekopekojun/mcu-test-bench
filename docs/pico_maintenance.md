@@ -73,7 +73,7 @@ SHA-256 は UTF-8 の改行を LF にそろえて計算します。CI は変更�
 シーケンスの送信には制限時間があります。2,048 バイトごとに 1 秒で、端数は切り上げます。最大の約 11 KB なら 6 秒です。応答待ちの 25 秒は別に数えます。送信が途中までで終わった場合はエラーになります。
 
 1. DUT と負荷を外し、GP12～15 に何もつながない状態にします。
-2. `profiles/pico_io.json` を `profiles/pico_io.local.json` にコピーし、`port` と `uid` を合わせます。
+2. [初期設定](pico_setup.md#bench)で作った `profiles/pico.local.json` を使います。
 3. 次を実行し、3回とも応答まで完了することと、`write_s` と `timeout_s` の差を記録します。
 4. 送信の途中で切断したときに出力が解除されるまでの時間は、別にオシロで測ります。
 
@@ -84,7 +84,7 @@ import json
 from pathlib import Path
 from mtb import connect
 
-rig = json.loads(Path("profiles/pico_io.local.json").read_text(encoding="utf-8"))
+rig = json.loads(Path("profiles/pico.local.json").read_text(encoding="utf-8"))
 def observe(event):
     if "usb" in event:
         print(event["usb"])

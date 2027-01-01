@@ -6,7 +6,7 @@
 |---|---|---|
 | [TP02](../tp/test_signals.py) 10 kHz | AD3 W1 → Logic 8 D0。DUT は外す | [logic8_ad3.json](../profiles/logic8_ad3.json) |
 | [TP09](../tp/test_timer.py) 16 kHz × 16パルス | Pico GP10 → DUTタイマ入力、GP11、Logic 8 D1 に分岐。診断UARTも接続 | [logic8_pico.json](../profiles/logic8_pico.json) |
-| [TP16](automation.md#pwm) 相補 PWM | 上側 → D2、下側 → D3 | [logic8_pwm.json](../profiles/logic8_pwm.json) |
+| [TP16](timing.md#pwm) 相補 PWM | 上側 → D2、下側 → D3 | [logic8_pwm.json](../profiles/logic8_pwm.json) |
 
 [実機試験の注意](Instrument_Manual.md) に従い、電源を切って配線します。3.3 V ロジック、GND 共通です。TP09 はアイドル Low を確保します。
 
@@ -42,6 +42,6 @@ python -m mtb.identify --logic8
 - lab.logic.capture_bit(line=0) は指定した1本の先頭区間を返します。line は 0～7 です。rate_hz は Logic 2 が選択可能な値を指定します。
 - on_armed 指定時は手動取得を開始し、50 ms 待って刺激関数を呼びます。機器のトリガ待機完了を保証する信号は使いません。最初の立上りの前に最大1/8窓を残します。刺激前後に別の信号が入る連続クロックには使いません。
 - 取得したデジタルバイナリ v0 の遷移時刻をサンプル列へ変換します。最大100万点、1秒窓、取得全体で400万遷移までです。変換後の波形は TP から Wave.save で PNG / CSV に保存します。
-- [複数チャネル同時取得](automation.md) は同じキャプチャから各信号を抽出します。プロトコルデコード、Logic Pro 8 は対象外です。
+- [複数チャネル同時取得](timing.md) は同じキャプチャから各信号を抽出します。プロトコルデコード、Logic Pro 8 は対象外です。
 
 [Automation API](https://docs.saleae.com/automation/api/automation/LogicDeviceConfiguration) ／ [バイナリ仕様](https://www.saleae.com/support/logic-software/saving-and-exporting-data/binary-export-format-logic-2)

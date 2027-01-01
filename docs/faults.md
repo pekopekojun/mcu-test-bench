@@ -23,14 +23,14 @@ TP10 は異常の種類ごとに独立した2ケースです。TP12 の反転規
 2. [Pico セットアップ](pico_setup.md#pico-setup) に従い、[main.py](../pico/main.py) を転送します。I²C には machine.I2CTarget 対応ビルドが必要です。
 3. [DUT A](../dut/agent.h) の試験ビルドで ENABLE_BENCH_AGENT と ENABLE_FAULT_MONITOR を有効化し、下記のフックを実装します。製品ビルドでは無効化します。
 4. 電源を切りループバック線をすべて外します。電力段と負荷を外し、3.3 V ロジック、GND 共通で接続します。診断と対象バスだけでも実行できます。
-5. `python -m mtb.identify --pico COM7` で UID を確認します。[pico_faults.json](../profiles/pico_faults.json) を `profiles/faults.local.json` にコピーし、`port` と `uid` を実機に合わせます。
+5. [初期設定](pico_setup.md#bench)で作った `profiles/pico.local.json` をそのまま使います。
 
 ### 実機で SPI の2ケースだけを実行
 
 [共通基板](../hardware/README.md)は1セットで足ります。
 
 ```powershell
-python -m pytest -v tp/test_faults.py --rig=profiles/faults.local.json --hardware -k spi
+python -m pytest -v tp/test_faults.py --rig=profiles/pico.local.json --hardware -k spi
 ```
 
 `-k uart`、`-k i2c` でも個別に実行できます。全部の配線が済んでいれば `-k spi` を外します。判定の根拠となる要求と応答は、各試験の `events.jsonl` に残ります。

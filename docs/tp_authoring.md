@@ -101,7 +101,7 @@ def test_tp01_scope_measures_16khz_25_percent_pwm(lab: Lab, evidence_dir, record
 |---|---|---|
 | 応答を確認 | `tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT", description="クロック不足の検出")` | 完全一致 |
 | 許容差を確認 | `tp.expect_range(...)` | 下限・上限を含む |
-| 状態変化を待つ | `tp.wait_until(...)` | [時間測定の例](advanced.md) |
+| 状態変化を待つ | `tp.wait_until(...)` | [条件待ちの例](automation.md#wait) |
 | 式を直接確認 | `assert ...` | 仕様に式が残る。判定別の実測値を残すには上の equal / range を使用 |
 
 判定は1行に1つずつ書きます。引数は複数行に分けられます。範囲・説明・単位には固定値か pytest のパラメータを使います。等価判定の期待値が変数なら、仕様には `expected.expression`、結果には評価済みの `expected` が入ります。バイト列は16進表記です。
@@ -136,5 +136,5 @@ def test_tp01_scope_measures_16khz_25_percent_pwm(lab: Lab, evidence_dir, record
 | 配置 | `tp/test_*.py` のトップレベルにテスト関数を作成 |
 | 手順 | 代入、関数呼出し、`assert`、`with`、ローカル関数定義。仕様にはコードの記載順で出力 |
 | 条件違い | `if` による分岐は避け、固定値の `pytest.mark.parametrize` を使用。概要と分類では `{引数名}` を使用可能 |
-| 繰り返し | `for` の代わりに `tp.endurance` を使用。[条件の組合せ・連続試験](advanced.md) |
+| 繰り返し | `for` の代わりに `tp.endurance` を使用。[条件の組合せ・連続試験](automation.md#matrix) |
 | AI に作成を依頼 | [依頼文のひな形と作成ルール](AI_TP_Guide.md) |

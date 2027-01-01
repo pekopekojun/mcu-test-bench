@@ -164,7 +164,7 @@ test.value="09";
 const source=get("source"),monitor=get("monitor");
 const spiFault="11 / 12";
 // Rig and target templates, as listed in docs/instruments.md.
-const rigs={"01":"ad3","02":"ad3","03":"ad3","04":"pico","05":"pico","06":"pico","07":"pico","09":"ad3_pico","10":"pico_faults","13 / 14":"pico_faults","16":"ad3_pwm","17":"pico_io","18":"pico_io","19 / 20":"pico","GPIO":"pico_io"};
+const rigs={"01":"ad3","02":"ad3","03":"ad3","04":"pico","05":"pico","06":"pico","07":"pico","09":"ad3_pico","10":"pico","13 / 14":"pico","16":"ad3_pwm","17":"pico","18":"pico","19 / 20":"pico","GPIO":"pico"};
 const targets={"16":"pwm","17":"pico_io","18":"pico_io","GPIO":"pico_io"};
 function setup(id,source){
  const rig={"04AD3":"ad3","07AD3":"ad3","09Logic 8":"logic8_pico","16Logic 8":"logic8_pwm"}[id+source]||rigs[id];
@@ -211,7 +211,7 @@ function draw(){
  const route=get("route");
  if(bnc)route.textContent="AD3 BNC ／ "+(direct?"パネル配線なし":"J5 は DIO・GND のみ")+" ／ JP-M 開放";
  if(id===spiFault){
-  route.textContent=(dual?"1号機 UART、2号機 SPI。両方の GND を DUT へ ／ pico_dual_spi.json":"1セット ／ pico_faults.json")+" ／ JP-M 開放";
+  route.textContent=(dual?"1号機 UART、2号機 SPI。両方の GND を DUT へ ／ pico_dual_spi.json":"1セット ／ pico.json")+" ／ JP-M 開放";
   if(dual&&watch)route.textContent+=" ／ 観測は2号機";
  }
  route.textContent+=setup(id,source.value);

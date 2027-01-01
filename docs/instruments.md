@@ -16,8 +16,8 @@
 | [02](../tp/test_signals.py) | `ad3.json` / [logic8_ad3.json](logic8.md) | W1 → AD3 DIO0 または Logic 8 D0。10 kHz のクロック |
 | [07](../tp/test_spi.py) | `ad3.json` / `pico.json` | MOSI と MISO だけを短絡。AD3 は JP-M 全開放で DIO4 → DIO5、Pico 2 は GP19 → GP16。Mode 0、500 kHz 要求、MSB first |
 | [08](../tp/test_power.py) | [power.json](Instrument_Manual.md#power) / [dp100.json](Instrument_Manual.md#dp100) | 無負荷、出力 OFF で開始。3.3 V、100 mA 制限を設定し電源自身の電圧を確認。DP100 は専用プリセットを選択 |
-| [17](pico_io.md) | `pico_io.json` | GP20 → GP21 と GP26 に分岐。`--dut targets/pico_io.json` |
-| [18](advanced.md) | `pico_io.json` | GP20 → GP21。`--dut targets/pico_io.json` |
+| [17](pico_io.md#tp17) | `pico.json` | GP20 → GP21 と GP26 に分岐。`--dut targets/pico_io.json` |
+| [18](automation.md#matrix) | `pico.json` | GP20 → GP21。`--dut targets/pico_io.json` |
 | [19・20](../tp/test_loopback.py) | `pico.json` | DUT を外し、GP0 → GP1、GP10 → GP11 を接続。[ループバック手順](pico_setup.md#bench) |
 
 TP17・18 では `--dut` を Pico 2 の信号名と GP 番号の対応付けに使います。
@@ -32,11 +32,11 @@ TP17・18 では `--dut` を Pico 2 の信号名と GP 番号の対応付けに�
 | [05](../tp/test_dut.py) | `pico.json` | 診断 UART ＋ GP10 → DUT タイマ入力。DUT 側で GP11 に分岐 |
 | [06](../tp/test_dut.py) | `pico.json` | 診断 UART ＋ GP4 SDA、GP5 SCL、プルアップ。DUT がマスター。Pico 2 が 0x50 に応答。0x51 は空ける |
 | [09](../tp/test_timer.py) | `ad3_pico.json` / [logic8_pico.json](logic8.md) | TP05 の配線から AD3 DIO1 または Logic 8 D1 にも分岐。アイドル Low を確保し、16 パルスの実測と MCU の計数を照合 |
-| [10～14](faults.md) | `pico_faults.json` | 診断 UART ＋ 試験対象のバス。TP10 は別の UART RX が必要。TP11・12 は [Solo 2セットで分担](../profiles/pico_dual_spi.json)も可 |
+| [10～14](faults.md) | `pico.json` | 診断 UART ＋ 試験対象のバス。TP10 は別の UART RX が必要。TP11・12 は [Solo 2セットで分担](../profiles/pico_dual_spi.json)も可 |
 | [15](debug.md) | `cmsisdap.json` / `jlink.json` | SWD で CPUID を読み出す。診断 UART 不要 |
-| [16](automation.md#pwm) | `ad3_pwm.json` / `logic8_pwm.json` | 上側 PWM → D2、下側 → D3。`--dut targets/pwm.json` |
+| [16](timing.md#pwm) | `ad3_pwm.json` / `logic8_pwm.json` | 上側 PWM → D2、下側 → D3。`--dut targets/pwm.json` |
 
-`machine.I2CTarget` 非対応時は `pico.json` の `roles` から `i2c_device` を外し、TP06・13・14 を除外します。
+Pico 2 を1台で使う TP の機器設定は、すべて `pico.json` です。MicroPython が `machine.I2CTarget` に対応していない場合、TP06・13・14 は ERROR になります。
 
 <a id="drivers"></a>
 

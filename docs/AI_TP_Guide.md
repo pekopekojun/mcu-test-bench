@@ -51,8 +51,10 @@ docs/AI_TP_Guide.md に従って TP を追加してください。
 | 正常 → 異常 → 復帰を検証 | [TP10～14](../tp/test_faults.py) ／ [DUT 側フック](faults.md) |
 | パルス数や波形を照合 | [TP09](../tp/test_timer.py) ／ [TP16](../tp/test_complementary.py) |
 | GPIO・ADC・PWM | [Pico 入出力](pico_io.md) |
-| 要求対応・条件組合せ・反復 | [TP18](../tp/test_matrix.py) ／ [実行手順](advanced.md) |
-| FW・内部状態・仮想周辺 | [初期化](automation.md) ／ [拡張 API](advanced.md) |
+| 要求対応・条件組合せ・反復 | [TP18](../tp/test_matrix.py) ／ [実行手順](automation.md#matrix) |
+| FW・内部状態 | [共通処理](automation.md#setup) ／ [SWD](debug.md) |
+| 応答時間・周期・幅 | [波形の時間測定](timing.md) |
+| 仮想周辺 | [Pico 2 の仮想周辺機器](pico_io.md#virtual) |
 
 - 未使用の TP 番号を選び、要求 ID がある場合は @tp.case の requirement に配列で指定します。ID や閾値は推測で補いません。
 - 前の TP の状態に依存させず、刺激、観測、判定をコード上で区別します。送信成功と DUT 側の処理成功を別々に確認します。
@@ -103,7 +105,7 @@ def test_tp99_uart_accepts_boundary_bytes(lab: Lab, value, expected):
 
 | 使えない書き方 | 代わり |
 |---|---|
-| `if`、`for`、`while` | 条件違いは `parametrize`、反復は [`tp.endurance`](advanced.md#endurance) |
+| `if`、`for`、`while` | 条件違いは `parametrize`、反復は [`tp.endurance`](automation.md#endurance) |
 | `try` / `finally` | 後始末は `with`。後始末付きの役割がなければ `contextmanager` をテスト関数の外に定義 |
 | `a += 1` | `a = a + 1` |
 | 関数内の `import`、`return` | `import` はファイル先頭へ。`return` は書かない |
@@ -118,9 +120,9 @@ def test_tp99_uart_accepts_boundary_bytes(lab: Lab, value, expected):
 
 ### 模擬が対応していないとき
 
-模擬の DUT は、既存 TP が使う応答だけを返します。正しく書いた TP でも、新しい診断コマンドや[仮想周辺](advanced.md#virtual)の受信値などでは失敗します。次の順に判断します。
+模擬の DUT は、既存 TP が使う応答だけを返します。正しく書いた TP でも、新しい診断コマンドや[仮想周辺](pico_io.md#virtual)の受信値などでは失敗します。次の順に判断します。
 
-1. 失敗の原因が TP の誤りか、模擬にない動作かを、[模擬の実装](../mtb/faults.py)（`SimPico`）と[同](../mtb/sim.py)で確かめます。
+1. 失敗の原因が TP の誤りか、模擬にない動作かを、[模擬の Pico と DUT](../mtb/sim_pico.py)、[模擬の測定器](../mtb/sim.py)で確かめます。
 2. **期待値や許容差は変えません。** 期待値を返すだけの応答を模擬に足すことも禁止です。
 3. 模擬にない動作なら、引数に `hardware_only` を追加します。模擬では SKIP、`--hardware` では通常どおり実行されます。
 4. 仕様書から動作を独立に実装できる場合だけ、模擬モデルの拡張を別の変更として提案します。

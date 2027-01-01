@@ -161,7 +161,7 @@ F1 が未実装のとき、JP5 が開放のとき、USB が未接続のときは
 
 ## 2セット使用時
 
-TP11・12 は1セットなら [pico_faults.json](../profiles/pico_faults.json)です。分担するときは [pico_dual_spi.json](../profiles/pico_dual_spi.json) の port と uid を実機に合わせ、PC に USB 2本で個別接続します。
+TP11・12 は1セットなら [pico.json](../profiles/pico.json)です。分担するときは [pico_dual_spi.json](../profiles/pico_dual_spi.json) の port と uid を実機に合わせ、PC に USB 2本で個別接続します。
 
 | 治具 | DUT へ接続 | 役割 |
 |---|---|---|

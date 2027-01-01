@@ -12,8 +12,8 @@
 | USB HID で電源を操作する | ALIENTEK DP100 | [DP100 単体](#dp100) |
 | 通信・パルスを試す | Pico 2、必要に応じて DUT | [通信・異常注入](#pico) |
 | GPIO・ADC・PWM を使う | Pico 2 | [入出力とシーケンス](pico_io.md) |
-| 相補 PWM・応答時間を測る | AD3 または Logic 8 | [相補 PWM](automation.md#pwm) ／ [応答時間](advanced.md#timing) |
-| FW を書き込む | CMSIS-DAP / J-Link | [Pack 書込み](automation.md) |
+| 相補 PWM・応答時間を測る | AD3 または Logic 8 | [相補 PWM](timing.md#pwm) ／ [応答時間](timing.md#timing) |
+| FW を書き込む | CMSIS-DAP / J-Link | [Pack 書込み](debug.md#flash) |
 | SWD で CPU・RAM を読む | CMSIS-DAP / J-Link | [TP15 接続手順](debug.md) |
 | 波形・実測値を確認する | PC | [結果とトラブル対処](#results) |
 
@@ -220,16 +220,16 @@ python -m mtb.identify --pico COM7
 Copy-Item profiles/pico.json profiles/pico.local.json
 ```
 
-3. bridge.port と bridge.uid を編集します。識別結果が `target_i2c: False` なら、`roles` から `i2c_device` だけを削除します。TP04・05・07 は実行できます。
+3. bridge.port と bridge.uid を編集します。識別結果が `target_i2c: False` でも、I²C を使わない TP は実行できます。
 4. 最初は DUT を外し、GP19 と GP16 だけを短絡します。TP07 は送信した6バイトと受信値の一致を確認します。
 
 ```powershell
 python -m pytest -v tp/test_spi.py -k tp07 --rig=profiles/pico.local.json --hardware
 ```
 
-**DUT を使うときは給電を止めて短絡線を外します。** [Pico 2 と DUT の配線・C コード](dut_setup.md)を確認してください。以下の TP04～06 は [試験用コマンド A](../dut/agent.h) の実装が必要です。ファイルは `tp/test_dut.py`、`-k` で対象を選びます。[pico.json](../profiles/pico.json) の `roles` を下表と照合してください。
+**DUT を使うときは給電を止めて短絡線を外します。** [Pico 2 と DUT の配線・C コード](dut_setup.md)を確認してください。以下の TP04～06 は [試験用コマンド A](../dut/agent.h) の実装が必要です。ファイルは `tp/test_dut.py`、`-k` で対象を選びます。
 
-| TP | 必要な役割 | 接続 | 操作と確認 |
+| TP | 使う役割 | 接続 | 操作と確認 |
 |---|---|---|---|
 | TP04 | `uart` | GP0 TX → DUT RX、GP1 RX ← DUT TX、115200 8N1 | PING → PONG、BAD! → ERR、再度 PING → PONG |
 | TP05 | `uart`、`pulses` | 診断 UART ＋ GP10 → タイマ入力と GP11 | 16 kHz で16パルスを与え、DUT の計数値を確認 |
@@ -239,7 +239,7 @@ python -m pytest -v tp/test_spi.py -k tp07 --rig=profiles/pico.local.json --hard
 python -m pytest -v tp/test_dut.py -k tp04 --rig=profiles/pico.local.json --hardware
 ```
 
-異常試験は [専用配線・DUT フック](faults.md) と pico_faults.json を使います。TP11 の例では同じデータを12クロックで打ち切り、診断 UART で異常を確認します。実際の TP は前後に正常通信も行います。
+異常試験は [専用配線・DUT フック](faults.md)が必要です。機器設定は同じものを使います。TP11 の例では同じデータを12クロックで打ち切り、診断 UART で異常を確認します。実際の TP は前後に正常通信も行います。
 
 ```python
 lab.faults.spi_frame(data=bytes.fromhex("A5 5A"), clock_bits=12)

@@ -2,13 +2,16 @@
 
 import json
 import re
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 from mtb.bench import RigError
-from mtb import DRIVERS, Lab, connect
+from mtb import DRIVERS, Driver, Lab, connect
 from mtb.api import ROLES
+from mtb.bridge import simulated_bridge
 from mtb.report import tables
+from mtb.sim_pico import SimPico
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,6 +88,39 @@ def test_templates_and_simulation():
         assert (single.samples == pair["U"].samples).all()
         with pytest.raises(RigError, match="Unknown logic signal"):
             lab.logic.capture_bit(line="unknown")
+
+
+def test_single_pico_profile(monkeypatch):
+    """One profile serves every job of one Pico, even without I2C target support."""
+    profile = json.loads((ROOT / "profiles/pico.json").read_text(encoding="utf8"))
+    device = profile["devices"]["bridge"]
+    del device["port"], device["uid"]
+    hello = SimPico().call("hello")
+    for i2c in (True, False):
+        answer = dict(hello, target_i2c=i2c)
+        monkeypatch.setattr(SimPico, "_op_hello", lambda self, op, args: answer)
+        provided = {}
+
+        @contextmanager
+        def opened(log, **options):
+            with simulated_bridge(log, **options) as roles:
+                provided.update(roles)
+                yield roles
+
+        with connect(profile, drivers={"pico": Driver(opened, False)}) as lab:
+            assert set(profile["roles"]) == set(provided)
+            assert lab.uart.query("PING") == "PONG"
+            actions = (
+                lambda: lab.i2c_device.set_register(0x10, 1),
+                lambda: lab.faults.i2c_reply(register=0x10, data=b"1"),
+                lambda: lab.faults.i2c_address_nack().__enter__(),
+            )
+            for action in actions:
+                if i2c:
+                    action()
+                    continue
+                with pytest.raises(RigError, match="I2CTarget required"):
+                    action()
 
 
 def test_report_keeps_each_check(tmp_path):

@@ -5,7 +5,7 @@ Pico 2 に試験用プログラムを入れ、**DUT（試験対象のマイコ�
 | この資料の後に読むもの | 内容 |
 |---|---|
 | [DUT の接続と診断コマンド](dut_setup.md) | マイコン基板との配線、DUT 側に入れる C コード |
-| [通信異常試験](faults.md) ／ [GPIO・ADC・PWM](pico_io.md) ／ [仮想周辺](advanced.md#virtual) | 目的別の使い方 |
+| [通信異常試験](faults.md) ／ [GPIO・ADC・PWM](pico_io.md) ／ [仮想周辺](pico_io.md#virtual) | 目的別の使い方 |
 | [停止時の動作・版管理・更新](pico_maintenance.md) | 通信が切れたときの出力、FW の版、`main.py` の更新手順 |
 
 ## 用意するもの
@@ -52,7 +52,7 @@ python -m mtb.identify --pico COM7
 | `api` / `build` | `2` / `RPI_PICO2` | Pico 2 無印か、Arm 版 MicroPython かを確認します |
 | `fw` | PC 側の版と同じ | `main.py` を転送し直します |
 | `uid` | Pico 2 ごとの固有番号 | 次の手順で設定ファイルに書きます |
-| `target_i2c` | I²C 試験には `True` が必要 | `False` なら設定の `roles` から `i2c_device` を削除し、I²C 試験を除外します |
+| `target_i2c` | I²C 試験には `True` が必要 | `False` でも、I²C 以外の試験は同じ設定で実行できます |
 
 <a id="bench"></a>
 
@@ -64,7 +64,7 @@ python -m mtb.identify --pico COM7
 Copy-Item profiles/pico.json profiles/pico.local.json
 ```
 
-2. `profiles/pico.local.json` の `port` に COM 番号、`uid` に手順1で表示された値を書きます。単体確認では `roles` から `i2c_device` を外します。
+2. `profiles/pico.local.json` の `port` に COM 番号、`uid` に手順1で表示された値を書きます。**Pico 2 を1台で使う試験は、すべてこの設定で実行します。**
 3. **USB を抜いてから**、次の3組を接続します。括弧内は物理ピン番号です。
 
 | 機能 | 接続 | 確認する TP |

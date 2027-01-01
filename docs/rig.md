@@ -58,7 +58,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 | [DP832 / DP832A](../profiles/power.json) | `rigol_dp832` | `power` 電源 | [RIGOL](#rigol) |
 | [ALIENTEK DP100](../profiles/dp100.json) | `alientek_dp100` | `power` | [DP100](#dp100) |
 | [Saleae Logic 8](../profiles/logic8_pwm.json) | `logic8` | `logic` | [Logic 8](#logic8) |
-| [Pico 2](../profiles/pico.json) | `pico` | `uart`、`spi`、`pulses` など | [Pico 2](#pico) |
+| [Pico 2](../profiles/pico.json) | `pico` | `uart`、`spi`、`pulses`、`gpio`、`faults` など[10種類](#pico) | [Pico 2](#pico) |
 | [CMSIS-DAP](../profiles/cmsisdap.json) / [J-Link](../profiles/jlink.json) | `cmsisdap` / `jlink` | `debug` | [プローブ](#probe) |
 | [PC 模擬](../profiles/sim.json) | `sim` / `sim_pico` | 全機能の模擬 / Pico 部分のみ | [模擬](#sim) |
 
@@ -156,10 +156,12 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 | 役割 | 用途・条件 |
 |---|---|
 | `uart`、`spi`、`pulses` | 通信・パルス送信 |
-| `i2c_device` | I²C ターゲット。hello 応答の `target_i2c` が有効 |
-| `faults` | [異常注入](faults.md)。`faults=1` |
-| `peripheral` | [仮想周辺機器](advanced.md)。`virtual=1` |
-| `gpio`、`pwm`、`adc`、`sequence` | [入出力](pico_io.md)。`io=1` |
+| `i2c_device` | I²C ターゲット。`machine.I2CTarget` に対応した MicroPython が必要 |
+| `faults` | [異常注入](faults.md) |
+| `peripheral` | [仮想周辺機器](pico_io.md#virtual) |
+| `gpio`、`pwm`、`adc`、`sequence` | [入出力](pico_io.md) |
+
+[pico.json](../profiles/pico.json) には、すべての役割を書いてあります。使わない役割を消す必要はありません。
 
 デジタル用は GP2、3、6、7、9～15、20～22、ADC は GP26～28 です。基板の物理ピン番号とは異なります。
 
@@ -178,7 +180,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 | `svd` | なし | レジスタ定義ファイル |
 | `identity` | なし | MCU 識別用の `address`、`mask`、`value`。[設定例](../targets/board.example.json) |
 
-[FW 書込み](automation.md)には `target`、`pack`、`elf`、`identity` と `--flash-fw` が必要です。JSON に `allow_flash` は指定できません。
+[FW 書込み](debug.md#flash)には `target`、`pack`、`elf`、`identity` と `--flash-fw` が必要です。JSON に `allow_flash` は指定できません。
 
 <a id="sim"></a>
 ### PC 模擬

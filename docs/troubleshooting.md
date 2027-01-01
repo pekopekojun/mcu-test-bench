@@ -41,7 +41,7 @@
 | `GP11 feedback` | GP10 から DUT を通って GP11 に戻る線、GND、アイドル Low、[チップ版](pico_setup.md#e9)を順に確認します |
 | `Missing or incomplete DUT line` | DUT の応答がありません。TX と RX、GND、115200 8N1、LF、150 ms 以内に返しているかを確認します |
 | `Unexpected UART data` | DUT が命令の前に何か送信しています。起動ログなどの自発送信を止めます |
-| `machine.I2CTarget required` | 対応する MicroPython が必要です。使わない場合は `roles` から `i2c_device` を削除し、TP06・13・14 を除外します |
+| `machine.I2CTarget required` | 対応する MicroPython が必要です。TP06・13・14 以外は、そのまま実行できます |
 | `stop PWM first` | 同じ端子の PWM を停止してから操作します |
 | `Incomplete sequence write` | USB の送信が途中で終わりました。再接続してやり直します |
 | `DUT version missing or malformed` | DUT の `BENCH_FW_ID` と `VERSION?` の応答を確認します。照会しない場合は `read_dut_version` を外します |

@@ -2,6 +2,9 @@
 
 ## 未リリース
 
+- Pico 2 の機器設定を `profiles/pico.json` にまとめ、`pico_faults.json`・`pico_io.json`・`pico_virtual.json` を削除しました（#35）。作成済みの `*.local.json` はそのまま使えます。I²C に対応しない MicroPython でも、設定を書き換えずに接続できます。
+- 資料をテーマ別にまとめました（#36）。SWD は `debug.md`、時間測定は `timing.md`、Pico 2 の入出力は `pico_io.md`、実行と結果は `automation.md` です。`advanced.md` は削除しました。
+- PC 側の Pico 通信層を整理しました（#37）。模擬 Pico は `mtb/sim_pico.py` にあります。TP から使う API と `pico/main.py` は変わりません。
 - 資料を目的別に整理しました。README に読む順番を置き、Pico の資料を「初期設定」「DUT の接続」「停止時の動作・版管理」に分け、治具の資料を使い方と設計に分けました。対処は「困ったとき」に集めました（#30～#34）。
 - 説明スライド、設計資料、配線カードの HTML を現在の機能に合わせました。説明スライドはスマートフォンでも読めます。配線カードに TP19・TP20 と機器設定のファイル名を加えました。
 - GUI の資料に模擬モードの画面を加えました。画像は `checks/capture_gui.py` で更新します。

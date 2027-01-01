@@ -101,7 +101,7 @@ python -m pytest -q tp/test_dut.py -k tp04 --rig=profiles/pico.local.json --hard
 | TP | 追加する配線 | 確認すること |
 |---|---|---|
 | TP05 | GP10 → カウンタ入力、DUT 側で GP11 に分岐 | 送ったパルス数と DUT の計数値が一致 |
-| TP06 | GP4 SDA、GP5 SCL、プルアップ | 未接続アドレス 0x51 の後も 0x50 を読める。設定の `roles` に `i2c_device` が必要です |
+| TP06 | GP4 SDA、GP5 SCL、プルアップ | 未接続アドレス 0x51 の後も 0x50 を読める。Pico 2 の MicroPython が `machine.I2CTarget` に対応している必要があります |
 
 GP10 のパルスは 1～20 kHz、1～16 個、Duty 50% です。GP11 の帰還は配線の確認用です。実機での初回はオシロで波形を見て、周期とジッタは外部の計測器で測ります。
 

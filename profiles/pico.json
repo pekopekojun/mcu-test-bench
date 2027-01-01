@@ -1,4 +1,22 @@
 {
-  "devices": {"bridge": {"driver": "pico", "port": "COM7", "uid": "YOUR_PICO_UID"}},
-  "roles": {"uart": "bridge", "spi": "bridge", "pulses": "bridge", "i2c_device": "bridge"}
+  "devices": {
+    "bridge": {
+      "driver": "pico",
+      "port": "COM7",
+      "uid": "YOUR_PICO_UID",
+      "reference_v": 3.3
+    }
+  },
+  "roles": {
+    "uart": "bridge",
+    "spi": "bridge",
+    "pulses": "bridge",
+    "i2c_device": "bridge",
+    "faults": "bridge",
+    "peripheral": "bridge",
+    "gpio": "bridge",
+    "pwm": "bridge",
+    "adc": "bridge",
+    "sequence": "bridge"
+  }
 }
