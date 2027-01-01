@@ -34,7 +34,7 @@ def configure(profile, path, hardware, flash):
         ):
             raise RigError("Invalid Pico pins")
         for device in profile["devices"].values():
-            if device["driver"] in ("pico", "sim", "sim_pico"):
+            if device["driver"] in ("pico", "sim"):
                 device["pins"] = pins
     debug = profile["roles"].get("debug")
     needs_debug = (

@@ -60,7 +60,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 | [Saleae Logic 8](../profiles/logic8_pwm.json) | `logic8` | `logic` | [Logic 8](#logic8) |
 | [Pico 2](../profiles/pico.json) | `pico` | `uart`、`spi`、`pulses`、`gpio`、`faults` など[10種類](#pico) | [Pico 2](#pico) |
 | [CMSIS-DAP](../profiles/cmsisdap.json) / [J-Link](../profiles/jlink.json) | `cmsisdap` / `jlink` | `debug` | [プローブ](#probe) |
-| [PC 模擬](../profiles/sim.json) | `sim` / `sim_pico` | 全機能の模擬 / Pico 部分のみ | [模擬](#sim) |
+| [PC 模擬](../profiles/sim.json) | `sim` | 全機能の模擬 | [模擬](#sim) |
 
 ### オシロだけ RIGOL に変更する例
 
@@ -185,7 +185,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 <a id="sim"></a>
 ### PC 模擬
 
-`sim` と `sim_pico` では、Pico 2 と同じ `pins`、`reference_v` を任意で指定できます。`sim_pico` のみ模擬 DUT の `family` に `"a"`（既定）または `"b"` を指定できます。
+`sim` は、すべての役割を模擬します。Pico 2 と同じ `pins`、`reference_v` を任意で指定できます。
 
 ## 4　接続できないとき
 

@@ -7,7 +7,7 @@ from typing import Callable
 from .bench import RigError
 
 from . import api
-from .bridge import pico, simulated_bridge
+from .bridge import pico
 from .debug import cmsisdap, jlink
 from .dp100 import dp100 as open_dp100
 from .logic8 import logic8 as open_logic8
@@ -46,7 +46,6 @@ DRIVERS = {
     "rigol_dho": Driver(dho),
     "rigol_dp832": Driver(dp832),
     "sim": Driver(simulated_lab, False),
-    "sim_pico": Driver(simulated_bridge, False),
 }
 
 
