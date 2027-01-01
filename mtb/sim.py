@@ -85,8 +85,12 @@ def simulated_lab(log, *, pins=None, reference_v=3.3):
         bridge = roles["pulses"]
 
         class WiredPulses:
-            def send(self, *, frequency_hz, count):
-                samples = bridge.send(frequency_hz=frequency_hz, count=count)
+            def send(self, *, frequency_hz, count, verify_feedback=True):
+                samples = bridge.send(
+                    frequency_hz=frequency_hz,
+                    count=count,
+                    verify_feedback=verify_feedback,
+                )
                 instrument.burst = (frequency_hz, count)
                 return samples
 
@@ -99,3 +103,13 @@ def simulated_lab(log, *, pins=None, reference_v=3.3):
             pulses=WiredPulses(),
         )
         yield roles
+
+
+class UARTJumper:
+    """Route GP0 TX to GP1 RX, with an open wire yielding no received characters."""
+
+    def __init__(self, connected=True):
+        self.connected = connected
+
+    def transfer(self, text):
+        return text if self.connected else ""

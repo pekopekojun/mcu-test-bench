@@ -14,7 +14,7 @@ from mtb import Lab, tp
     viewpoint="正常系",
     criteria="送信した8文字と受信した文字列が一致すること。",
 )
-def test_tp19_uart_loopback(lab: Lab):
+def test_tp19_uart_loopback(lab: Lab, uart_jumper):
     tp.expect_equal(
         actual=lab.uart.query("PICO0123"),
         expected="PICO0123",
@@ -34,5 +34,5 @@ def test_tp19_uart_loopback(lab: Lab):
     criteria="各周期の前半がHigh、後半がLowの順で指定回数分読み取れること。",
 )
 def test_tp20_pulse_feedback(lab: Lab, count, expected):
-    samples = lab.pulses.send(frequency_hz=1000, count=count)
+    samples = lab.pulses.send(frequency_hz=1000, count=count, verify_feedback=False)
     tp.expect_equal(actual=samples, expected=expected, description="GP11の帰還ビット列")

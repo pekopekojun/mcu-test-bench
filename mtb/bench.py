@@ -1,4 +1,4 @@
-"""PC-side bench. No physical I/O unless a pico-* bench and port are selected."""
+"""Pico transport and bench operations for USB and simulated rigs."""
 
 from .limits import valid_spi, valid_uart, MAX_SPI_BYTES, MAX_UART_CHARS
 import json
@@ -25,6 +25,7 @@ class UsbLink:
         self.stop = threading.Event()
         self.worker = None
         self.failure = None
+        self.last_write = {}
 
     def monitor(self):
         if self.worker is None:
@@ -53,7 +54,22 @@ class UsbLink:
         self.seq += 1
         packet = {"seq": self.seq, "op": op, "args": args}
         wire = b"@" + json.dumps(packet, separators=(",", ":")).encode() + b"\n"
-        self.io.write(wire)
+        if op == "sequence":
+            # Conservative allowance for a slow CDC reader. Keep other operations short.
+            previous = self.io.write_timeout
+            timeout = max(1, (len(wire) + 2047) // 2048)
+            self.io.write_timeout = timeout
+            start = time.monotonic()
+            try:
+                if self.io.write(wire) != len(wire):
+                    raise RigError("Incomplete sequence write")
+            finally:
+                self.last_write = dict(
+                    bytes=len(wire), write_s=time.monotonic() - start, timeout_s=timeout
+                )
+                self.io.write_timeout = previous
+        else:
+            self.io.write(wire)
         deadline = time.monotonic() + (25 if op == "sequence" else 2)
         data = bytearray()
         while time.monotonic() < deadline:
@@ -84,10 +100,9 @@ class UsbLink:
 
 
 class SimLink:
-    """Two examples of a DUT's observable behaviour. No timing or electrical model."""
+    """Diagnostic protocol A. No timing or electrical model."""
 
-    def __init__(self, family, inject):
-        self.family, self.inject = family, inject
+    def __init__(self):
         self.edges = 0
         self.mem = {}
 
@@ -97,7 +112,7 @@ class SimLink:
                 "fw": PICO_FW,
                 "api": 2,
                 "build": "RPI_PICO2",
-                "uid": "sim-" + self.family,
+                "uid": "sim-a",
                 "target_i2c": True,
             }
         if op == "release":
@@ -105,9 +120,7 @@ class SimLink:
             return True
         if op == "burst":
             n = a["count"]
-            self.edges += n - int(self.inject == "lost-edge")
-            if self.inject == "open-wire":
-                return 0
+            self.edges += n
             return sum(2 << (2 * i) for i in range(n))
         if op == "register":
             self.mem[a["reg"]] = a["value"]
@@ -117,33 +130,19 @@ class SimLink:
         line = a["text"]
         if line == "VERSION?":
             return "V:sim-1"
-        if self.family == "a":
-            if line == "PING":
-                return "PONG"
-            if line == "CLR":
-                self.edges = 0
-                return "OK"
-            if line == "COUNT?":
-                return str(self.edges)
-            if line.startswith("RD "):
-                _, addr, reg = line.split()
-                if int(addr, 16) != 0x50:
-                    return "NACK"
-                return "%02X" % self.mem.get(int(reg, 16), 0)
-            return "ERR"
-        if line == "HELLO":
-            return "READY"
-        if line == "C=0":
+        if line == "PING":
+            return "PONG"
+        if line == "CLR":
             self.edges = 0
-            return "ACK"
-        if line == "C?":
-            return f"C={self.edges}"
-        if line.startswith("READ,"):
-            _, addr, reg = line.split(",")
-            if int(addr) != 80:
-                return "NO_ACK"
-            return "D=%d" % self.mem.get(int(reg), 0)
-        return "ERROR"
+            return "OK"
+        if line == "COUNT?":
+            return str(self.edges)
+        if line.startswith("RD "):
+            _, addr, reg = line.split()
+            if int(addr, 16) != 0x50:
+                return "NACK"
+            return "%02X" % self.mem.get(int(reg, 16), 0)
+        return "ERR"
 
     def close(self):
         pass
@@ -151,6 +150,8 @@ class SimLink:
 
 class Bench:
     def __init__(self, link, log):
+        self.blocked = threading.Event()
+        self.gate = threading.Lock()
         self.link = link
         self.log = log
         self.hello = self.call("hello")
@@ -164,7 +165,18 @@ class Bench:
         if isinstance(link, UsbLink):
             link.monitor()
 
+    def inhibit(self):
+        self.blocked.set()
+        if isinstance(self.link, UsbLink):
+            self.link.stop.set()
+
     def call(self, op, **args):
+        with self.gate:
+            if self.blocked.is_set() and op != "release":
+                raise RigError("Pico output disabled after timeout")
+            return self._logged_call(op, **args)
+
+    def _logged_call(self, op, **args):
         event = {"op": op, "args": args, "host_ns": time.time_ns()}
         try:
             event["reply"] = self.link.call(op, **args)
@@ -173,9 +185,11 @@ class Bench:
             event["error"] = repr(exc)
             raise
         finally:
+            if op == "sequence" and isinstance(self.link, UsbLink):
+                event["usb"] = self.link.last_write
             self.log(event)
 
-    def pulse(self, *, hz, count):
+    def pulse(self, *, hz, count, verify_feedback=True):
         if (
             type(count) is not int
             or type(hz) is not int
@@ -184,7 +198,7 @@ class Bench:
             raise ValueError("PoC: count=1..16, hz=1000..20000, integer")
         samples = self.call("burst", hz=hz, count=count)
         expected = int("10" * count, 2)
-        if samples != expected:
+        if verify_feedback and samples != expected:
             raise RigError(
                 f"GP11 feedback {samples:#x}, expected {expected:#x}. Check wiring."
             )
@@ -206,51 +220,3 @@ class Bench:
         if not valid_spi(data):
             raise ValueError(f"SPI frame size must be 1..{MAX_SPI_BYTES} bytes")
         return bytes.fromhex(self.call("spi", hexdata=data.hex()))
-
-
-class Dut:
-    """Map board-specific ASCII commands into a common test vocabulary."""
-
-    def __init__(self, bench, family):
-        if family not in ("a", "b"):
-            raise ValueError(family)
-        self.io = bench
-        self.a = family == "a"
-
-    def ping(self):
-        return self.io.line("PING" if self.a else "HELLO") == (
-            "PONG" if self.a else "READY"
-        )
-
-    def rejects_invalid(self):
-        return self.io.line("BAD!") == ("ERR" if self.a else "ERROR")
-
-    def clear_count(self):
-        reply = self.io.line("CLR" if self.a else "C=0")
-        if reply != ("OK" if self.a else "ACK"):
-            raise AssertionError(f"Counter reset rejected: {reply!r}")
-
-    def count(self):
-        reply = self.io.line("COUNT?" if self.a else "C?")
-        if not self.a:
-            if not reply.startswith("C="):
-                raise AssertionError(f"Invalid reply: {reply!r}")
-            reply = reply[2:]
-        if not reply.isdecimal():
-            raise AssertionError(f"Invalid pulse count: {reply!r}")
-        return int(reply)
-
-    def read_i2c(self, addr, reg):
-        if self.a:
-            r = self.io.line(f"RD {addr:02X} {reg:02X}")
-            if r == "NACK":
-                return None
-            if len(r) != 2 or any(c not in "0123456789abcdefABCDEF" for c in r):
-                raise AssertionError(f"Invalid I2C reply: {r!r}")
-            return int(r, 16)
-        r = self.io.line(f"READ,{addr},{reg}")
-        if r == "NO_ACK":
-            return None
-        if not r.startswith("D=") or not r[2:].isdecimal():
-            raise AssertionError(f"Invalid I2C reply: {r!r}")
-        return int(r[2:])

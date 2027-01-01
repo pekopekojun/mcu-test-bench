@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 
+from .deadline import register
 from .bench import Bench, RigError, UsbLink
 
 from .faults import FaultInjector, SimPico
@@ -11,6 +12,7 @@ from .sources import integer
 
 def bridge_roles(hw, pins, reference_v):
     """Use the same firmware capability negotiation on hardware and in simulation."""
+    register(hw)
     bridge = Bridge(hw)
     roles = dict(uart=bridge, spi=bridge, pulses=bridge)
     if hw.hello.get("target_i2c"):
@@ -35,8 +37,10 @@ class Bridge:
     def transfer(self, data):
         return self.bench.spi(data)
 
-    def send(self, *, frequency_hz, count):
-        return self.bench.pulse(hz=frequency_hz, count=count)
+    def send(self, *, frequency_hz, count, verify_feedback=True):
+        return self.bench.pulse(
+            hz=frequency_hz, count=count, verify_feedback=verify_feedback
+        )
 
     def set_register(self, reg, value):
         self.bench.set_register(reg, value)
@@ -59,11 +63,8 @@ def pico(log, *, port, uid, pins=None, reference_v=3.3):
 
 
 @contextmanager
-def simulated_bridge(log, *, family="a", pins=None, reference_v=3.3):
-    if family not in ("a", "b"):
-        raise ValueError("Unknown simulated DUT")
-
-    yield bridge_roles(Bench(SimPico(family), log), pins, reference_v)
+def simulated_bridge(log, *, pins=None, reference_v=3.3):
+    yield bridge_roles(Bench(SimPico(), log), pins, reference_v)
 
 
 class Peripheral:
