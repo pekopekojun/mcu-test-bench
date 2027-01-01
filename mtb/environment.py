@@ -91,6 +91,8 @@ def rows(data):
         ["OS", data["os"]],
         ["PC 上の pico/main.py SHA-256", data["pico_main_sha256"] or "なし"],
     ]
+    for device, versions in data.get("firmware", {}).items():
+        table.append([device, ", ".join(versions)])
     elf = data["dut_elf"]
     if elf:
         table.append(["設定された ELF", elf["path"]])

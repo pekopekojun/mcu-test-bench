@@ -95,25 +95,7 @@ def tables(root):
             continue
         spec = load(folder / "case.json", {})
         key = spec["id"]
-        history = folder / "endurance.jsonl"
-        if history.is_file():
-            with history.open(encoding="utf-8") as stream:
-                last = None
-                for line in stream:
-                    if line.endswith("\n"):
-                        last = line
-            if last:
-                r = json.loads(last)
-                runs.append(
-                    [
-                        key,
-                        r["seed"],
-                        r["iteration"],
-                        r["failed"],
-                        100 * r["failed"] / r["iteration"],
-                        r["elapsed_s"],
-                    ]
-                )
+        _append_endurance(runs, folder, key)
         phases = events.pop(spec["nodeid"], [])
         status = outcome(phases)
         for req in spec.get("requirement", []) or ["未紐付け"]:
@@ -177,6 +159,28 @@ def tables(root):
         )
     trace.extend([req, "", "NOT RUN"] for req in sorted(required - covered))
     return overview, detail, pictures, trace, runs
+
+
+def _append_endurance(runs, folder, key):
+    history = folder / "endurance.jsonl"
+    if history.is_file():
+        with history.open(encoding="utf-8") as stream:
+            last = None
+            for line in stream:
+                if line.endswith("\n"):
+                    last = line
+        if last:
+            r = json.loads(last)
+            runs.append(
+                [
+                    key,
+                    r["seed"],
+                    r["iteration"],
+                    r["failed"],
+                    100 * r["failed"] / r["iteration"],
+                    r["elapsed_s"],
+                ]
+            )
 
 
 def generate(root):

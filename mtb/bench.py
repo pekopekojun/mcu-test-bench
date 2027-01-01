@@ -4,6 +4,9 @@ from .limits import valid_spi, valid_uart, MAX_SPI_BYTES, MAX_UART_CHARS
 import json
 import secrets
 import time
+import threading
+
+PICO_FW = "2.1.0"
 
 
 class RigError(RuntimeError):
@@ -18,8 +21,35 @@ class UsbLink:
         self.io.reset_input_buffer()
         self.seq = secrets.randbelow(1_000_000)
         self.first = self.seq + 1
+        self.lock = threading.Lock()
+        self.stop = threading.Event()
+        self.worker = None
+        self.failure = None
+
+    def monitor(self):
+        if self.worker is None:
+            self.worker = threading.Thread(target=self._heartbeat, daemon=True)
+            self.worker.start()
+
+    def _heartbeat(self):
+        while not self.stop.wait(5):
+            try:
+                with self.lock:
+                    if self.stop.is_set():
+                        return
+                    if self._exchange("heartbeat") is not True:
+                        raise RigError("Invalid heartbeat")
+            except Exception as exc:
+                self.failure = exc
+                return
 
     def call(self, op, **args):
+        with self.lock:
+            if self.failure and op != "release":
+                raise RigError("Pico heartbeat failed") from self.failure
+            return self._exchange(op, **args)
+
+    def _exchange(self, op, **args):
         self.seq += 1
         packet = {"seq": self.seq, "op": op, "args": args}
         wire = b"@" + json.dumps(packet, separators=(",", ":")).encode() + b"\n"
@@ -47,6 +77,9 @@ class UsbLink:
         raise RigError(f"No Pico reply for {op}. Check firmware and USB CDC.")
 
     def close(self):
+        self.stop.set()
+        if self.worker:
+            self.worker.join()
         self.io.close()
 
 
@@ -61,6 +94,7 @@ class SimLink:
     def call(self, op, **a):
         if op == "hello":
             return {
+                "fw": PICO_FW,
                 "api": 2,
                 "build": "RPI_PICO2",
                 "uid": "sim-" + self.family,
@@ -81,6 +115,8 @@ class SimLink:
         if op != "line":
             raise RigError(f"Unexpected operation {op}")
         line = a["text"]
+        if line == "VERSION?":
+            return "V:sim-1"
         if self.family == "a":
             if line == "PING":
                 return "PONG"
@@ -120,6 +156,13 @@ class Bench:
         self.hello = self.call("hello")
         if self.hello.get("api") != 2 or self.hello.get("build") != "RPI_PICO2":
             raise RigError("Expected Pico 2 Arm with pico/main.py (API 2).")
+
+        if self.hello.get("fw") != PICO_FW:
+            raise RigError(
+                f"Expected pico/main.py {PICO_FW}, got {self.hello.get('fw')!r}"
+            )
+        if isinstance(link, UsbLink):
+            link.monitor()
 
     def call(self, op, **args):
         event = {"op": op, "args": args, "host_ns": time.time_ns()}

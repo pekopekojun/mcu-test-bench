@@ -14,30 +14,14 @@ def configure(profile, path, hardware, flash):
     profile = deepcopy(profile)
     settings = json.loads(Path(path).read_text(encoding="utf-8-sig")) if path else {}
     probe_keys = {"target", "elf", "svd", "pack", "identity"}
-    common = {"signals", "pico_pins", "settle_ms"}
+    common = {"signals", "pico_pins", "settle_ms", "read_dut_version"}
     controls = {
         "reset_before",
         "resume_after",
         "failure_variables",
         "failure_registers",
     }
-    allowed = common | probe_keys | controls
-    if not isinstance(settings, dict) or settings.keys() - allowed:
-        raise RigError("Unknown target setting")
-    for key in ("reset_before", "resume_after"):
-        if key in settings and type(settings[key]) is not bool:
-            raise RigError(f"{key} must be boolean")
-    integer(settings.get("settle_ms", 0), 0, 60000)
-    if not isinstance(settings.get("signals", {}), dict):
-        raise RigError("Expected a signal name to channel mapping")
-    for line in settings.get("signals", {}).values():
-        integer(line, 0, 15)
-    for key in ("failure_variables", "failure_registers"):
-        values = settings.get(key, [])
-        if not isinstance(values, list) or not all(
-            isinstance(v, str) and v for v in values
-        ):
-            raise RigError(f"Expected string list for {key}")
+    _validate_settings(settings, common | probe_keys | controls)
     for device in profile["devices"].values():
         if "allow_flash" in device:
             raise RigError("Use --flash-fw to enable programming, never a rig file")
@@ -134,3 +118,22 @@ def snapshot(lab, settings, folder, reason):
     (folder / "failure.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+
+def _validate_settings(settings, allowed):
+    if not isinstance(settings, dict) or settings.keys() - allowed:
+        raise RigError("Unknown target setting")
+    for key in ("reset_before", "resume_after", "read_dut_version"):
+        if key in settings and type(settings[key]) is not bool:
+            raise RigError(f"{key} must be boolean")
+    integer(settings.get("settle_ms", 0), 0, 60000)
+    if not isinstance(settings.get("signals", {}), dict):
+        raise RigError("Expected a signal name to channel mapping")
+    for line in settings.get("signals", {}).values():
+        integer(line, 0, 15)
+    for key in ("failure_variables", "failure_registers"):
+        values = settings.get(key, [])
+        if not isinstance(values, list) or not all(
+            isinstance(v, str) and v for v in values
+        ):
+            raise RigError(f"Expected string list for {key}")
