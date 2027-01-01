@@ -125,7 +125,9 @@ class Discovery(WaveSource):
 
     def query(self, command):
         if not valid_uart(command):
-            raise ValueError(f"UART expects 1..{MAX_UART_CHARS} printable ASCII characters")
+            raise ValueError(
+                f"UART expects 1..{MAX_UART_CHARS} printable ASCII characters"
+            )
         uart = self.device.protocol.uart
         uart.reset()
         try:

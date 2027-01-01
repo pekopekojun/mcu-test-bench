@@ -1,15 +1,19 @@
 """PC-side bench. No physical I/O unless a pico-* bench and port are selected."""
+
 from .limits import valid_spi, valid_uart, MAX_SPI_BYTES, MAX_UART_CHARS
 import json
 import secrets
 import time
 
+
 class RigError(RuntimeError):
     """Invalid bench observation. Do not classify this as a DUT defect."""
+
 
 class UsbLink:
     def __init__(self, port):
         import serial
+
         self.io = serial.Serial(port, 115200, timeout=0.1, write_timeout=1)
         self.io.reset_input_buffer()
         self.seq = secrets.randbelow(1_000_000)
@@ -45,8 +49,10 @@ class UsbLink:
     def close(self):
         self.io.close()
 
+
 class SimLink:
     """Two examples of a DUT's observable behaviour. No timing or electrical model."""
+
     def __init__(self, family, inject):
         self.family, self.inject = family, inject
         self.edges = 0
@@ -54,7 +60,12 @@ class SimLink:
 
     def call(self, op, **a):
         if op == "hello":
-            return {"api": 2, "build": "RPI_PICO2", "uid": "sim-" + self.family, "target_i2c": True}
+            return {
+                "api": 2,
+                "build": "RPI_PICO2",
+                "uid": "sim-" + self.family,
+                "target_i2c": True,
+            }
         if op == "release":
             self.mem.clear()
             return True
@@ -63,7 +74,7 @@ class SimLink:
             self.edges += n - int(self.inject == "lost-edge")
             if self.inject == "open-wire":
                 return 0
-            return sum(2 << (2*i) for i in range(n))
+            return sum(2 << (2 * i) for i in range(n))
         if op == "register":
             self.mem[a["reg"]] = a["value"]
             return True
@@ -101,6 +112,7 @@ class SimLink:
     def close(self):
         pass
 
+
 class Bench:
     def __init__(self, link, log):
         self.link = link
@@ -121,12 +133,18 @@ class Bench:
             self.log(event)
 
     def pulse(self, *, hz, count):
-        if type(count) is not int or type(hz) is not int or not (1 <= count <= 16 and 1000 <= hz <= 20000):
+        if (
+            type(count) is not int
+            or type(hz) is not int
+            or not (1 <= count <= 16 and 1000 <= hz <= 20000)
+        ):
             raise ValueError("PoC: count=1..16, hz=1000..20000, integer")
         samples = self.call("burst", hz=hz, count=count)
         expected = int("10" * count, 2)
         if samples != expected:
-            raise RigError(f"GP11 feedback {samples:#x}, expected {expected:#x}. Check wiring.")
+            raise RigError(
+                f"GP11 feedback {samples:#x}, expected {expected:#x}. Check wiring."
+            )
         return samples
 
     def set_register(self, reg, value):
@@ -146,8 +164,10 @@ class Bench:
             raise ValueError(f"SPI frame size must be 1..{MAX_SPI_BYTES} bytes")
         return bytes.fromhex(self.call("spi", hexdata=data.hex()))
 
+
 class Dut:
     """Map board-specific ASCII commands into a common test vocabulary."""
+
     def __init__(self, bench, family):
         if family not in ("a", "b"):
             raise ValueError(family)
@@ -155,7 +175,9 @@ class Dut:
         self.a = family == "a"
 
     def ping(self):
-        return self.io.line("PING" if self.a else "HELLO") == ("PONG" if self.a else "READY")
+        return self.io.line("PING" if self.a else "HELLO") == (
+            "PONG" if self.a else "READY"
+        )
 
     def rejects_invalid(self):
         return self.io.line("BAD!") == ("ERR" if self.a else "ERROR")
@@ -180,7 +202,7 @@ class Dut:
             r = self.io.line(f"RD {addr:02X} {reg:02X}")
             if r == "NACK":
                 return None
-            if len(r) != 2 or any(c not in '0123456789abcdefABCDEF' for c in r):
+            if len(r) != 2 or any(c not in "0123456789abcdefABCDEF" for c in r):
                 raise AssertionError(f"Invalid I2C reply: {r!r}")
             return int(r, 16)
         r = self.io.line(f"READ,{addr},{reg}")
