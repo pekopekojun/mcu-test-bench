@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 import pytest
-from bench import RigError
+from mtb.bench import RigError
 from mtb import DRIVERS, Lab, connect
 from mtb.api import ROLES
 from mtb.report import tables

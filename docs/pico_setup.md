@@ -118,19 +118,9 @@ uart_send((const uint8_t *)response, n);
 
 <a id="bench"></a>
 
-## 3. 任意の個別試験（tests/）
+## 3. Pico 2 のループバック試験
 
-通常の統合試験は [tp/](../tp/) を使います。ここでは [tests/](../tests/) の個別試験を扱います。個別試験では `--bench` と `--port` で機器を選び、`--rig` や `--reports` は使いません。
-
-| PC だけで確認する内容 | コマンド |
-|---|---|
-| 診断コマンド A / B の模擬 | `python -m pytest -q --bench=sim-a` または `--bench=sim-b` |
-| 異常検出の確認（意図的に失敗） | 上記に `--inject=lost-edge` または `--inject=open-wire` を追加 |
-| フレームワークの検証 | `python -m pytest -q checks` |
-
-### Pico 2 単体でループバックを確認（pico-loop）
-
-**`--bench=pico-*` は `--hardware` なしで実機を操作します。** 電源を外し、下表の3組だけをつなぐ。再接続すると main.py が自動実行される。GP は GPIO 番号。括弧内が Pico ヘッダの物理ピン番号。
+電源を外し、DUT を切り離して次の3組だけを接続します。括弧内は物理ピン番号です。
 
 | 機能 | 接続 |
 |---|---|
@@ -138,21 +128,23 @@ uart_send((const uint8_t *)response, n);
 | パルス | GP10 (14) と GP11 (15) |
 | SPI0 | GP19 (25) と GP16 (21) |
 
+[Pico 設定例](../profiles/pico.json) を profiles/pico.local.json にコピーし、port と uid を実機に合わせます。ループバック用には roles から i2c_device を外します。
+
 ```powershell
-python -m pytest -q --bench=pico-loop --port=COM7
+python -m pytest -q tp -k "tp07 or tp19 or tp20" --rig=profiles/pico.local.json --hardware --reports
 ```
 
-Linux の例は `--port=/dev/ttyACM0`。SPI は Pico がコントローラ、モード0、500 kHz 要求、8 bit、MSB first。GP17 (22) が CS、GP18 (24) が SCK。単体試験で確認するのは送受信データのみ。I²C の自己試験は含まない。
+TP07 は SPI、TP19 は UART、TP20 はパルス帰還です。SPI はモード0、500 kHz 要求、8 bit、MSB first です。GP17 が CS、GP18 が SCK です。
 
-### DUT を使う個別試験
+### DUT を使用する場合
 
-**以下も実機を操作します。** 給電を止め、上の3組のジャンパをすべて外してから [DUT 配線](#dut) に切り替えます。A 方式の例です。個別試験のプロトコル変換は [bench.py](../bench.py) の `Dut` が担当します。
+給電を止め、3組のジャンパを外して [DUT 配線](#dut) に切り替えます。診断 UART は TP04、タイマ入力は TP05、I²C は TP06 を選びます。TP06 では i2c_device を有効にしてください。
 
-| 接続済みの信号 | 実行コマンド |
-|---|---|
-| 診断 UART のみ | `python -m pytest -q --bench=pico-a --port=COM7 -k uart` |
-| 診断 UART ＋ パルス出力・帰還 | `python -m pytest -q --bench=pico-a --port=COM7` |
-| 上記 ＋ I²C | `python -m pytest -q --bench=pico-a --port=COM7 --i2c --junitxml=artifacts/pico-a.xml` |
+```powershell
+python -m pytest -q tp/test_dut.py -k tp04 --rig=profiles/pico.local.json --hardware --reports
+```
+
+A・B 両方式のコマンドと断線・パルス欠落の模擬検査は `python -m pytest -q checks/test_protocols.py` で実行します。
 
 ## 参照資料
 

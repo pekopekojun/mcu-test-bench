@@ -78,14 +78,8 @@ td,th,.snug td,.snug th{padding:6px 8px}aside{font-size:12px;margin-top:12px;pad
 <header><span>02 &nbsp; / &nbsp; TEST INTERFACE</span><span>PYTHON &nbsp; · &nbsp; PYTEST</span></header>
 <h2>同じ試験を別の MCU に移す</h2>
 <p class="lead">独立させるのは「試験の目的」「製品コマンド」「物理配線」「書込み手段」の4つ。対応機能と電気条件が一致する範囲でテストを共用する。</p>
-<h3>個別試験の例（tests/）　タイマ入力の取りこぼしを確認する</h3>
-<pre><b>@pytest.mark.parametrize</b>("hz, n", [(1000, 1), (1000, 8), (16000, 16)])
-<b>def</b> test_input_count(bench, dut, hz, n):
-    dut.clear_count()
-    <b>assert</b> dut.count() == 0
-    bench.pulse(hz=hz, count=n)
-    <b>assert</b> dut.count() == n</pre>
-<p class="note">bench は試験装置、dut は対象の操作。統合試験の <a href="../tp/test_dut.py">TP05</a> では lab.pulses と lab.uart を使う。</p>
+<h3>タイマ入力の取りこぼしを確認する</h3>
+<p><a href="../tp/test_dut.py">TP05</a> は lab.uart でカウンタをクリアし、lab.pulses で16パルスを送り、DUT の計数値を照合します。</p>
 <h3>差し替える単位</h3>
 <table><thead><tr><th>層</th><th>共通部分</th><th>対象ごとの差分</th></tr></thead>
 <tbody>

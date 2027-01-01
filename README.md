@@ -26,7 +26,7 @@ PowerShell を開き直したら2行目で仮想環境を有効にします。�
 | [GUI で手動操作](docs/gui.md) | 初回は `python -m pip install -r requirements-gui.txt`、起動は `python -m mtb.gui` |
 | 実機で TP01 を実行 | [AD3 の設定・配線](docs/Instrument_Manual.md#ad3) → [結果の確認](docs/Instrument_Manual.md#results) |
 
-統合試験では `pytest` に `tp` または TP ファイルを指定します。省略すると [Pico 用の個別試験](docs/pico_setup.md#bench) が選ばれます。
+試験は `python -m pytest -q tp --reports` で実行します。パスを省略しても tp が選ばれます。[Pico 単体の配線と実行例](docs/pico_setup.md#bench)
 
 ## 対応機器
 

@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from bench import RigError
+from mtb.bench import RigError
 from mtb import tp
 from mtb.debug import Debug
 from mtb.inspect_target import register

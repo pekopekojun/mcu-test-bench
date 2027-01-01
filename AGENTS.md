@@ -13,7 +13,7 @@ Cortex-M0～M33 の実機統合テスト環境です。Python 3.12 / pytest、�
 
 ## 守ること
 
-1. **依頼者が明示しない限り、実機を動かしません。** `--hardware`、`--flash-fw`、`--bench=pico-*`、`mtb.gui` での実機接続、`mpremote` での書込みが該当します。
+1. **依頼者が明示しない限り、実機を動かしません。** `--hardware`、`--flash-fw`、`mtb.gui` での実機接続、`mpremote` での書込みが該当します。
 2. **合格させるために期待値・許容差・模擬モデルを変えません。** 仕様の根拠がない値は「保留」として報告します。
 3. 模擬試験の合格を、実機で確認したとは書きません。[確認状況](docs/status.md)の実機欄は、依頼者が実機の記録を示したときだけ更新します。
 4. `docs/tp_catalog.json` は手で編集せず、コマンドで生成します。
@@ -33,8 +33,6 @@ python -m pip install ruff==0.11.12
 ruff check .
 ruff format --check .
 python -m mtb.catalog -o docs/tp_catalog.json
-python -m pytest -q --bench=sim-a
-python -m pytest -q --bench=sim-b
 python -m pytest -q checks
 python -m pytest -q tp --reports
 git diff --check
@@ -45,7 +43,6 @@ git diff --check
 | パス | 内容 |
 |---|---|
 | `tp/` | 統合試験。`lab` の役割を使う |
-| `tests/` ／ `bench.py` | Pico 用の個別試験 |
 | `checks/` | フレームワーク自体の検査 |
 | `mtb/` | 共通 API、ドライバ、模擬、レポート |
 | `pico/main.py` ／ `dut/` | Pico 側 MicroPython ／ DUT 側の診断 C コード |

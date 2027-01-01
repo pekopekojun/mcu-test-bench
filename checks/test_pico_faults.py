@@ -8,7 +8,7 @@ from typing import ClassVar
 
 import pytest
 
-from bench import Bench, RigError
+from mtb.bench import Bench, RigError
 from mtb.faults import FaultInjector
 
 

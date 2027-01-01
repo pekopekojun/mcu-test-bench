@@ -1451,6 +1451,150 @@
       "source": "tp/test_matrix.py",
       "function": "test_tp18_gpio_matrix",
       "line": 19
+    },
+    {
+      "id": "TP19",
+      "requirement": [],
+      "category1": "UART",
+      "category2": "送受信",
+      "category3": "正常系・ループバック",
+      "preparation": "DUTを外しGP0とGP1を接続する。",
+      "description": "UART0からPICO0123を送信して受信データを確認する。",
+      "viewpoint": "正常系",
+      "criteria": "送信した8文字と受信した文字列が一致すること。",
+      "steps": [
+        {
+          "line": 18,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": "PICO0123",
+            "description": "UART帰還文字列"
+          },
+          "actual_expression": "lab.uart.query(\"PICO0123\")",
+          "expected": "lab.uart.query(\"PICO0123\") == \"PICO0123\""
+        }
+      ],
+      "images": [],
+      "parameters": {},
+      "source": "tp/test_loopback.py",
+      "function": "test_tp19_uart_loopback",
+      "line": 17
+    },
+    {
+      "id": "TP20[1,2]",
+      "requirement": [],
+      "category1": "パルス",
+      "category2": "帰還入力",
+      "category3": "1 kHz・1パルス",
+      "preparation": "DUTを外しGP10とGP11を接続する。",
+      "description": "GP10から1 kHzで1パルスを出力しGP11で読み取る。",
+      "viewpoint": "正常系",
+      "criteria": "各周期の前半がHigh、後半がLowの順で指定回数分読み取れること。",
+      "steps": [
+        {
+          "line": 37,
+          "depth": 0,
+          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=1)"
+        },
+        {
+          "line": 38,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 2,
+            "description": "GP11の帰還ビット列"
+          },
+          "actual_expression": "samples",
+          "expected": "samples == 2"
+        }
+      ],
+      "images": [],
+      "parameters": {
+        "count": 1,
+        "expected": 2
+      },
+      "source": "tp/test_loopback.py",
+      "function": "test_tp20_pulse_feedback",
+      "line": 36
+    },
+    {
+      "id": "TP20[16,2863311530]",
+      "requirement": [],
+      "category1": "パルス",
+      "category2": "帰還入力",
+      "category3": "1 kHz・16パルス",
+      "preparation": "DUTを外しGP10とGP11を接続する。",
+      "description": "GP10から1 kHzで16パルスを出力しGP11で読み取る。",
+      "viewpoint": "正常系",
+      "criteria": "各周期の前半がHigh、後半がLowの順で指定回数分読み取れること。",
+      "steps": [
+        {
+          "line": 37,
+          "depth": 0,
+          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=16)"
+        },
+        {
+          "line": 38,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 2863311530,
+            "description": "GP11の帰還ビット列"
+          },
+          "actual_expression": "samples",
+          "expected": "samples == 2863311530"
+        }
+      ],
+      "images": [],
+      "parameters": {
+        "count": 16,
+        "expected": 2863311530
+      },
+      "source": "tp/test_loopback.py",
+      "function": "test_tp20_pulse_feedback",
+      "line": 36
+    },
+    {
+      "id": "TP20[8,43690]",
+      "requirement": [],
+      "category1": "パルス",
+      "category2": "帰還入力",
+      "category3": "1 kHz・8パルス",
+      "preparation": "DUTを外しGP10とGP11を接続する。",
+      "description": "GP10から1 kHzで8パルスを出力しGP11で読み取る。",
+      "viewpoint": "正常系",
+      "criteria": "各周期の前半がHigh、後半がLowの順で指定回数分読み取れること。",
+      "steps": [
+        {
+          "line": 37,
+          "depth": 0,
+          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=8)"
+        },
+        {
+          "line": 38,
+          "depth": 0,
+          "check": {
+            "operator": "equal",
+            "unit": "",
+            "expected": 43690,
+            "description": "GP11の帰還ビット列"
+          },
+          "actual_expression": "samples",
+          "expected": "samples == 43690"
+        }
+      ],
+      "images": [],
+      "parameters": {
+        "count": 8,
+        "expected": 43690
+      },
+      "source": "tp/test_loopback.py",
+      "function": "test_tp20_pulse_feedback",
+      "line": 36
     }
   ]
 }

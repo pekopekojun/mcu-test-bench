@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from openpyxl import load_workbook
 
-from bench import RigError
+from mtb.bench import RigError
 from mtb import connect, plan, tp
 from mtb.expectations import recording
 from mtb.report import generate

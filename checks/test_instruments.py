@@ -14,7 +14,7 @@ from pydwf.core.api.digital_in import DigitalIn
 from pydwf.core.api.protocol_spi import ProtocolSPI
 from pydwf.core.api.protocol_uart import ProtocolUART
 
-from bench import RigError, SimLink
+from mtb.bench import RigError, SimLink
 from mtb import Driver, Wave, connect
 from mtb.ad3 import Discovery
 from mtb.bridge import pico

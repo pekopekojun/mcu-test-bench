@@ -36,7 +36,7 @@ class Bridge:
         return self.bench.spi(data)
 
     def send(self, *, frequency_hz, count):
-        self.bench.pulse(hz=frequency_hz, count=count)
+        return self.bench.pulse(hz=frequency_hz, count=count)
 
     def set_register(self, reg, value):
         self.bench.set_register(reg, value)

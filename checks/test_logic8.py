@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from bench import RigError
+from mtb.bench import RigError
 from mtb import connect
 from mtb.logic8 import decode
 
