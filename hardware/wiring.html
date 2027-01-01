@@ -174,8 +174,8 @@ function draw(){
   for(const k of active.slice(1))alt[k]="DUT 端子・方向を記入";
  }
  const jump=id==="09"?"T3":id==="16"?"P1・P2":"";
- const path=jump?(ad?"J5 AD3":"J4 Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico 2");
- get("route").textContent=(id==="09"?"Pico 2 ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4）")+"へ。他は開放。":"全て開放。")+(ad&&jump?"　DIO の観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
+ const path=jump?(ad?"J5 AD3":"J4A Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico 2");
+ get("route").textContent=(id==="09"?"Pico 2 ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4A）")+"へ。他は開放。":"全て開放。")+(ad&&jump?"　DIO の観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
  if(group){
   const selector={P:"JP-M の P1・P2 を右（INT）",T:"T1・T2 は JP-T を INT、T3 は JP-M を右（INT）",Q:"JP-Q を INT",X:"JP-X を INT"};
   get("route").textContent="内蔵 Pico 2　／　"+selector[group]+"。未使用の JP-M は開放。";
