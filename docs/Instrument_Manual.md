@@ -181,7 +181,7 @@ tp.expect_range(actual=actual_v, minimum=3.2, maximum=3.4,
 
 ### 5.1　ALIENTEK DP100（USB HID）
 
-**初回は無負荷で実施です。** 公開された通信解析例に基づく試作ドライバです。実機・ファームウェアごとの互換性は未確認です。
+**初回は無負荷で行います。** 公開された通信解析例に基づく試作ドライバです。実機・ファームウェアごとの互換性は未確認です。
 
 1. DUT と負荷を外し、DP100 に給電します。出力 OFF、起動時の自動出力 OFF を確認します。
 2. **PC と接続する前に** DP100 の USB-A をスレーブモード（USBD）に設定します。USBH は給電側になるため PC に接続しません。USBD 表示を確認してからメーカー指定の通信ケーブルで接続します。
@@ -227,7 +227,7 @@ Copy-Item profiles/pico.json profiles/pico.local.json
 python -m pytest -v tp/test_spi.py -k tp07 --rig=profiles/pico.local.json --hardware
 ```
 
-**DUT を使うときは給電を止めて短絡線を外します。** [Pico 2 と DUT の配線・C コード](dut_setup.md)を確認してください。 以下の TP04～06 は [試験用コマンド A](../dut/agent.h) の実装が必要です。ファイルは `tp/test_dut.py`、`-k` で対象を選びます。[pico.json](../profiles/pico.json) の `roles` を下表と照合してください。
+**DUT を使うときは給電を止めて短絡線を外します。** [Pico 2 と DUT の配線・C コード](dut_setup.md)を確認してください。以下の TP04～06 は [試験用コマンド A](../dut/agent.h) の実装が必要です。ファイルは `tp/test_dut.py`、`-k` で対象を選びます。[pico.json](../profiles/pico.json) の `roles` を下表と照合してください。
 
 | TP | 必要な役割 | 接続 | 操作と確認 |
 |---|---|---|---|
@@ -264,7 +264,7 @@ tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
 
 画像や診断ファイルは、該当する処理が実行された場合に作られます。レポートの指定を忘れた場合は[保存済みの結果から再生成](automation.md#evidence)できます。
 
-**終了時**　pytest の最終結果を確認 → 電源出力 OFF と発生器停止を本体等で確認 → 給電を止めて配線変更します。画像の保存成功と目視判定は区別します。
+**終了時**　pytest の最終結果を確認 → 電源出力 OFF と発生器停止を本体等で確認 → 給電を止めてから配線を変えます。画像の保存成功と目視判定は区別します。
 
 ### 困ったとき
 
