@@ -54,11 +54,24 @@ def export(name, tmp):
         job,
         pcb,
     )
-    run("pcb", "export", "drill", "--drill-origin", "plot", "-o", job, pcb)
-    files = [p for p in sorted(job.iterdir()) if p.suffix != ".gbrjob"]
-    assert len(files) == len(layers.split(",")) + 1 and any(
-        p.suffix == ".drl" for p in files
+    run(
+        "pcb",
+        "export",
+        "drill",
+        *(["--excellon-separate-th"] if name == "base" else []),
+        "--drill-origin",
+        "plot",
+        "-o",
+        job,
+        pcb,
     )
+    files = [p for p in sorted(job.iterdir()) if p.suffix != ".gbrjob"]
+    drills = list(job.glob("*.drl"))
+    assert len(files) == len(layers.split(",")) + len(drills)
+    assert len(drills) == (2 if name == "base" else 1), drills
+    if name == "base":
+        npth = next(job.glob("*-NPTH.drl")).read_text()
+        assert "C3.200" in npth and len(re.findall("^X", npth, re.M)) == 4
     with ZipFile(tmp / (name + "_Gerber.zip"), "w", ZIP_DEFLATED) as z:
         for p in files:
             z.write(p, p.name)
@@ -99,7 +112,14 @@ def export(name, tmp):
         writer.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in parts:
             assert (
-                r["Val"] == ("33R" if r["Ref"] in REFS[:3] else "0R")
+                r["Val"]
+                == (
+                    "33R"
+                    if r["Ref"] in REFS[:3]
+                    else "330R"
+                    if r["Ref"] in REFS[4:19]
+                    else "0R"
+                )
                 and r["Side"] == "top"
                 and float(r["Rot"]) == 0
             )
@@ -121,7 +141,12 @@ def export(name, tmp):
             ]
         )
         writer.writerow(["33R", ",".join(REFS[:3]), "0603", "C23140", "0603WAF330JT5E"])
-        writer.writerow(["0R", ",".join(REFS[3:]), "0603", "C21189", "0603WAF0000T5E"])
+        writer.writerow(
+            ["330R", ",".join(REFS[4:19]), "0603", "C23138", "0603WAF3300T5E"]
+        )
+        writer.writerow(
+            ["0R", ",".join(REFS[3:4] + REFS[19:]), "0603", "C21189", "0603WAF0000T5E"]
+        )
 
 
 if __name__ == "__main__":

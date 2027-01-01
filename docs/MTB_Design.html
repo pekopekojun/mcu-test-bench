@@ -128,7 +128,7 @@ td,th,.snug td,.snug th{padding:6px 8px}aside{font-size:12px;margin-top:12px;pad
 <h3>Solo の回路と使用条件</h3>
 <table class="snug"><thead><tr><th>箇所</th><th>現行設計</th></tr></thead><tbody>
 <tr><td>基板間</td><td>J1・J6 は各40極。J7 は補助電源専用。向きと位置ずれを確認する。SWD は別配線。</td></tr>
-<tr><td>信号</td><td>R1～R3 は 33 Ω、R4～R22 は 0 Ω。電圧変換・出力競合の保護はない。GPIO は 3.3 V 専用。</td></tr>
+<tr><td>信号</td><td>R1～R3 は 33 Ω、R5～R19 は 330 Ω、R4・R20～R22 は 0 Ω。電圧変換・出力競合の保護はない。GPIO は 3.3 V 専用。</td></tr>
 <tr><td>I²C / ADC</td><td>SDA・SCL の R23・R24 と ADC の C1～C3 は未実装。プルアップは DUT で確認。</td></tr>
 <tr><td>補助電源</td><td>USB VBUS → F1 → JP5 → J7 → J8。JP5 は通常開放。J8 は出力専用、外部給電禁止。</td></tr>
 <tr><td>製造</td><td><a href="../hardware/solo/pdf/MTB_Solo_Schematics.pdf">回路図</a> ／ <a href="../hardware/solo/pdf/MTB_Solo_PCB.pdf">PCB</a>。共通基板の抵抗22個を PCBA、挿入部品は手はんだ。</td></tr>
