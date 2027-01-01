@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
 import pytest
-from bench import RigError
+from mtb.bench import RigError
 from mtb import connect, debug
 
 

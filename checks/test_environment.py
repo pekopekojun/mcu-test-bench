@@ -36,7 +36,7 @@ def test_simulation_without_pydwf():
     code = """
 import sys
 sys.modules["pydwf"] = None
-from bench import RigError
+from mtb.bench import RigError
 from mtb import connect
 with connect({"devices": {"m": {"driver": "sim"}}, "roles": {"uart": "m"}}) as lab:
     assert lab.uart.query("PING") == "PONG"

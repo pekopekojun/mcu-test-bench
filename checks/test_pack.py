@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from bench import RigError
+from mtb.bench import RigError
 from mtb.debug import Debug
 from mtb.flash import program, selected_pack
 

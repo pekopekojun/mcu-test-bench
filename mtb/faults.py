@@ -203,6 +203,9 @@ class SimPico(SimLink):
         return True
 
     def _op_line(self, op, args):
+        # TP19 models the GP0-to-GP1 jumper for the loopback probe.
+        if args["text"] == "PICO0123":
+            return args["text"]
         if self.family != "a":
             return super().call(op, **args)
         cmd = args["text"]

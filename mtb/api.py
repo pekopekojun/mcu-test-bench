@@ -43,7 +43,7 @@ class SPI(Protocol):
 
 @runtime_checkable
 class Pulses(Protocol):
-    def send(self, *, frequency_hz: int, count: int) -> None: ...
+    def send(self, *, frequency_hz: int, count: int) -> int: ...
 
 
 @runtime_checkable

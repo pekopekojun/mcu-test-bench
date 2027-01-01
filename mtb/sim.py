@@ -86,8 +86,9 @@ def simulated_lab(log, *, pins=None, reference_v=3.3):
 
         class WiredPulses:
             def send(self, *, frequency_hz, count):
-                bridge.send(frequency_hz=frequency_hz, count=count)
+                samples = bridge.send(frequency_hz=frequency_hz, count=count)
                 instrument.burst = (frequency_hz, count)
+                return samples
 
         roles.update(
             debug=Debug(SimCore(), log),

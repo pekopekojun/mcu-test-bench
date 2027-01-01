@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from bench import RigError
+from mtb.bench import RigError
 from mtb import connect
 from mtb.dp100 import crc16, identify
 

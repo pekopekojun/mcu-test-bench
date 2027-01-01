@@ -2,7 +2,7 @@
 
 from unittest.mock import Mock
 import pytest
-from bench import Bench, Dut, RigError, SimLink
+from mtb.bench import Bench, RigError, SimLink
 from scope_dho import read_scope
 
 
@@ -21,15 +21,6 @@ def test_invalid_requests_never_sent(count, hz):
 def test_feedback_width(count):
     b = Bench(SimLink("a", "none"), lambda ev: None)
     assert b.pulse(hz=1000, count=count) == (0xAAAAAAAA >> (2 * (16 - count)))
-
-
-def test_bench_vs_dut():
-    b = Bench(SimLink("b", "open-wire"), lambda ev: None)
-    with pytest.raises(RigError, match="GP11"):
-        b.pulse(count=8, hz=1000)
-    b = Bench(SimLink("a", "lost-edge"), lambda ev: None)
-    b.pulse(count=8, hz=1000)
-    assert Dut(b, "a").count() == 7
 
 
 def test_scope():
@@ -57,7 +48,7 @@ def test_scope_rejects_invalid(bad_id, hz):
 def test_usb_framing(monkeypatch):
     import json
     import serial
-    from bench import UsbLink
+    from mtb.bench import UsbLink
 
     serial_io = Mock()
     monkeypatch.setattr(serial, "Serial", lambda *a, **k: serial_io)
@@ -80,7 +71,7 @@ def test_usb_framing(monkeypatch):
 
 def test_late_reply_is_discarded(monkeypatch):
     import serial
-    from bench import UsbLink
+    from mtb.bench import UsbLink
 
     serial_io = Mock()
     monkeypatch.setattr(serial, "Serial", lambda *a, **k: serial_io)

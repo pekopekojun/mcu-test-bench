@@ -30,7 +30,7 @@ def source(body=CHECK, mark="", args="lab"):
 
 
 def test_template_and_hardware_only_run_in_simulation(tmp_path):
-    for name in ("bench.py", "conftest.py", "pytest.ini"):
+    for name in ("conftest.py", "pytest.ini"):
         shutil.copy(ROOT / name, tmp_path)
     for name in ("mtb", "profiles", "targets"):
         shutil.copytree(
