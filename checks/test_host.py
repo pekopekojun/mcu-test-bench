@@ -9,7 +9,7 @@ from mtb.bench import Bench, RigError, SimLink
     "count,hz", [(0, 1000), (17, 1000), (10, 999), (1, 20001), (1.1, 1500)]
 )
 def test_invalid_requests_never_sent(count, hz):
-    io = SimLink("a", "none")
+    io = SimLink()
     b = Bench(io, lambda ev: None)
     with pytest.raises(ValueError):
         b.pulse(count=count, hz=hz)
@@ -18,7 +18,7 @@ def test_invalid_requests_never_sent(count, hz):
 
 @pytest.mark.parametrize("count", range(1, 17))
 def test_feedback_width(count):
-    b = Bench(SimLink("a", "none"), lambda ev: None)
+    b = Bench(SimLink(), lambda ev: None)
     assert b.pulse(hz=1000, count=count) == (0xAAAAAAAA >> (2 * (16 - count)))
 
 

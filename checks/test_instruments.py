@@ -183,7 +183,7 @@ def test_ad3_protocols(device):
 
 
 def test_pico_releases_on_failure(monkeypatch):
-    link = Mock(wraps=SimLink("a", "none"))
+    link = Mock(wraps=SimLink())
     monkeypatch.setattr("mtb.bridge.UsbLink", lambda port: link)
     with (
         pytest.raises(ValueError),

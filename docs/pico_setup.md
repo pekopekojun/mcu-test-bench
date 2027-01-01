@@ -161,3 +161,41 @@ PC と Pico の main.py は同時に更新します。接続時に FW 版 2.1.0 
 - 処理中に切断した場合は処理の残り時間もかかります。USB 書き込みの停止や FW のハングには対応できません。外部の非常停止回路が必要です。負荷を外し、別給電での USB 切断と PC プロセス強制終了を個別に試し、PWM・GPIO・仮想周辺の解放時間を実測してください。実機未確認です。
 
 DUT が診断コマンド VERSION? に対応する場合だけ、--dut の JSON に `"read_dut_version": true` を指定します。書込みやリセット、待機の後、各 TP の開始前に UART で照会します。dut/agent.c のビルド時に BENCH_FW_ID を文字列（例 `"a1b2c3d"`）で定義します。英数字・ピリオド・ハイフン・下線の 1～8 文字です。応答は V: と ID、改行です。未設定の unknown や形式不正では試験を中止します。既定では照会しません。
+
+### 無人試験での制限時間
+
+既定は無効です。無人試験では各 TP の `@tp.case` の上に `@pytest.mark.pico_timeout(300)` のように秒数を正の整数で指定します。300 秒は例です。`import pytest` と `lab` が必要です。接続完了から FW 書込み、初期化、試験、終了時の再開処理までを含みます。繰り返しやデバッガ停止中も時計は進みます。
+
+期限を過ぎると、試験処理が停止中でも別スレッドが全 Pico の生存確認を止め、再出力を禁止し、実行結果の events.jsonl に ERROR（watchdog）を記録して release を要求します。実行中の命令は完了待ちです。試験処理が戻らない場合、pytest の終了とレポート生成は保留になります。プロセス全体の停止や通信障害時はこの処理も保証できません。Pico 以外の電源や AWG は対象外です。負荷の非常停止には独立した回路を使います。
+
+### 最大長シーケンスの確認
+
+実機未測定です。シーケンス送信の制限は 2,048 バイトごとに 1 秒、端数切り上げです。約 11 KB なら 6 秒です。応答待ちは別途 25 秒です。送信時間は PC の USB 書込み呼び出しの所要時間で、Pico 側の受信完了時間とは異なります。短い書込みはエラーとして扱います。
+
+DUT と負荷を外し、GP12～15 を開放します。profiles/pico_io.json を profiles/pico_io.local.json にコピーし、port と uid を合わせます。次の例は **実機で GP12～15 を駆動** します。各回の write_s と timeout_s の差を記録し、全回が応答まで完了することを確認します。途中切断時の解放時間は別途、オシロで測定します。
+
+```python
+import json
+from pathlib import Path
+from mtb import connect
+
+rig = json.loads(Path("profiles/pico_io.local.json").read_text(encoding="utf-8"))
+def observe(event):
+    if "usb" in event:
+        print(event["usb"])
+
+with connect(rig, hardware=True, log=observe) as lab:
+    for _ in range(3):
+        with lab.sequence() as seq:
+            for pin in (12, 13, 14, 15):
+                seq.high(pin)
+            for _ in range(1024):
+                seq.wait_us(20000)
+        seq.run()
+```
+
+### Pico FW 更新手順
+
+1. pico/main.py を変更したら FW_VERSION と mtb/bench.py の PICO_FW を新しい同一の版にします。
+2. `python -m pytest -q checks/test_pico_revision.py` で表示される SHA-256 を、新しい版とともに checks/test_pico_revision.py の REVISIONS に追記します。既存の版は上書きしません。計算時は UTF-8 の改行を LF に統一します。
+3. 同じ検査を再実行し、PC と Pico の両方を更新します。CI は変更前との版比較も行います。

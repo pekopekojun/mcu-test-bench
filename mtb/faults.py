@@ -62,8 +62,9 @@ class FaultInjector:
 class SimPico(SimLink):
     """Reference DUT A. Model the diagnostic mailbox, not the physical signal."""
 
-    def __init__(self, family):
-        super().__init__(family, "none")
+    def __init__(self):
+        super().__init__()
+        self.uart_jumper = None
         self.events = {}
         self.virtual = None
         self.levels = {}
@@ -203,11 +204,8 @@ class SimPico(SimLink):
         return True
 
     def _op_line(self, op, args):
-        # TP19 models the GP0-to-GP1 jumper for the loopback probe.
-        if args["text"] == "PICO0123":
-            return args["text"]
-        if self.family != "a":
-            return super().call(op, **args)
+        if self.uart_jumper is not None:
+            return self.uart_jumper.transfer(args["text"])
         cmd = args["text"]
         if cmd in ("UART?", "SPI?"):
             return self.events.pop(cmd, "NONE")

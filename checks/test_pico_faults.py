@@ -320,7 +320,7 @@ def test_timer_gpio_shared_with_burst(rig, pin):
     handle.__globals__["machine"].PWM = lambda *a, **kw: SimpleNamespace(
         deinit=lambda: None
     )
-    sim = SimPico("a")
+    sim = SimPico()
     for call, error in [
         (handle, ValueError),
         (lambda op, args: sim.call(op, **args), RigError),

@@ -1496,7 +1496,7 @@
         {
           "line": 37,
           "depth": 0,
-          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=1)"
+          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=1, verify_feedback=False)"
         },
         {
           "line": 38,
@@ -1534,7 +1534,7 @@
         {
           "line": 37,
           "depth": 0,
-          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=16)"
+          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=16, verify_feedback=False)"
         },
         {
           "line": 38,
@@ -1572,7 +1572,7 @@
         {
           "line": 37,
           "depth": 0,
-          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=8)"
+          "operation": "samples = lab.pulses.send(frequency_hz=1000, count=8, verify_feedback=False)"
         },
         {
           "line": 38,

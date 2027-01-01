@@ -13,13 +13,25 @@ from .expectations import encode, validate_range
 def variants(fn):
     cases = [{}]
     for mark in reversed(fn.decorator_list):
+        if (
+            isinstance(mark, ast.Call)
+            and ast.unparse(mark.func) == "pytest.mark.pico_timeout"
+        ):
+            if (
+                len(mark.args) != 1
+                or mark.keywords
+                or type(ast.literal_eval(mark.args[0])) is not int
+                or not 1 <= ast.literal_eval(mark.args[0]) <= 2147483
+            ):
+                raise ValueError("Expected literal Pico timeout in seconds")
+            continue
         if isinstance(mark, ast.Call) and ast.unparse(mark.func) == "tp.case":
             continue
         if (
             not isinstance(mark, ast.Call)
             or ast.unparse(mark.func) != "pytest.mark.parametrize"
         ):
-            raise ValueError("Only literal pytest.mark.parametrize is supported")
+            raise ValueError("Unsupported TP decorator")
         names, values = map(ast.literal_eval, mark.args)
         if isinstance(names, str):
             names = [name.strip() for name in names.split(",")]

@@ -10,6 +10,7 @@ from mtb import DRIVERS, connect
 from mtb.api import ROLES
 from mtb.catalog import case_id, export
 from mtb.environment import collect
+from mtb.deadline import collect_boards, limit
 from mtb.expectations import encode, recording
 from mtb.images import check_images
 from mtb.plan import snapshot
@@ -89,14 +90,32 @@ def lab(pytestconfig, drivers, contracts, evidence_dir, request):
 
     if pytestconfig.flash_state == "failed":
         pytest.fail("Earlier firmware programming failed")
-    with connect(
-        profile,
-        hardware=pytestconfig.getoption("hardware"),
-        log=log,
-        drivers=drivers,
-        contracts=contracts,
-        signals=settings.get("signals"),
-    ) as connected:
+
+    def timeout_record(reason):
+        event = dict(
+            bench=evidence_dir.parent.parent.name,
+            test=request.node.nodeid,
+            phase="watchdog",
+            result="EXECUTION_ERROR",
+            detail=reason,
+        )
+        with (evidence_dir.parent / "events.jsonl").open("a", encoding="utf-8") as f:
+            print(json.dumps(event), file=f)
+
+    marker = request.node.get_closest_marker("pico_timeout")
+    seconds = marker.args[0] if marker else None
+    with (
+        collect_boards() as boards,
+        connect(
+            profile,
+            hardware=pytestconfig.getoption("hardware"),
+            log=log,
+            drivers=drivers,
+            contracts=contracts,
+            signals=settings.get("signals"),
+        ) as connected,
+        limit(boards, seconds, timeout_record),
+    ):
         if pytestconfig.flash_state == "pending":
             pytestconfig.flash_state = "failed"
             connected.debug.flash()
@@ -141,6 +160,19 @@ def record(evidence_dir):
 
 def pytest_collection_modifyitems(config, items):
     """A hardware run must use one wiring arrangement."""
+    for item in items:
+        marks = list(item.iter_markers("pico_timeout"))
+        if marks and (
+            len(marks) != 1
+            or len(marks[0].args) != 1
+            or marks[0].kwargs
+            or type(marks[0].args[0]) is not int
+            or not 1 <= marks[0].args[0] <= 2147483
+            or "lab" not in item.fixturenames
+        ):
+            raise pytest.UsageError(
+                "Use one @pytest.mark.pico_timeout(positive_integer_seconds) with lab"
+            )
     if config.getoption("hardware") and len({item.path for item in items}) > 1:
         raise pytest.UsageError(
             "Select one TP file per hardware run. Wiring differs between files."
@@ -197,3 +229,12 @@ def pytest_runtest_makereport(item, call):
         except Exception as exc:
             report.sections.append(("Diagnostic error", str(exc)))
     return report
+
+
+@pytest.fixture
+def uart_jumper(lab, pytestconfig):
+    """Switch only this test's simulated UART from the DUT to a physical loop."""
+    if not pytestconfig.getoption("hardware"):
+        from mtb.sim import UARTJumper
+
+        lab.uart.bench.link.uart_jumper = UARTJumper()
