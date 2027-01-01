@@ -75,7 +75,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <colgroup><col style="width:7%"><col style="width:20%"><col style="width:32%"><col style="width:14%"><col style="width:27%"></colgroup>
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
-<footer>手配線基板（J1＋J6）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　共通 GND クリップ用 SG1（奥）・SG2（左手前）・SG3（右手前）。AD3 オシロは別配線。SPI は DUT スレーブ時の方向。<br>
+<footer>手配線基板（J1＋J6）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　共通 GND クリップ用 SG1（右端）・SG2（左手前）・SG3（右手前）。AD3 オシロは別配線。SPI は DUT スレーブ時の方向。<br>
 試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
 <script>
 const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],

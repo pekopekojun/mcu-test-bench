@@ -296,15 +296,6 @@
 <use xlink:href="#gnd" x="900.7" y="78.4"/>
 <use xlink:href="#signal" x="926.1" y="53"/>
 <use xlink:href="#gnd" x="926.1" y="78.4"/>
-<g transform="translate(1017 65)">
-<title>SG1 / SCOPE GND</title>
-<rect x="-45.4" y="-19" width="90.8" height="38" rx="14" fill="#071921" stroke="#ffda76" stroke-width="3"/>
-<circle cx="-25.4" cy="0" r="12" fill="#c59243"/><circle cx="25.4" cy="0" r="12" fill="#c59243"/>
-<path d="M-25.4 0 H25.4" stroke="#9aafbb" stroke-width="10" stroke-linecap="round"/>
-<path d="M-25.4 -2 H25.4" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-<text y="50" font-size="22" text-anchor="middle" fill="#ffda76">SG1</text>
-<text y="76" font-size="19" text-anchor="middle" fill="#ffda76">SCOPE GND</text>
-</g>
 <text x="888" y="125" font-size="23" fill="#dac1ff" text-anchor="middle">J4B</text>
 <text x="952" y="74" font-size="18" fill="#f7fbff" text-anchor="start">G</text>
 <text x="783" y="158" font-size="21" fill="#dac1ff" text-anchor="middle">LOGIC 8</text>
@@ -450,8 +441,17 @@
 <rect x="1182.4" y="426.79999999999995" width="12" height="12" rx="2" fill="#102f40" stroke="none" stroke-width="2"/>
 <text x="888" y="491" font-size="23" fill="#f7fbff" text-anchor="middle">JP    /    奥  B       中央  J1       手前  A</text>
 <text x="888" y="528" font-size="20" fill="#95d8fc" text-anchor="middle">CORTEX-M  HIL     •     160 × 120 mm</text>
-<rect x="1227" y="206" width="353" height="319" rx="13" fill="#102f40" stroke="#75949c" stroke-width="2"/>
-<text x="1404" y="245" font-size="25" fill="#86e7cc" text-anchor="middle">JP-M</text>
+<g transform="translate(1550 197) rotate(90)">
+<title>SG1 / SCOPE GND</title>
+<rect x="-58.1" y="-19" width="116.2" height="38" rx="14" fill="#071921" stroke="#ffda76" stroke-width="3"/>
+<circle cx="-38.1" cy="0" r="12" fill="#c59243"/><circle cx="38.1" cy="0" r="12" fill="#c59243"/>
+<path d="M-38.1 0 H38.1" stroke="#9aafbb" stroke-width="10" stroke-linecap="round"/>
+<path d="M-38.1 -2 H38.1" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</g>
+<text x="1508" y="195" font-size="23" text-anchor="end" fill="#ffda76">SG1</text>
+<text x="1508" y="222" font-size="20" text-anchor="end" fill="#ffda76">SCOPE GND</text>
+<rect x="1227" y="260" width="353" height="265" rx="13" fill="#102f40" stroke="#75949c" stroke-width="2"/>
+<text x="1290" y="239" font-size="25" fill="#86e7cc" text-anchor="middle">JP-M</text>
 <text x="1290" y="291" font-size="22" fill="#f7fbff" text-anchor="middle">T3</text>
 <use xlink:href="#signal" x="1290" y="354"/>
 <use xlink:href="#signal" x="1290" y="379.4"/>
@@ -1223,15 +1223,6 @@
 <use xlink:href="#gnd" x="900.7" y="78.4"/>
 <use xlink:href="#signal" x="926.1" y="53"/>
 <use xlink:href="#gnd" x="926.1" y="78.4"/>
-<g transform="translate(1017 65)">
-<title>SG1 / SCOPE GND</title>
-<rect x="-45.4" y="-19" width="90.8" height="38" rx="14" fill="#071921" stroke="#ffda76" stroke-width="3"/>
-<circle cx="-25.4" cy="0" r="12" fill="#c59243"/><circle cx="25.4" cy="0" r="12" fill="#c59243"/>
-<path d="M-25.4 0 H25.4" stroke="#9aafbb" stroke-width="10" stroke-linecap="round"/>
-<path d="M-25.4 -2 H25.4" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-<text y="50" font-size="22" text-anchor="middle" fill="#ffda76">SG1</text>
-<text y="76" font-size="19" text-anchor="middle" fill="#ffda76">SCOPE GND</text>
-</g>
 <text x="888" y="125" font-size="23" fill="#dac1ff" text-anchor="middle">J4B</text>
 <text x="952" y="74" font-size="18" fill="#f7fbff" text-anchor="start">G</text>
 <text x="783" y="158" font-size="21" fill="#dac1ff" text-anchor="middle">LOGIC 8</text>
@@ -1377,8 +1368,17 @@
 <rect x="1182.4" y="426.79999999999995" width="12" height="12" rx="2" fill="#102f40" stroke="none" stroke-width="2"/>
 <text x="888" y="491" font-size="23" fill="#f7fbff" text-anchor="middle">JP    /    奥  B       中央  J1       手前  A</text>
 <text x="888" y="528" font-size="20" fill="#95d8fc" text-anchor="middle">CORTEX-M  HIL     •     160 × 120 mm</text>
-<rect x="1227" y="206" width="353" height="319" rx="13" fill="#102f40" stroke="#75949c" stroke-width="2"/>
-<text x="1404" y="245" font-size="25" fill="#86e7cc" text-anchor="middle">JP-M</text>
+<g transform="translate(1550 197) rotate(90)">
+<title>SG1 / SCOPE GND</title>
+<rect x="-58.1" y="-19" width="116.2" height="38" rx="14" fill="#071921" stroke="#ffda76" stroke-width="3"/>
+<circle cx="-38.1" cy="0" r="12" fill="#c59243"/><circle cx="38.1" cy="0" r="12" fill="#c59243"/>
+<path d="M-38.1 0 H38.1" stroke="#9aafbb" stroke-width="10" stroke-linecap="round"/>
+<path d="M-38.1 -2 H38.1" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+</g>
+<text x="1508" y="195" font-size="23" text-anchor="end" fill="#ffda76">SG1</text>
+<text x="1508" y="222" font-size="20" text-anchor="end" fill="#ffda76">SCOPE GND</text>
+<rect x="1227" y="260" width="353" height="265" rx="13" fill="#102f40" stroke="#75949c" stroke-width="2"/>
+<text x="1290" y="239" font-size="25" fill="#86e7cc" text-anchor="middle">JP-M</text>
 <text x="1290" y="291" font-size="22" fill="#f7fbff" text-anchor="middle">T3</text>
 <use xlink:href="#signal" x="1290" y="354"/>
 <use xlink:href="#signal" x="1290" y="379.4"/>
