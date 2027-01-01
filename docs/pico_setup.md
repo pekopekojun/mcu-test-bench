@@ -15,7 +15,7 @@
 
 ## 1. MicroPython と試験用プログラムの転送
 
-**3.3 V 系の試験用。実機未確認。** まず DUT、負荷、電力段を外す。試験用の Pico 2 無印に [公式 Arm 版 MicroPython](https://micropython.org/download/RPI_PICO2/)（v1.27.0 を基準）を用意する。
+**3.3 V 系の試験用。** 実機での確認状況は[一覧](status.md)を参照。 まず DUT、負荷、電力段を外す。試験用の Pico 2 無印に [公式 Arm 版 MicroPython](https://micropython.org/download/RPI_PICO2/)（v1.27.0 を基準）を用意する。
 
 1. MicroPython が未導入なら、BOOTSEL を押しながら USB 接続し、表示されたドライブに上記の UF2 をコピーします。再起動を待ちます。
 2. シリアル端末を閉じ、次のコマンドでポートを確認します。
@@ -43,6 +43,17 @@ python -m mtb.identify --pico COM7
 | `api` / `build` | `2` / `RPI_PICO2` |
 | `uid` | [機器設定](rig.md#pico)の `devices.bridge.uid` に転記。`port` にも同じ COM 番号を指定 |
 | `target_i2c` | I²C 試験には `True` が必要。`False` なら `roles` から `i2c_device` を削除し、I²C 試験を除外 |
+
+<a id="e9"></a>
+### Pico 2 のチップ版（RP2350 A2 のエラッタ E9）
+
+初期版 A2 は、入力に設定した端子の電圧が Low と High の中間にあると最大約 120 µA の漏れ電流が流れる。弱いプルダウンでは約 2 V で止まり、Low にならないことがある。**A4 で修正済み。** チップ上面の刻印で版を確認し、新規購入は A4 を選ぶ。[Raspberry Pi の説明](https://www.raspberrypi.com/news/rp2350-a4/)
+
+| A2 を使う場合 | 対処 |
+|---|---|
+| アイドル Low を外付け抵抗で保つ線（GP11 の帰還、DUT のタイマ入力など） | 8.2 kΩ 以下でプルダウンする。Pico の内蔵プルダウンに頼らない |
+| 終了後や hiz で入力に戻した線 | DUT 側のプルダウンも 8.2 kΩ 以下か確認し、実電圧を測る |
+| 未接続の入力 | 読み値を「断線なし」の根拠にしない |
 
 ### PIO の割当（実装を確認するとき）
 

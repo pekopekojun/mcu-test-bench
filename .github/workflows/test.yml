@@ -4,8 +4,12 @@ permissions:
   contents: read
 jobs:
   host:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,17 +21,43 @@ jobs:
       - run: python -m pytest -q --bench=sim-a
       - run: python -m pytest -q --bench=sim-b
       - run: python -m pytest -q checks
-      - run: python -m pytest -q tp --junitxml=artifacts/host-tp.xml
+      - run: python -m pytest -q tp --reports --junitxml=artifacts/host-tp.xml
+      - name: Check board placement tables
+        run: python hardware/solo/verify.py
       - name: Test DUT command parser on host
+        if: runner.os == 'Linux'
         run: |
-          gcc -std=c99 -Wall -Wextra -Werror -pedantic -DENABLE_BENCH_AGENT dut/agent.c checks/test_agent.c -o check_agent
-          ./check_agent
+          for options in "" "-DENABLE_FAULT_MONITOR"; do
+            gcc -std=c99 -Wall -Wextra -Werror -pedantic -DENABLE_BENCH_AGENT $options dut/agent.c checks/test_agent.c -o check_agent
+            ./check_agent
+          done
       - name: Save simulated TP traces and results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: simulated-tp
+          name: simulated-tp-${{ matrix.os }}
           path: |
             artifacts/simulation/
             artifacts/host-tp.xml
           retention-days: 7
+  # Optional features: flash programming, ELF inspection and the GUI. No skipped checks here.
+  optional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Qt system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libglib2.0-0 libdbus-1-3 libfontconfig1 libxkbcommon0
+      - run: python -m pip install -r requirements.txt -r requirements-debug.txt -r requirements-gui.txt
+      - name: Run every check
+        shell: bash
+        run: |
+          python -m pytest -q checks -rs | tee checks.log
+          ! grep -q '^SKIPPED' checks.log

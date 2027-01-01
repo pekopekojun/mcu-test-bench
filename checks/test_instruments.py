@@ -243,6 +243,20 @@ def test_dho_binary_conversion():
     wave = DHO(dev, 1).capture()
     np.testing.assert_allclose(wave.samples, [-1, 0, 1])
     assert wave.rate_hz == 1e6
+    writes = [c.args[0] for c in dev.write.call_args_list]
+    assert writes[:3] == [":RUN", ":SING", ":STOP"]
+
+
+def test_dho_never_returns_previous_waveform(monkeypatch):
+    dev = Mock()
+    dev.query.side_effect = lambda q: "1" if "DISP" in q else "STOP"
+    clock = iter(range(100))
+    monkeypatch.setattr("mtb.rigol.time.monotonic", lambda: next(clock))
+    monkeypatch.setattr("mtb.rigol.time.sleep", lambda s: None)
+    with pytest.raises(RigError, match="did not start"):
+        DHO(dev, 1).capture()
+    assert [c.args[0] for c in dev.write.call_args_list] == [":RUN", ":STOP"]
+    dev.query_binary_values.assert_not_called()
 
 
 def test_pwm_partial_ends_and_evidence(tmp_path):

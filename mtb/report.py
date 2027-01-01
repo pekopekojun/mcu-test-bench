@@ -7,6 +7,8 @@ from collections import Counter, defaultdict
 from html import escape
 from pathlib import Path
 
+from .environment import rows as environment_rows
+
 
 def load(path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
@@ -203,6 +205,7 @@ def generate(root):
         ("操作と判定", detail, [23, 7, 48, 29, 13, 25, 13, 13, 10, 22, 14]),
         ("要求対応", trace, [35, 60, 20]),
         ("連続試験", runs, [32, 18, 16, 16, 16, 20]),
+        ("実行環境", environment_rows(load(root / "environment.json", None)), [34, 80]),
     ]:
         sheet = book.create_sheet(label)
         sheet.freeze_panes = "C2"

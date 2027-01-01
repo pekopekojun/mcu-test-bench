@@ -57,12 +57,15 @@ def test_signals_and_failure(tmp_path):
             lab.logic.capture(signals=["U", 2])
 
 
-def test_overlap_and_zero():
+def test_overlap_and_zero(tmp_path):
     wave = Wave([0, 1, 0, 1, 0], 10e6, "bit")
     inverse = Wave([1, 0, 1, 0, 1], 10e6, "bit")
     assert Traces({"a": wave, "b": inverse}).deadtime_ns("a", "b") == 0
-    with pytest.raises(RigError, match="overlap"):
-        Traces({"a": wave, "b": wave}).deadtime_ns("a", "b")
+    # Reported as a DUT failure with evidence, not as a bench error.
+    with recording(tmp_path, "TP99"), pytest.raises(AssertionError, match="overlap"):
+        Traces({"a": wave, "b": wave}).deadtimes_ns("a", "b")
+    (row,) = json.loads((tmp_path / "checks.json").read_text("utf-8"))["checks"]
+    assert (row["actual"], row["expected"], row["result"]) == (2, 0, "FAIL")
 
 
 def test_flash_guards(tmp_path):

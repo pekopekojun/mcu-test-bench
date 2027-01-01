@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from mtb import tp
@@ -59,3 +60,21 @@ def test_catalog_checks():
     )
     assert checks["TP11"][1]["expected"] == "SHORT"
     assert checks["TP09"][-1]["expected"] == {"expression": "trace.rising_edges"}
+
+
+@pytest.mark.parametrize(
+    "value, saved",
+    [
+        (np.int64(3), 3),
+        (np.bool_(True), True),
+        (np.float32(0.5), 0.5),
+        (bytearray(b"\x5a"), {"hex": "5A"}),
+        ([np.int64(1), b"\x01"], [1, {"hex": "01"}]),
+        ({1, 2}, "{1, 2}"),
+    ],
+)
+def test_evidence_accepts_measured_types(tmp_path, value, saved):
+    with recording(tmp_path, "TP99"):
+        tp.expect_equal(actual=value, expected=value, description="type")
+    (row,) = json.loads((tmp_path / "checks.json").read_text("utf-8"))["checks"]
+    assert (row["actual"], row["expected"], row["result"]) == (saved, saved, "PASS")

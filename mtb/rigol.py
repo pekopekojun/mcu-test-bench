@@ -61,19 +61,26 @@ class DHO:
         self.dev = dev
         self.channel = integer(channel, 1, 4)
 
+    def _wait(self, ready, message):
+        deadline = time.monotonic() + 5
+        while not ready(self.dev.query(":TRIG:STAT?").strip().upper()):
+            if time.monotonic() > deadline:
+                raise RigError(message)
+            time.sleep(0.02)
+
     def capture(self):
         """Single acquisition. Range, probe ratio, time base and trigger set on instrument."""
         dev = self.dev
         ch = f"CHAN{self.channel}"
         if dev.query(f":{ch}:DISP?").strip().upper() not in {"1", "ON"}:
             raise RigError(f"Enable {ch} first")
-        dev.write(":SING")
-        deadline = time.monotonic() + 5
         try:
-            while dev.query(":TRIG:STAT?").strip().upper() != "STOP":
-                if time.monotonic() > deadline:
-                    raise RigError("DHO trigger timeout")
-                time.sleep(0.02)
+            # A STOP left over from the previous capture must not look like a new one.
+            # See the scope running first, then any later STOP belongs to this call.
+            dev.write(":RUN")
+            self._wait(lambda state: state != "STOP", "DHO did not start running")
+            dev.write(":SING")
+            self._wait(lambda state: state == "STOP", "DHO trigger timeout")
         finally:
             dev.write(":STOP")
         dev.write(f":WAV:SOUR {ch}")

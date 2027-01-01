@@ -9,7 +9,8 @@ import pytest
 from mtb import DRIVERS, connect
 from mtb.api import ROLES
 from mtb.catalog import case_id, export
-from mtb.expectations import recording
+from mtb.environment import collect
+from mtb.expectations import encode, recording
 from mtb.images import check_images
 from mtb.plan import snapshot
 
@@ -30,6 +31,14 @@ def run_dir(pytestconfig):
     root.mkdir(parents=True, exist_ok=True)
     (root / "requirements.json").write_text(
         json.dumps(pytestconfig.requirements), encoding="utf8"
+    )
+    (root / "environment.json").write_text(
+        json.dumps(
+            collect(pytestconfig.rootpath, pytestconfig.mtb_settings),
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
     )
     return root
 
@@ -90,10 +99,18 @@ def lab(pytestconfig, drivers, contracts, evidence_dir, request):
 
 
 @pytest.fixture
+def hardware_only(pytestconfig):
+    """Request this only for DUT behaviour that the simulation does not model."""
+    if not pytestconfig.getoption("hardware"):
+        pytest.skip("Not modelled in simulation. Verify on hardware")
+
+
+@pytest.fixture
 def record(evidence_dir):
     def save(**measurements):
         (evidence_dir / "measurements.json").write_text(
-            json.dumps(measurements, indent=2, allow_nan=False), encoding="utf-8"
+            json.dumps(measurements, indent=2, allow_nan=False, default=encode),
+            encoding="utf-8",
         )
 
     return save

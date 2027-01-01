@@ -92,7 +92,7 @@ with lab.debug.halted():
 ```
 
 - 構造体と固定長1次元配列は DWARF 型情報と一意なシンボルが必要。末端は1・2・4バイトの整数として扱う。符号付きは signed=True。ビットフィールド・ポインタ参照は対象外。ブロックは最大1 MiB。アドレスは対象に合わせて変更する。
-- SVD は直接定義された peripheral.register を読み出す。派生・クラスタ・配列は非対応。読出しに副作用のないことを対象マニュアルでも確認する。
+- SVD は peripheral.register を読み出す。周辺回路単位の派生（derivedFrom）に対応。レジスタ単位の派生・クラスタ・配列は非対応。読出しに副作用のないことを対象マニュアルでも確認する。
 - 判定の期待値・実測値を帳票に出す場合は tp.expect_equal や tp.wait_until を直接使う。
 
 ```python
@@ -144,5 +144,7 @@ with lab.peripheral.hall(frequency_hz=1000, reverse=True):
 | Hall | GP12～14 | 1 → 5 → 4 → 6 → 2 → 3 |
 
 周波数は信号1周期あたり 1,000～100,000 Hz の整数で指定します。`reverse` で順序を反転し、ブロックを抜けると端子は入力に戻ります。
+
+この節の例は模擬では合格しません。TP にするときは [`hardware_only`](AI_TP_Guide.md#unsupported) を付けます。
 
 SPI・AB 相・Hall は同時に使えません。模擬プロファイルでは開始・停止と競合を確認できます。物理信号と DUT 応答は生成しません。

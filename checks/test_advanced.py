@@ -6,6 +6,7 @@ import pytest
 from bench import RigError
 from mtb import tp
 from mtb.debug import Debug
+from mtb.inspect_target import register
 from mtb.signals import Traces
 from mtb.wave import Wave
 
@@ -43,6 +44,32 @@ def test_svd(tmp_path):
     assert d.wait_breakpoint(16, timeout_ms=100) == 16
     with pytest.raises(RigError):
         d.wait_breakpoint(32, timeout_ms=100)
+
+
+def test_svd_derived(tmp_path):
+    f = tmp_path / "chip.svd"
+    reg = "<register><name>{}</name><addressOffset>{}</addressOffset>{}</register>"
+    f.write_text(
+        "<device><size>32</size><peripherals>"
+        "<peripheral><name>U2</name><size>16</size><baseAddress>0x1000</baseAddress>"
+        "<registers>"
+        + reg.format("CR", 0, "")
+        + reg.format("DR", 4, "<readAction>clear</readAction>")
+        + reg.format("TX", 8, "<access>write-only</access>")
+        + "</registers></peripheral>"
+        '<peripheral derivedFrom="U2"><name>U3</name><baseAddress>0x2000</baseAddress></peripheral>'
+        '<peripheral derivedFrom="U3"><name>U4</name><baseAddress>0x3000</baseAddress>'
+        "<registers>" + reg.format("CR", 12, "") + "</registers></peripheral>"
+        '<peripheral derivedFrom="B"><name>A</name><baseAddress>0</baseAddress></peripheral>'
+        '<peripheral derivedFrom="A"><name>B</name><baseAddress>0</baseAddress></peripheral>'
+        "</peripherals></device>"
+    )
+    assert register(f, "U2.CR") == (0x1000, 16)
+    assert register(f, "U3.CR") == (0x2000, 16)
+    assert register(f, "U4.CR") == (0x300C, 16)
+    for bad in ("U3.DR", "U4.TX", "U3.NONE", "NONE.CR", "A.CR", "U2.CR.EN"):
+        with pytest.raises(RigError):
+            register(f, bad)
 
 
 def test_endurance(tmp_path):

@@ -7,7 +7,6 @@ from typing import Callable
 from bench import RigError
 
 from . import api
-from .ad3 import ad3 as open_ad3
 from .bridge import pico, simulated_bridge
 from .debug import cmsisdap, jlink
 from .dp100 import dp100 as open_dp100
@@ -16,6 +15,19 @@ from .rigol import dho, dp832
 from .signals import LogicPort, ScopePort
 from .sim import simulated_lab
 from .wave import Wave as Wave
+
+
+def open_ad3(log, **options):
+    """Import the WaveForms binding only for rigs that use an AD3."""
+    try:
+        from .ad3 import ad3
+    except ModuleNotFoundError as exc:
+        if exc.name != "pydwf":
+            raise
+        raise RigError(
+            "AD3 requires pydwf: python -m pip install -r requirements.txt"
+        ) from exc
+    return ad3(log, **options)
 
 
 @dataclass(frozen=True)

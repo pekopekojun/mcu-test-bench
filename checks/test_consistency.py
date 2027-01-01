@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_docs_local_links():
-    pages = [ROOT / "README.md", *(ROOT / "docs").glob("*.md"),
+    pages = [ROOT / "README.md", ROOT / "AGENTS.md", *(ROOT / "docs").glob("*.md"),
              *(ROOT / "hardware").rglob("*.md")]
     for page in pages:
         for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf8")):
@@ -28,6 +28,13 @@ def test_docs_local_links():
                     page,
                     link,
                 )
+
+
+def test_status_lists_every_tp():
+    status = (ROOT / "docs/status.md").read_text(encoding="utf8")
+    listed = re.findall(r"^\| (TP\d+) \|", status, re.M)
+    cases = json.loads((ROOT / "docs/tp_catalog.json").read_text(encoding="utf8"))
+    assert listed == sorted({re.match(r"TP\d+", c["id"])[0] for c in cases["cases"]})
 
 
 def test_templates_and_simulation():
