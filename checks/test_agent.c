@@ -34,6 +34,7 @@ static void check(const char *s, const char *expected)
 }
 int main(void)
 {
+    check("VERSION?", "V:unknown\n");
     check("PING\r", "PONG\n");
     check("BAD!", "ERR\n");
     check("COUNT?", "4294967295\n");

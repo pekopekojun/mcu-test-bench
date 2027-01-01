@@ -1,6 +1,11 @@
 #include "agent.h"
 #ifdef ENABLE_BENCH_AGENT
 #include <string.h>
+#ifndef BENCH_FW_ID
+#define BENCH_FW_ID "unknown"
+#endif
+/* V: + at most eight identifier bytes + LF + NUL. */
+typedef char check_fw_id_size[(sizeof(BENCH_FW_ID) <= 9 && sizeof(BENCH_FW_ID) > 1) ? 1 : -1];
 static const char hex[] = "0123456789ABCDEF";
 
 static size_t reply(char *out, const char *s)
@@ -58,6 +63,7 @@ size_t bench_command(const uint8_t *p, size_t n, char out[12])
     if (!out) { return 0; }
     if (!p || n > 65U) { return reply(out, "ERR"); }
     if (n && p[n - 1U] == '\r') { --n; }
+    if (n == 8U && !memcmp(p, "VERSION?", 8)) { return reply(out, "V:" BENCH_FW_ID); }
     if (n == 4U && !memcmp(p, "PING", 4)) { return reply(out, "PONG"); }
 #ifdef ENABLE_FAULT_MONITOR
     if (n == 5U && !memcmp(p, "UART?", 5)) {

@@ -334,3 +334,49 @@ def test_timer_gpio_shared_with_burst(rig, pin):
     assert len(engines) == 1
     assert pins.modes[10] == (pins.OUT, 0) and pins.modes[11] == (pins.IN, None)
     assert sim.levels == {10: 0}
+
+
+def test_firmware_session_expiry(rig, monkeypatch):
+    import io
+    import json
+    import select
+
+    _, _, handle, *_ = rig
+    ns = handle.__globals__
+    assert handle("heartbeat", {}) is True
+    assert not ns["expired"](10, 30009)
+    assert ns["expired"](10, 30010)
+
+    def packet(seq, op):
+        return "@" + json.dumps(dict(seq=seq, op=op, args={})) + "\n"
+
+    stream = io.StringIO(packet(1, "hello") + "@partial")
+    calls = []
+    now = [0]
+
+    class Poll:
+        def register(self, *args):
+            pass
+
+        def poll(self, timeout):
+            if stream.tell() < len(stream.getvalue()):
+                return [1]
+            if not now[0]:
+                now[0] = 30000
+                return []
+            assert calls == [0, 30000]
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(select, "POLLIN", 1, raising=False)
+    monkeypatch.setattr(select, "poll", Poll, raising=False)
+    monkeypatch.setitem(ns, "sys", SimpleNamespace(stdin=stream))
+    monkeypatch.setitem(ns, "release", lambda: calls.append(now[0]))
+    monkeypatch.setattr(ns["time"], "ticks_ms", lambda: now[0])
+    with pytest.raises(KeyboardInterrupt):
+        ns["serve"]()
+
+
+def test_wrong_runtime_version():
+    hello = dict(api=2, build="RPI_PICO2", fw="2.0.0")
+    with pytest.raises(RigError, match="2.0.0"):
+        Bench(SimpleNamespace(call=lambda op: hello), lambda event: None)

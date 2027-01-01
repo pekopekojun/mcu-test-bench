@@ -70,56 +70,7 @@ def pytest_collection_modifyitems(config, items):
         or config.getoption("dut")
         or config.getoption("flash_fw")
     ):
-        if not config.has_tp or any(tp_dir not in item.path.parents for item in items):
-            raise pytest.UsageError(
-                "Run tp/ separately. Example: python -m pytest tp --rig=profiles/sim.json"
-            )
-        if (
-            mode != "sim-a"
-            or config.getoption("inject") != "none"
-            or config.getoption("i2c")
-        ):
-            raise pytest.UsageError(
-                "For tp/ use --rig. Omit --bench, --inject and --i2c."
-            )
-        if real and (not rig or getattr(config.option, "numprocesses", None)):
-            raise pytest.UsageError(
-                "Hardware requires an explicit profile and one worker"
-            )
-        path = Path(rig) if rig else config.rootpath / "profiles" / "sim.json"
-        try:
-            from mtb.plan import configure
-
-            config.mtb_profile, config.mtb_settings = configure(
-                json.loads(path.read_text(encoding="utf-8-sig")),
-                config.getoption("dut")
-                or (None if real else config.rootpath / "targets" / "sim.json"),
-                real,
-                config.getoption("flash_fw"),
-            )
-            ids = config.getoption("requirements_json")
-            config.requirements = (
-                json.loads(Path(ids).read_text(encoding="utf-8-sig")) if ids else []
-            )
-            if not isinstance(config.requirements, list) or not all(
-                isinstance(v, str) and v.strip() for v in config.requirements
-            ):
-                raise ValueError("Expected JSON list of requirement IDs")
-            config.flash_state = (
-                "pending" if config.getoption("flash_fw") else "disabled"
-            )
-        except (
-            ValueError,
-            OSError,
-            RigError,
-            KeyError,
-            TypeError,
-            AttributeError,
-        ) as exc:
-            raise pytest.UsageError(str(exc)) from exc
-        config.mtb_dir = (
-            Path("artifacts") / ("hardware" if real else "simulation") / config.run_id
-        )
+        _configure_tp(config, items, tp_dir, mode, rig, real)
         return
     keep, drop = [], []
     for item in items:
@@ -223,3 +174,50 @@ def pytest_sessionfinish(session, exitstatus):
         from mtb.report import generate
 
         generate(config.mtb_dir)
+
+
+def _configure_tp(config, items, tp_dir, mode, rig, real):
+    if not config.has_tp or any(tp_dir not in item.path.parents for item in items):
+        raise pytest.UsageError(
+            "Run tp/ separately. Example: python -m pytest tp --rig=profiles/sim.json"
+        )
+    if (
+        mode != "sim-a"
+        or config.getoption("inject") != "none"
+        or config.getoption("i2c")
+    ):
+        raise pytest.UsageError("For tp/ use --rig. Omit --bench, --inject and --i2c.")
+    if real and (not rig or getattr(config.option, "numprocesses", None)):
+        raise pytest.UsageError("Hardware requires an explicit profile and one worker")
+    path = Path(rig) if rig else config.rootpath / "profiles" / "sim.json"
+    try:
+        from mtb.plan import configure
+
+        config.mtb_profile, config.mtb_settings = configure(
+            json.loads(path.read_text(encoding="utf-8-sig")),
+            config.getoption("dut")
+            or (None if real else config.rootpath / "targets" / "sim.json"),
+            real,
+            config.getoption("flash_fw"),
+        )
+        ids = config.getoption("requirements_json")
+        config.requirements = (
+            json.loads(Path(ids).read_text(encoding="utf-8-sig")) if ids else []
+        )
+        if not isinstance(config.requirements, list) or not all(
+            isinstance(v, str) and v.strip() for v in config.requirements
+        ):
+            raise ValueError("Expected JSON list of requirement IDs")
+        config.flash_state = "pending" if config.getoption("flash_fw") else "disabled"
+    except (
+        ValueError,
+        OSError,
+        RigError,
+        KeyError,
+        TypeError,
+        AttributeError,
+    ) as exc:
+        raise pytest.UsageError(str(exc)) from exc
+    config.mtb_dir = (
+        Path("artifacts") / ("hardware" if real else "simulation") / config.run_id
+    )

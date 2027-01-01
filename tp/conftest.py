@@ -63,7 +63,22 @@ def lab(pytestconfig, drivers, contracts, evidence_dir, request):
         json.dumps(profile, indent=2), encoding="utf-8"
     )
 
+    def record_version(name, value):
+        path = evidence_dir.parent / "environment.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        values = data.setdefault("firmware", {}).setdefault(name, [])
+        if value not in values:
+            values.append(value)
+            path.write_text(
+                json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+
     def log(event):
+        if event.get("op") == "hello" and isinstance(event.get("reply"), dict):
+            hello = event["reply"]
+            record_version(
+                "Pico FW " + str(hello.get("uid", "?")), str(hello.get("fw", "不明"))
+            )
         with (evidence_dir / "events.jsonl").open("a", encoding="utf-8") as f:
             print(
                 json.dumps(
@@ -92,6 +107,14 @@ def lab(pytestconfig, drivers, contracts, evidence_dir, request):
                 connected.debug.reset()
             if settings.get("settle_ms"):
                 time.sleep(settings["settle_ms"] / 1000)
+            if settings.get("read_dut_version"):
+                answer = connected.uart.query("VERSION?")
+                if (
+                    not re.fullmatch(r"V:[a-zA-Z0-9._-]{1,8}", answer)
+                    or answer == "V:unknown"
+                ):
+                    pytest.fail("DUT version missing or malformed")
+                record_version("DUT FW", answer[2:])
             yield connected
         finally:
             if settings.get("resume_after"):

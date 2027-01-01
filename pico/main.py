@@ -434,9 +434,14 @@ def register(reg, value):
     mem[reg] = value
     return i2c_online(True)
 
+FW_VERSION = "2.1.0"
+IDLE_MS = 30000
+
 def handle(op, args):
+    if op == "heartbeat":
+        return True
     if op == "hello":
-        return {"api": 2, "build": "RPI_PICO2", "uid": binascii.hexlify(machine.unique_id()).decode(),
+        return {"fw": FW_VERSION, "api": 2, "build": "RPI_PICO2", "uid": binascii.hexlify(machine.unique_id()).decode(),
                 "virtual": 1, "io": 1, "faults": 1, "target_i2c": hasattr(machine, "I2CTarget")}
     if op=="virtual":
         return peripheral(args)
@@ -466,18 +471,54 @@ def handle(op, args):
         return register(args["reg"], args["value"])
     raise ValueError("unknown operation")
 
+def expired(last, now):
+    return time.ticks_diff(now, last) >= IDLE_MS
+
 def serve():
+    import select
     release()
+    poll = select.poll()
+    poll.register(sys.stdin, select.POLLIN)
+    active = False
+    raw = bytearray()
     try:
         while True:
-            raw = sys.stdin.readline()
-            if not raw.startswith("@"):
+            # Bound partial lines too. Never block on readline after a lost USB host.
+            ready = poll.poll(100)
+            if active and expired(last, time.ticks_ms()):
+                active = False
+                raw = bytearray()
+                release()
+            if not ready:
+                continue
+            char = sys.stdin.read(1)
+            if not char:
+                release()
+                active = False
+                raw = bytearray()
+                time.sleep_ms(100)
+                continue
+            if char != "\n":
+                if len(raw) < 16384:
+                    raw.extend(char.encode())
+                else:
+                    raw = bytearray(b"!")
+                    release()
+                    active = False
+                continue
+            line_in, raw = raw, bytearray()
+            if not line_in or line_in[0] != 64:
                 continue
             seq = -1
             try:
-                req = json.loads(raw[1:])
+                req = json.loads(bytes(line_in[1:]).decode())
                 seq = req["seq"]
+                if not active and req["op"] not in ("hello", "release"):
+                    raise RuntimeError("Session expired; reconnect")
                 result = {"seq": seq, "value": handle(req["op"], req["args"])}
+                # Count idle time only after the synchronous command has completed.
+                last = time.ticks_ms()
+                active = active or req["op"] == "hello"
             except Exception as exc:
                 release()
                 result = {"seq": seq, "error": repr(exc)}

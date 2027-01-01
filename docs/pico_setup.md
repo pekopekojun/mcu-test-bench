@@ -158,3 +158,13 @@ Linux の例は `--port=/dev/ttyACM0`。SPI は Pico がコントローラ、モ
 
 - [ST UM2505 §7.6.5、表15](https://www.st.com/resource/en/user_manual/um2505-getting-started-with-stm32g4-series-nucleo64-board-stmicroelectronics.pdf) ／ [ST AN4776 §2](https://www.st.com/resource/en/application_note/an4776-generalpurpose-timer-cookbook-for-stm32-microcontrollers-stmicroelectronics.pdf)
 - [Pico pinout](https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf) ／ [MicroPython RP2](https://docs.micropython.org/en/v1.27.0/rp2/quickref.html) ／ [I2CTarget](https://docs.micropython.org/en/v1.27.0/library/machine.I2CTarget.html) ／ [StateMachine](https://docs.micropython.org/en/v1.27.0/library/rp2.StateMachine.html)
+
+## 接続監視と版の記録
+
+PC と Pico の main.py は同時に更新します。接続時に FW 版 2.1.0 を照合し、不一致なら試験を中止します。Pico の UID と版は TP の environment.json とレポートの「実行環境」に残ります。
+
+- PC は USB 通信を直列化し、待機中も約 5 秒ごとに生存確認を送ります。最長 20.48 秒のシーケンス中は送信を待ちます。
+- Pico は命令完了後 30 秒間、有効な命令を受けないと release を呼びます。途中まで届いた行では延長しません。再開には再接続が必要です。
+- 処理中に切断した場合は処理の残り時間もかかります。USB 書き込みの停止や FW のハングには対応できません。外部の非常停止回路が必要です。負荷を外し、別給電での USB 切断と PC プロセス強制終了を個別に試し、PWM・GPIO・仮想周辺の解放時間を実測してください。実機未確認です。
+
+DUT が診断コマンド VERSION? に対応する場合だけ、--dut の JSON に `"read_dut_version": true` を指定します。書込みやリセット、待機の後、各 TP の開始前に UART で照会します。dut/agent.c のビルド時に BENCH_FW_ID を文字列（例 `"a1b2c3d"`）で定義します。英数字・ピリオド・ハイフン・下線の 1～8 文字です。応答は V: と ID、改行です。未設定の unknown や形式不正では試験を中止します。既定では照会しません。
