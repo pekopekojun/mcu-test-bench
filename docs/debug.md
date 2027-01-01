@@ -1,6 +1,6 @@
 # USB デバッグプローブによる SWD 試験
 
-[SWD 拡張 API](advanced.md) ／ [Pack 書込み](automation.md)
+**接続だけを確認する場合は第3節まで**です。TP15 は CPUID を読み出します。FW を書き込む場合は [Pack 書込み](automation.md#flash)、内部状態を調べる場合は [SWD 拡張 API](advanced.md#swd) を参照してください。
 
 | プローブ | 設定例 | PC 側の準備 |
 |---|---|---|
@@ -31,19 +31,23 @@ python -m pyocd list --targets
 | CMSIS-DAP | `python -m hil.identify --debug cmsisdap` | `Copy-Item profiles/cmsisdap.json profiles/swd.local.json` |
 | J-Link | `python -m hil.identify --debug jlink` | `Copy-Item profiles/jlink.json profiles/swd.local.json` |
 
-- uid は表示された文字列を完全一致で指定する。J-Link は pyOCD が返す先頭ゼロなしの表記を使う。
-- target は pyOCD のターゲット一覧の Name。型番が見つからない場合は対応する CMSIS-Pack を確認する。単純な単一コアの識別だけなら汎用 cortex_m も候補。個別 MCU の接続やリセット動作は要確認。
-- frequency_hz は初期値 1000000。通信が不安定なら配線を確認し、周波数を下げる。
-- 変数名や FW 書込みを使う場合は --dut の設定または devices.probe に `"elf": "build/app.elf"` を追加する。実行ディレクトリからの相対パスまたは絶対パスを指定する。
+### コピー先の `devices.probe` を編集
+
+| 項目 | 指定する値 |
+|---|---|
+| `uid` | 検出結果と完全一致する文字列。J-Link は pyOCD が返す先頭ゼロなしの表記 |
+| `target` | ターゲット一覧の Name。見つからない場合は対応する CMSIS-Pack を確認。単一コアの識別だけなら `cortex_m` も候補 |
+| `frequency_hz` | 既定は 1,000,000 Hz。接続が不安定なら配線を確認して周波数を下げる |
+| `elf` | 変数名を使う場合に必要。例 `"build/app.elf"`。`--dut` 側でも指定可能 |
 
 ## 3　接続確認
 
-```powershell
-python -m pytest -v tp/test_debug.py
-python -m pytest -v tp/test_debug.py --rig=profiles/swd.local.json --hardware
-```
+| 確認すること | コマンド |
+|---|---|
+| PC での模擬動作 | `python -m pytest -v tp/test_debug.py` |
+| 実機の SWD 接続 | `python -m pytest -v tp/test_debug.py --rig profiles/swd.local.json --hardware` |
 
-1行目は模擬、2行目が実機。CPUID の上位8ビットが Arm の 0x41 かを確認する。型番や FW 版の一致までは判定しない。全値は measurements.json に残る。
+**合格条件**　CPUID の上位8ビットが Arm の実装者コード `0x41` と一致すること。全32ビットの値は [ケース別の measurements.json](Instrument_Manual.md#results) に残ります。MCU 型番や FW 版の一致は判定しません。
 
 ## 4　TP 内の操作例
 

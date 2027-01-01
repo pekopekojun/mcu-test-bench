@@ -1,6 +1,12 @@
 # ドライバ統合試験の拡張機能
 
-## 条件の組合せ・要求対応・連続運転
+[条件の組合せ・要求対応](#matrix) ／ [連続試験](#endurance) ／ [時間測定](#timing) ／ [SWD](#swd) ／ [Pico 2 仮想周辺](#virtual)
+
+試験ファイルを指定するコマンドは PC から実行します。`lab` や `tp` を使う Python 例は [TP 関数内](tp_authoring.md)の抜粋です。
+
+<a id="matrix"></a>
+
+## 条件の組合せ・要求対応
 
 [TP18](../tp/test_matrix.py) を PC で試す。
 
@@ -16,11 +22,17 @@ python -m pytest tp/test_matrix.py --reports --requirements-json targets/require
 
 **「未紐付け」** は要求 ID がない試験です。**NOT RUN** は[指定した要求一覧](../targets/requirements.example.json)のうち、今回の結果にない要求です。試験未設計と今回の実行対象外の両方を含みます。
 
-- 実機は [TP17 の設定](pico_io.md)を使い、DUT を外して GP20 と GP21 を接続する。
+実機は [TP17 の設定](pico_io.md)を使い、DUT を外して GP20 と GP21 を接続する。
 
 ```sh
 python -m pytest tp/test_matrix.py --hardware --rig profiles/pico_io.local.json --dut targets/pico_io.json --reports
 ```
+
+<a id="endurance"></a>
+
+## 連続試験
+
+TP18 では GPIO を繰り返し読みます。次は UART の応答確認に応用する例です。`uart` が使える機器設定と、`PING` に `PONG` を返す DUT が必要です。
 
 ```python
 def check_uart(index, rng):
@@ -41,7 +53,15 @@ count = tp.endurance(check_uart, folder=evidence_dir, iterations=10000,
 
 開始前にログ用の空き容量を確認します。USB 切断で出力が残る可能性があり、負荷をつないだ無人運転は検証対象外です。
 
+<a id="timing"></a>
+
 ## 時間測定
+
+`--dut` で渡す JSON の `signals` に入力と応答を登録します。D2 に入力、D3 に応答をつないだ場合の例です。
+
+```json
+{"signals": {"IRQ_INPUT": 2, "IRQ_OUTPUT": 3}}
+```
 
 ```python
 pair = lab.logic.capture(signals=["IRQ_INPUT", "IRQ_OUTPUT"])
@@ -50,10 +70,12 @@ result = pair.measure_delay("IRQ_INPUT", "IRQ_OUTPUT", repeat=100)
 tp.expect_range(actual=result.max_us, minimum=0, maximum=5, unit="us", description="最大応答時間")
 ```
 
-- [信号名設定](automation.md)に入力と応答のロジアナ端子を指定。例の 5 µs は仮の仕様値。DUT の割込み処理で応答ピンを立ち上げる。GPIO 操作時間も含む。
+- 例の 5 µs は仮の仕様値。DUT の割込み処理で応答ピンを立ち上げる。GPIO 操作時間も含む。
 - repeat は同一取得窓内に必要な最小ペア数。両信号の立上りを順番に照合して全ペアを集計する。端で切れた応答や欠落で対応が崩れた場合はエラー。両方の信号が同時に欠落した場合は独立した刺激回数とも照合する。
 - `lab.logic.measure_delay(trigger="IRQ_INPUT",response="IRQ_OUTPUT",repeat=100)` で取得と集計をまとめられる。時間はサンプル間隔単位。PC・USB の往復時間は使わない。
 - `pair.measure_period("IRQ_INPUT")` と `pair.measure_width("IRQ_OUTPUT",high=True)` も同じ統計を返す。count、min_us、max_us、mean_us、std_us（母標準偏差）、jitter_us（最大－最小）を使用できる。
+
+<a id="swd"></a>
 
 ## SWD デバッグ
 
@@ -82,6 +104,8 @@ with lab.debug.breakpoint("HardFault_Handler") as address:
 
 上記は停止中の MCU で例外を意図的に試験する例。ハードウェアブレークポイントを終了時に解除する。ヒット後の CPU は停止したまま。タイムアウトは実行を停止しない。停止位置の PC、LR、SP、xPSR、MSP、PSP、例外番号を記録する。スタックからの障害発生元の復元は行わない。TP 失敗時も停止状態なら failure.json に採取する。
 
+<a id="virtual"></a>
+
 ## Pico 仮想周辺機器
 
 [Pico 2 の初期設定](pico_setup.md#pico-setup)後、hello 応答の virtual が 1 であることを確認する。[設定例](../profiles/pico_virtual.json) の port と uid を実機に合わせる。DUT や電力段との出力競合を避け、事前に波形を確認する。
@@ -102,6 +126,10 @@ with lab.peripheral.spi_slave(reply=0xA5) as sensor:
 | 転送条件 | Mode 0、MSB first、1回8 bit。CS はアイドル High から開始し、低速から試す |
 | 読出し | CS 解除後に `received` を呼ぶ。未完了なら `None`。受信値を読めるのは1回のみ |
 | 制約 | 転送途中の CS 解除に対する再同期は非対応 |
+
+### AB 相・Hall 信号の生成
+
+`COUNT?` と `HALL?` は、この例では製品側に用意する診断コマンドです。同梱の [agent.c](../dut/agent.c) の `COUNT?` はタイマの計数確認用で、`HALL?` は実装していません。
 
 ```python
 with lab.peripheral.encoder(frequency_hz=2000, reverse=False):

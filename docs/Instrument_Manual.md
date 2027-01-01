@@ -12,7 +12,7 @@
 | USB HID で電源を操作する | ALIENTEK DP100 | [DP100 単体](#dp100) |
 | 通信・パルスを試す | Pico 2、必要に応じて DUT | [通信・異常注入](#pico) |
 | GPIO・ADC・PWM を使う | Pico 2 | [入出力とシーケンス](pico_io.md) |
-| 相補 PWM・応答時間を測る | AD3 または Logic 8 | [相補 PWM](automation.md) ／ [応答時間](advanced.md) |
+| 相補 PWM・応答時間を測る | AD3 または Logic 8 | [相補 PWM](automation.md#pwm) ／ [応答時間](advanced.md#timing) |
 | FW を書き込む | CMSIS-DAP / J-Link | [Pack 書込み](automation.md) |
 | SWD で CPU・RAM を読む | CMSIS-DAP / J-Link | [TP15 接続手順](debug.md) |
 | 波形・実測値を確認する | PC | [結果とトラブル対処](#results) |
@@ -21,16 +21,15 @@
 
 ## 1　PC の準備
 
-リポジトリ直下で実行します。以下の `$py` は仮想環境内の Python です。PowerShell を開き直したら代入行を再実行します。
+[README の初回手順](../README.md#start)で Python 環境を用意し、機器を接続せずに TP01 の模擬結果を確認します。以降の手順も同じ PowerShell で、リポジトリ直下から実行します。
 
-```powershell
-py -3.12 -m venv .venv
-$py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements.txt
-& $py -m pytest -v tp/test_signals.py -k tp01
-```
+| 操作 | 実機との通信 |
+|---|---|
+| `python -m pytest tp` | 既定は PC 模擬。配線不要 |
+| `python -m hil.identify` ＋ 機器別の引数 | USB 機器の識別。Pico 2 には確認コマンドを送信 |
+| `python -m pytest tp/… --hardware --rig …` | 設定にある機器を実際に操作。配線に合う TP ファイルを1つ指定 |
 
-**確認**　1件が PASSED、出力先が artifacts/simulation/。この段階では機器を接続しません。以降の --hardware 付きコマンドは実際に機器を操作します。
+`-k tp01` はファイル内の試験を絞り、`--reports` は Excel・HTML を追加します。
 
 ### 実機を使う前のチェック
 
@@ -45,8 +44,8 @@ $py = ".\.venv\Scripts\python.exe"
 
 1. 各節の Copy-Item は初回のみ実行します。既に設定済みの local.json は上書きしないでください。
 2. コピーしたファイルをテキストエディタで開き、YOUR_ で始まる値、サンプルの COM 番号を実機に置き換えます。JSON にコメントは書けません。
-3. devices は機器の一覧、roles は用途の割当です。**devices に書いた機器は全台接続**されます。役割を外した機器は devices からも削除します。
-4. --rig には編集した local.json を指定します。--hardware と併用し、実機では一度に1ファイルだけ選びます。-k は TP 番号による絞り込みです。
+3. devices は機器の一覧、roles は用途の割当です。**devices に書いた機器は全台接続**されます。どの役割にも使わない機器だけを `devices` から削除します。
+4. `--rig` には編集した `profiles/機器名.local.json` を指定します。試験対象（DUT）の信号名や MCU 型番が必要な場合は `--dut` で[ボード設定](automation.md)を指定します。
 
 <a id="ad3"></a>
 
@@ -55,7 +54,7 @@ $py = ".\.venv\Scripts\python.exe"
 **準備**　WaveForms と DWF ライブラリをインストールし、WaveForms で実機を認識できることを確認したら GUI を閉じます。DUT（試験対象）は外します。
 
 ```powershell
-& $py -m hil.identify --ad3
+python -m hil.identify --ad3
 Copy-Item profiles/ad3.json profiles/ad3.local.json
 ```
 
@@ -68,10 +67,10 @@ Copy-Item profiles/ad3.json profiles/ad3.local.json
 | TP03 | W1 → 1+、1− → GND | 1.65 V を出力し平均値を測定 | 1.60～1.70 V |
 
 ```powershell
-& $py -m pytest -v tp/test_signals.py -k tp01 --rig=profiles/ad3.local.json --hardware
+python -m pytest -v tp/test_signals.py -k tp01 --rig=profiles/ad3.local.json --hardware --reports
 ```
 
-**確認**　scope_pwm.png と scope_pwm.csv を開き、クリップや欠落がなく約 62.5 µs ごとに立ち上がることを確認します。TP02、TP03 は配線に合わせて -k の番号を変更します。
+**確認**　[結果フォルダ](#results)の TP01 にある `scope_pwm.png` と `scope_pwm.csv` を開き、クリップや欠落がなく約 62.5 µs ごとに立ち上がることを確認します。TP02、TP03 は配線に合わせて -k の番号を変更します。
 
 **コードの読み方**　以下の Python 例は TP 関数内で使う抜粋です。lab は pytest が渡します。保存する場合は TP の引数に evidence_dir も指定します。
 
@@ -98,7 +97,7 @@ tp.expect_range(actual=pwm.frequency_hz, minimum=15840, maximum=16160,
 VISA ランタイムを導入し、PC と機器の USB DEVICE 端子を接続します。電源は出力 OFF を確認します。
 
 ```powershell
-& $py -m hil.identify --visa
+python -m hil.identify --visa
 ```
 
 このコマンドで USB 接続の VISA 機器を列挙します。VISA ツールで対象機器に `*IDN?` を送信し、応答と設定を照合します。
@@ -137,7 +136,7 @@ Copy-Item profiles/mixed.json profiles/dho.local.json
 4. 次のコマンドで単発取得します。
 
 ```powershell
-& $py -m pytest -v tp/test_signals.py -k tp01 --rig=profiles/dho.local.json --hardware
+python -m pytest -v tp/test_signals.py -k tp01 --rig=profiles/dho.local.json --hardware
 ```
 
 **確認**　終了時は DHO が STOP。通常表示メモリの波形が scope_pwm.png に保存されます。連続表示に戻すときは本体で RUN にします。一定電圧でエッジがない TP03 には AD3 を使います。
@@ -161,7 +160,7 @@ Copy-Item profiles/power.json profiles/power.local.json
 supply.resource は USB のまま、supply.serial に電源のシリアルを入力します。channel=1、max_v=3.3、max_a=0.1 を確認します。設定ファイルは上限、TP が実際の指令値です。
 
 ```powershell
-& $py -m pytest -v tp/test_power.py -k tp08 --rig=profiles/power.local.json --hardware
+python -m pytest -v tp/test_power.py -k tp08 --rig=profiles/power.local.json --hardware
 ```
 
 ```python
@@ -188,8 +187,8 @@ tp.expect_range(actual=actual_v, minimum=3.2, maximum=3.4,
 4. DP100 は1台だけ接続し、次のコマンドで識別します。VISA は不要です。
 
 ```powershell
-& $py -m pip install -r requirements-dp100.txt
-& $py -m hil.identify --dp100
+python -m pip install -r requirements-dp100.txt
+python -m hil.identify --dp100
 Copy-Item profiles/dp100.json profiles/dp100.local.json
 ```
 
@@ -197,7 +196,7 @@ Copy-Item profiles/dp100.json profiles/dp100.local.json
 6. max_v=3.3、max_a=0.1 のまま TP08 を実行します。出力操作中は本体を監視します。
 
 ```powershell
-& $py -m pytest -v tp/test_power.py -k tp08 --rig=profiles/dp100.local.json --hardware
+python -m pytest -v tp/test_power.py -k tp08 --rig=profiles/dp100.local.json --hardware
 ```
 
 **確認**　電源の電圧読出しが 3.2～3.4 V、終了後は本体で OFF を確認します。通信断や OFF unconfirmed の場合は本体で直ちに出力停止を確認してください。自動停止の保証はありません。
@@ -215,27 +214,27 @@ Copy-Item profiles/dp100.json profiles/dp100.local.json
 2. シリアル端末を閉じ、実際のポートで UID を確認します。
 
 ```powershell
-& $py -m hil.identify --pico COM7
+python -m hil.identify --pico COM7
 Copy-Item profiles/pico.json profiles/pico.local.json
 ```
 
-3. bridge.port と bridge.uid を編集します。I2CTarget 非対応の環境で SPI だけを試す場合、roles は `{"spi":"bridge"}` のみにします。
+3. bridge.port と bridge.uid を編集します。識別結果が `target_i2c: False` なら、`roles` から `i2c_device` だけを削除します。TP04・05・07 は実行できます。
 4. 最初は DUT を外し、GP19 と GP16 だけを短絡します。TP07 は送信した6バイトと受信値の一致を確認します。
 
 ```powershell
-& $py -m pytest -v tp/test_spi.py -k tp07 --rig=profiles/pico.local.json --hardware
+python -m pytest -v tp/test_spi.py -k tp07 --rig=profiles/pico.local.json --hardware
 ```
 
-**DUT を使うときは短絡線を外します。** 以下の TP04～06 は [試験用コマンド A](../dut/agent.h) の実装が必要です。ファイルは tp/test_dut.py、-k で対象を選びます。
+**DUT を使うときは給電を止めて短絡線を外します。** [Pico 2 と DUT の配線・C コード](pico_setup.md#dut)を確認してください。 以下の TP04～06 は [試験用コマンド A](../dut/agent.h) の実装が必要です。ファイルは `tp/test_dut.py`、`-k` で対象を選びます。[pico.json](../profiles/pico.json) の `roles` を下表と照合してください。
 
-| TP | 接続 | 操作と確認 |
-|---|---|---|
-| TP04 | GP0 TX → DUT RX、GP1 RX ← DUT TX、115200 8N1 | PING → PONG、BAD! → ERR、再度 PING → PONG |
-| TP05 | 上記 ＋ GP10 → タイマ入力と GP11 | 16 kHz で16パルスを与え、DUT の計数値を確認 |
-| TP06 | 診断 UART ＋ GP4 SDA、GP5 SCL、プルアップ | 0x51 の NACK 後に 0x50 のレジスタ 0x10 から 0x5A を読む |
+| TP | 必要な役割 | 接続 | 操作と確認 |
+|---|---|---|---|
+| TP04 | `uart` | GP0 TX → DUT RX、GP1 RX ← DUT TX、115200 8N1 | PING → PONG、BAD! → ERR、再度 PING → PONG |
+| TP05 | `uart`、`pulses` | 診断 UART ＋ GP10 → タイマ入力と GP11 | 16 kHz で16パルスを与え、DUT の計数値を確認 |
+| TP06 | `uart`、`i2c_device` | 診断 UART ＋ GP4 SDA、GP5 SCL、プルアップ | 0x51 の NACK 後に 0x50 のレジスタ 0x10 から 0x5A を読む |
 
 ```powershell
-& $py -m pytest -v tp/test_dut.py -k tp04 --rig=profiles/pico.local.json --hardware
+python -m pytest -v tp/test_dut.py -k tp04 --rig=profiles/pico.local.json --hardware
 ```
 
 異常試験は [専用配線・DUT フック](faults.md) と pico_faults.json を使います。TP11 の例では同じデータを12クロックで打ち切り、診断 UART で異常を確認します。実際の TP は前後に正常通信も行います。
@@ -250,17 +249,18 @@ tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
 
 ## 7　結果の確認・終了
 
-端末の最終行付近の TP 出力先を開きます。実機は artifacts/hardware/、模擬は artifacts/simulation/ の配下です。今回の実行 ID と TP 名を確認してください。
+端末に表示された実行フォルダを開きます。模擬は `artifacts/simulation/<実行ID>/`、実機は `artifacts/hardware/<実行ID>/` です。実行フォルダの中に、TP ファイル名と関数名を含むケース別フォルダができます。
 
-| 確認事項 | 開くファイル |
-|---|---|
-| 一覧・判定・要求対応・連続試験・波形 | --reports で report.xlsx と report.html |
-| 失敗時の診断 | [failure.json と取得済み波形](automation.md) |
-| 期待値、実測値、単位、個別の合否 | checks.json |
-| 実際に使用した機器と設定 | rig.json、target.json、ケース別 events.jsonl |
-| 入出力の時系列、失敗した段階 | ケース別および実行全体の events.jsonl |
-| 波形と元データ | PNG、CSV、images.json。PNG は取得値からの再描画 |
-| TP が明示的に記録した数値 | measurements.json |
+| 何を確認するか | 場所 | 開くファイル |
+|---|---|---|
+| 合否一覧・要求対応・波形 | 実行フォルダ | `report.html` / `report.xlsx`（`--reports` 指定時） |
+| 失敗した段階 | 実行フォルダ | `events.jsonl` の `phase`（準備・試験・後処理）と `result` |
+| 期待値と実測値 | ケース別 | `case.json` と `checks.json`。TP が追加記録した値は `measurements.json` |
+| 波形と元データ | ケース別 | PNG、CSV、`images.json`。PNG は取得値からの再描画 |
+| 機器設定・ボード設定 | ケース別 | `rig.json`、`target.json` |
+| 機器との通信・失敗原因 | ケース別 | `events.jsonl`、[失敗時の診断情報](automation.md#evidence) |
+
+画像や診断ファイルは、該当する処理が実行された場合に作られます。レポートの指定を忘れた場合は[保存済みの結果から再生成](automation.md#evidence)できます。
 
 **終了時**　pytest の最終結果を確認 → 電源出力 OFF と発生器停止を本体等で確認 → 給電を止めて配線変更。画像の保存成功と目視判定は区別します。
 

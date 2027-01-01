@@ -2,18 +2,28 @@
 
 [Pico側 MicroPython](../pico/main.py) ／ [PC側 API](../hil/pico_io.py) ／ [TP17](../tp/test_pico_io.py)
 
+## TP17 で確認する配線
+
+[targets/pico_io.json](../targets/pico_io.json) が TP 内の信号名と端子を対応付けます。GP 番号と物理ピン番号を区別してください。
+
+| 信号名 | GP 番号 | 物理ピン | 役割 |
+|---|---|---|---|
+| `DRIVE` | GP20 | 26 | Low / High を出力 |
+| `SENSE` | GP21 | 27 | GPIO で論理レベルを確認 |
+| `VIN` | GP26 | 31 | ADC で電圧を確認 |
+
 ## 初回セットアップ
 
 [共通の初期設定](pico_setup.md#pico-setup)で main.py を転送する。以下は COM7 の例。
 
-USB を抜き、GP20（物理26番）を GP21（27番）と GP26（31番）へ分岐接続する。USB を再接続して次を実行する。
+DUT を外し、USB を抜いた状態で GP20 から GP21 と GP26 の両方に配線する。USB を再接続して次を実行する。
 
 ```powershell
 python -m hil.identify --pico COM7
 Copy-Item profiles/pico_io.json profiles/pico_io.local.json
 ```
 
-応答に `io: 1` があることを確認し、コピーした設定の port と uid を合わせる。コピーは初回だけ。
+応答の `io` が `1` であることを確認し、コピーした設定の `port` と `uid` を合わせる。コピーは初回だけ。
 
 ```powershell
 python -m pytest -v tp/test_pico_io.py --hardware --rig profiles/pico_io.local.json --dut targets/pico_io.json --reports
@@ -21,7 +31,9 @@ python -m pytest -v tp/test_pico_io.py --hardware --rig profiles/pico_io.local.j
 
 TP17 は Low / High を GPIO と ADC で確認する。実機なしなら `python -m pytest -v tp/test_pico_io.py --reports`。模擬入力はこの配線の理想値で、波形や電気特性は再現しない。
 
-## 操作例
+## TP 内の操作例（追加配線あり）
+
+以下では TP17 の3本に加えて `TRIGGER`（GP12）、`CLOCK`（GP22）、シーケンスでは `GATE`（GP13）を使います。
 
 [信号名設定](../targets/pico_io.json)の pico_pins に GP 番号を記載する。測定器用の signals と独立している。番号を直接渡すこともできる。
 

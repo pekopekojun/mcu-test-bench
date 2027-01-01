@@ -1,24 +1,50 @@
 # Pico 2 の初期設定と DUT の接続
 
-[通信試験](Instrument_Manual.md#pico) ／ [GPIO・ADC・PWM](pico_io.md) ／ [仮想周辺](advanced.md) ／ [Pico 本体のソース](../pico/main.py)
+[通信試験](Instrument_Manual.md#pico) ／ [GPIO・ADC・PWM](pico_io.md) ／ [仮想周辺](advanced.md#virtual) ／ [Pico 本体のソース](../pico/main.py)
 
 <a id="pico-setup"></a>
 
-## 1. MicroPython の転送
+[PC の準備](../README.md#start)を済ませ、次の順で進めます。DUT は試験対象の MCU ボードです。
+
+| 目的 | 進む先 | 必要な接続 |
+|---|---|---|
+| まず Pico 2 だけで試す | 下の転送手順 → [TP07](Instrument_Manual.md#pico) | GP19 と GP16 を短絡 |
+| 入出力を確かめる | 転送 → [TP17](pico_io.md) | GP20 を GP21 と GP26 に分岐 |
+| MCU と通信する | 転送 → [DUT の準備](#dut) → [TP04～06](Instrument_Manual.md#pico) | 診断 UART と試験対象の信号 |
+| 通信異常を注入する | 転送 → [TP10～14](faults.md) | 診断 UART と対象バス。UART 異常用の RX は別端子 |
+
+## 1. MicroPython と試験用プログラムの転送
 
 **3.3 V 系の試験用。実機未確認。** まず DUT、負荷、電力段を外す。試験用の Pico 2 無印に [公式 Arm 版 MicroPython](https://micropython.org/download/RPI_PICO2/)（v1.27.0 を基準）を用意する。
 
-転送先の main.py は上書きされる。COM7 は実際のポートに置き換える。ポートを占有するシリアル端末を閉じる。
+1. MicroPython が未導入なら、BOOTSEL を押しながら USB 接続し、表示されたドライブに上記の UF2 をコピーします。再起動を待ちます。
+2. シリアル端末を閉じ、次のコマンドでポートを確認します。
 
 ```powershell
 python -m pip install mpremote
 python -m serial.tools.list_ports -v
+```
+
+3. 以下の `COM7` を実際のポートに変更します。1行目で `RPI_PICO2` と PIO・DMA が表示されたら、2行目で [main.py](../pico/main.py) を転送します。**Pico 2 内の同名ファイルは上書きされます。**
+
+```powershell
 python -m mpremote connect COM7 exec "import sys,rp2; print(sys.implementation._build, rp2.PIO(2), rp2.DMA)"
-# RPI_PICO2 と PIO・DMA が表示されることを確認してから転送
 python -m mpremote connect COM7 fs cp pico/main.py :main.py
 ```
 
-USB を抜き、[試験別の配線](instruments.md)を確認する。再接続すると main.py が自動起動する。`python -m hil.identify --pico COM7` で api が 2、build が RPI_PICO2 であることを確認する。uid を設定ファイルに転記する。
+4. USB を抜き、[試験別の配線](instruments.md)を確認します。再接続すると `main.py` が起動します。
+
+```powershell
+python -m hil.identify --pico COM7
+```
+
+| 確認項目 | 期待する表示・設定先 |
+|---|---|
+| `api` / `build` | `2` / `RPI_PICO2` |
+| `uid` | [機器設定](rig.md#pico)の `devices.bridge.uid` に転記。`port` にも同じ COM 番号を指定 |
+| `target_i2c` | I²C 試験には `True` が必要。`False` なら `roles` から `i2c_device` を削除し、I²C 試験を除外 |
+
+### PIO の割当（実装を確認するとき）
 
 | PIO | SM（通し番号） | 用途 |
 |---|---|---|
@@ -28,21 +54,7 @@ USB を抜き、[試験別の配線](instruments.md)を確認する。再接続�
 
 仮想周辺の各モードは排他。
 
-### 任意の単体確認（--bench）
-
-**`--bench=pico-*` は --hardware なしで実機を操作する。** 電源を外し、下表の3組だけをつなぐ。再接続すると main.py が自動実行される。GP は GPIO 番号。括弧内が Pico ヘッダの物理ピン番号。
-
-| 機能 | 接続 |
-|---|---|
-| UART0 | GP0 (1) と GP1 (2) |
-| パルス | GP10 (14) と GP11 (15) |
-| SPI0 | GP19 (25) と GP16 (21) |
-
-```powershell
-python -m pytest -q --bench=pico-loop --port=COM7
-```
-
-Linux の例は `--port=/dev/ttyACM0`。SPI は Pico がコントローラ、モード0、500 kHz 要求、8 bit、MSB first。GP17 (22) が CS、GP18 (24) が SCK。単体試験で確認するのは送受信データのみ。I²C の自己試験は含まない。
+<a id="dut"></a>
 
 ## 2. DUT に接続する
 
@@ -65,7 +77,7 @@ Linux の例は `--port=/dev/ttyACM0`。SPI は Pico がコントローラ、モ
 
 ### DUT の試験用 C コード
 
-A 方式の例が dut/agent.c と dut/agent.h。試験ビルドだけ ENABLE_BENCH_AGENT を定義し、以下の3関数を用意する。I²C 未使用時は board_read_register に BENCH_IO_ERROR を返すスタブを用意できる。
+[agent.c](../dut/agent.c) と [agent.h](../dut/agent.h) が診断コマンド A の実装例です。試験ビルドだけ ENABLE_BENCH_AGENT を定義し、以下の3関数を用意する。I²C 未使用時は board_read_register に BENCH_IO_ERROR を返すスタブを用意できる。
 
 - board_counter_clear() でカウンタをゼロクリアする。
 - board_counter_read() で現在のカウントを返す。
@@ -89,20 +101,47 @@ uart_send((const uint8_t *)response, n);
 | レジスタ読出し | RD 50 10 → A5 | READ,80,16 → D=165 |
 | 未接続アドレス | RD 51 10 → NACK | READ,81,16 → NO_ACK |
 
-実製品のプロトコルに合わせる場合は bench.py の Dut を差し替える。現状は単一要求に対する ASCII 1行応答を前提とし、ログ混在・自発送信・バイナリプロトコルには別の通信処理が必要。テスト用 UART 経由で被試験 UART 自体を壊す試験は、別 UART 等の制御経路を用意してから行う。
+[TP04～06](../tp/test_dut.py) は `lab.uart.query(...)` で A 方式のコマンドを直接送ります。製品独自の応答を使う場合は TP のコマンドと期待値を合わせます。ログ混在・自発送信・バイナリ通信には別の受信処理が必要です。
+
+[TP04 の実行手順](Instrument_Manual.md#pico)に戻り、まず `PING` の応答を確認します。GP10 のパルス生成は 1～20 kHz、1～16 個、Duty 50% です。GP11 の帰還は配線確認用です。周期・ジッタは外部計測器で測ります。
+
+<a id="bench"></a>
+
+## 3. 任意の個別試験（tests/）
+
+通常の統合試験は [tp/](../tp/) を使います。ここでは [tests/](../tests/) の個別試験を扱います。個別試験では `--bench` と `--port` で機器を選び、`--rig` や `--reports` は使いません。
+
+| PC だけで確認する内容 | コマンド |
+|---|---|
+| 診断コマンド A / B の模擬 | `python -m pytest -q --bench=sim-a` または `--bench=sim-b` |
+| 異常検出の確認（意図的に失敗） | 上記に `--inject=lost-edge` または `--inject=open-wire` を追加 |
+| フレームワークの検証 | `python -m pytest -q checks` |
+
+### Pico 2 単体でループバックを確認（pico-loop）
+
+**`--bench=pico-*` は `--hardware` なしで実機を操作します。** 電源を外し、下表の3組だけをつなぐ。再接続すると main.py が自動実行される。GP は GPIO 番号。括弧内が Pico ヘッダの物理ピン番号。
+
+| 機能 | 接続 |
+|---|---|
+| UART0 | GP0 (1) と GP1 (2) |
+| パルス | GP10 (14) と GP11 (15) |
+| SPI0 | GP19 (25) と GP16 (21) |
 
 ```powershell
-python -m pytest -q --bench=pico-a --port=COM7 -k uart
-python -m pytest -q --bench=pico-a --port=COM7
-python -m pytest -q --bench=pico-a --port=COM7 --i2c --junitxml=artifacts/pico-a.xml
+python -m pytest -q --bench=pico-loop --port=COM7
 ```
 
-## 3. 動作確認
+Linux の例は `--port=/dev/ttyACM0`。SPI は Pico がコントローラ、モード0、500 kHz 要求、8 bit、MSB first。GP17 (22) が CS、GP18 (24) が SCK。単体試験で確認するのは送受信データのみ。I²C の自己試験は含まない。
 
-- 通常は `python -m pytest -v tp --reports` で模擬試験を実行する。
-- [tests/](../tests/) は `python -m pytest -q --bench=sim-a` または sim-b。異常注入は --inject=lost-edge / open-wire。実機例は上記を参照。
-- [PIO のパルス生成](../pico/main.py)は 1～20 kHz、1～16 個、Duty 50%。GP11 の帰還は配線確認用。周波数やジッタは外部機器で測定する。
-- [ホスト検証](../checks/)では `python -m pytest -q checks` を使う。模擬試験の結果は実機での動作保証を含まない。
+### DUT を使う個別試験
+
+**以下も実機を操作します。** 給電を止め、上の3組のジャンパをすべて外してから [DUT 配線](#dut) に切り替えます。A 方式の例です。個別試験のプロトコル変換は [bench.py](../bench.py) の `Dut` が担当します。
+
+| 接続済みの信号 | 実行コマンド |
+|---|---|
+| 診断 UART のみ | `python -m pytest -q --bench=pico-a --port=COM7 -k uart` |
+| 診断 UART ＋ パルス出力・帰還 | `python -m pytest -q --bench=pico-a --port=COM7` |
+| 上記 ＋ I²C | `python -m pytest -q --bench=pico-a --port=COM7 --i2c --junitxml=artifacts/pico-a.xml` |
 
 ## 参照資料
 
