@@ -48,6 +48,11 @@ nav,button,.screen{display:none}h1{font-size:15pt}
 table{min-width:0}td,th{padding:3px 5px}
 .tag{font-size:9pt;border-color:#555}footer{font-size:9pt}main{overflow:visible}
 }
+.strip{grid-column:1/-1;overflow-x:auto}
+.ports{display:grid;grid-template-columns:repeat(16,minmax(43px,1fr));padding:7px 2px}
+.ports .line,.ports .ground{display:block;text-align:center;padding:3px 0;white-space:pre-line;line-height:1.65;height:auto;font-size:12px}
+.ports .line span:not(:first-child),.ports em{display:none}
+.ports i{display:block;font-size:12px}
 </style>
 <header><h1>手配線カード　<span style="font-size:.7em">Cortex-M HIL</span></h1><small>構想案　／　3.3 V 信号専用　／　給電を止めて配線</small></header>
 <nav>
@@ -57,7 +62,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <input id="custom" placeholder="ボード名・版" aria-label="ボード名・版" maxlength="32" hidden>
 <button id="print">配線表とラベルを印刷</button>
 </nav>
-<div class="screen">左の8区画は上から GND、信号番号順（2.54 mm ピッチ）。使用端子を強調表示。接続先は編集して印刷できます。再読込みで編集内容が消えます。</div>
+<div class="screen">上段は上から、GPIO は左から順に配線（2.54 mm ピッチ）。使用端子を強調表示。接続先は編集して印刷できます。再読込みで編集内容が消えます。</div>
 <h2 id="caption"></h2>
 <div id="route"></div><div id="layout"><div id="panel"></div><div id="ad3"></div></div>
 <div id="note"></div>
@@ -65,7 +70,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <colgroup><col style="width:7%"><col style="width:20%"><col style="width:32%"><col style="width:14%"><col style="width:27%"></colgroup>
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
-<footer>→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　各区画の GND は共通。CH1−・CH2− は差動入力。SPI は DUT スレーブ時の方向。<br>
+<footer>→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　GND は共通。オシロは AD3 から別配線。SPI は DUT スレーブ時の方向。<br>
 試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
 <script>
 const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
@@ -78,9 +83,9 @@ const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "
  ["M", "ADC", "#ffca74", [["ADC 0", "←", "GP26"], ["ADC 1", "←", "GP27"], ["ADC 2", "←", "GP28"]]]];
 const uart=["G0","U1","U2"];
 const cases=[
- ["01","PWM 測定",["W1","CH1−"],"AD3 単体。W1 を CH1+ に、CH1− を G8 GND に接続。DUT は外す。"],
+ ["01","PWM 測定",["W1","G8"],"AD3 の別出しリードを直接接続。CH1+ は W1、CH1− は G8。DUT は外す。"],
  ["02","クロック",["W1"],"AD3 単体。W1 を DIO0 に接続。DUT は外す。"],
- ["03","直流測定",["W1","CH1−"],"AD3 単体。W1 を CH1+ に、CH1− を G8 GND に接続。DUT は外す。"],
+ ["03","直流測定",["W1","G8"],"AD3 の別出しリードを直接接続。CH1+ は W1、CH1− は G8。DUT は外す。"],
  ["04","診断 UART",uart,"診断 UART は 115200、8N1。U1 を DUT の RX に接続。"],
  ["05","タイマ計数",[...uart,"T1","T2"],"T1 と T2 は DUT 端子で合流。治具側で短絡しない。"],
  ["06","I²C 読出し",[...uart,"I1","I2"],"プルアップと 0x50・0x51 に他の機器がないことを確認。DUT がマスター。"],
@@ -118,7 +123,8 @@ function terminal(area,id,name,arrow,pin,ad3=false){
  add(line,"em");
  pins[id]={name,pin:ad3?"J5":pin,line,label,direction,role,arrow};
 }
-groups.forEach(([group,title,color,ports],idx)=>{
+[0,2,3,7].forEach(idx=>{
+ const [group,title,color,ports]=groups[idx];
  const area=add(get("panel"),"div","","group");
  heading(area,group+"  "+title,color,idx);
  ports.forEach(([name,arrow,pin],index)=>terminal(area,group+(index+1),name,arrow,pin));
@@ -126,10 +132,18 @@ groups.forEach(([group,title,color,ports],idx)=>{
 function bank(title,color,gnd,ids){
  heading(get("ad3"),title,color,gnd);
  const area=add(get("ad3"),"div","","bank");
- for(const id of ids)terminal(area,id,id.startsWith("W")?"出力":id.startsWith("CH")?"入力":"DIO","","",true);
+ for(const id of ids)terminal(area,id,id.startsWith("W")?"出力":"DIO","","",true);
 }
-bank("J5  AD3 / SCOPE","#8de7cb",null,["CH1+","CH1−","CH2+","CH2−"]);
-bank("AWG","#ffca74",8,["W1","W2"]);
+const strip=add(get("panel"),"div","","group strip");
+heading(strip,"GPIO　／　1 × 16　　左端が 1 番","#8de7cb");
+const row=add(strip,"div","","ports");
+for(const idx of [4,5,1,6]){
+ const [group,,,ports]=groups[idx];
+ const id="G"+idx;
+ pins[id]={name:"GND",pin:"共通",line:add(row,"div",id+"\nGND","ground")};
+ ports.forEach(([name,arrow,pin],i)=>terminal(row,group+(i+1),name,arrow,pin));
+}
+bank("J5 AD3 / AWG","#ffca74",8,["W1","W2"]);
 bank("DIGITAL","#97cef7",9,Array.from({length:16},(_,i)=>"DIO"+(i%2*8+Math.floor(i/2))));
 const titleFor=(id,title)=>(id==="GPIO"?id:"TP"+id)+"　"+title;
 cases.forEach(([id,title])=>test.add(new Option(titleFor(id,title),id)));
@@ -153,7 +167,7 @@ function draw(){
  const solo=!active.some(k=>/^G/.test(k));
  board.disabled=solo;
  const st=!solo&&board.selectedIndex===0;
- const alt={...({"01":{W1:"CH1+","CH1−":"G8 GND"},"02":{W1:"DIO0"},"03":{W1:"CH1+","CH1−":"G8 GND"},
+ const alt={...({"01":{W1:"AD3 直結 CH1+",G8:"AD3 直結 CH1−"},"02":{W1:"DIO0"},"03":{W1:"AD3 直結 CH1+",G8:"AD3 直結 CH1−"},
                  "07":ad?{DIO4:"DIO5 / MISO"}:{S3:"S4 / MISO"},"17":{X1:"X2 + M1"}}[id]||{})};
  if(group){
   alt[active[0]]=st?"CN6-6 / GND":"GND";
@@ -174,7 +188,7 @@ function draw(){
  if(id==="16"){
   roles.P1=["PWM H","←",ad?"DIO2":"D2"];roles.P2=["PWM L","←",ad?"DIO3":"D3"];
  }
- const ends={"01":["CH1+","G8"],"02":["DIO0"],"03":["CH1+","G8"],"07":ad?["DIO5"]:["S4"],"17":["X2","M1"],"18":["X2"]};
+ const ends={"01":[],"02":["DIO0"],"03":[],"07":ad?["DIO5"]:["S4"],"17":["X2","M1"],"18":["X2"]};
  const marked=new Set([...active,...(ends[id]||[])]);
  for(const [k,p] of Object.entries(pins)){
   p.line.classList.toggle("active",marked.has(k));
