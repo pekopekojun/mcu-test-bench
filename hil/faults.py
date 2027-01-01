@@ -98,6 +98,12 @@ class SimPico(SimLink):
             self.online = False
             self.pwm_pin = None
             return super().call(op)
+        if op == "burst":
+            if self.pwm_pin in (10, 11):
+                raise RigError("stop PWM on GP10/11 first")
+            self.levels.pop(11, None)
+            self.levels[10] = 0
+            return super().call(op, **args)
         pin = args.get("pin")
         if op == "sequence":
             if self.pwm_pin in range(12, 16):

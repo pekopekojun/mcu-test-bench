@@ -161,7 +161,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 | `peripheral` | [仮想周辺機器](advanced.md)。`virtual=1` |
 | `gpio`、`pwm`、`adc`、`sequence` | [入出力](pico_io.md)。`io=1` |
 
-デジタル用は GP2、3、6、7、9、12～15、20～22、ADC は GP26～28 です。基板の物理ピン番号とは異なります。
+デジタル用は GP2、3、6、7、9～15、20～22、ADC は GP26～28 です。基板の物理ピン番号とは異なります。
 
 <a id="probe"></a>
 ### CMSIS-DAP・J-Link

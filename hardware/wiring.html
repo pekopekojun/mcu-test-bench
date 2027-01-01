@@ -57,7 +57,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <input id="custom" placeholder="ボード名・版" aria-label="ボード名・版" maxlength="32" hidden>
 <button id="print">配線表とラベルを印刷</button>
 </nav>
-<div class="screen">手配線する端子を強調表示。1行がケーブル1本（分岐線を含む）です。下表の接続先を編集してから印刷してください。変更した接続先は試験・接続先の選択ごとに保持し、再読込みで消えます。</div>
+<div class="screen">左の8区画は上から GND、信号番号順（2.54 mm ピッチ）。使用端子を強調表示。接続先は編集して印刷できます。再読込みで編集内容が消えます。</div>
 <h2 id="caption"></h2>
 <div id="route"></div><div id="layout"><div id="panel"></div><div id="ad3"></div></div>
 <div id="note"></div>
@@ -65,16 +65,16 @@ table{min-width:0}td,th{padding:3px 5px}
 <colgroup><col style="width:7%"><col style="width:20%"><col style="width:32%"><col style="width:14%"><col style="width:27%"></colgroup>
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
-<footer>→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　黒い GND は共通。CH1−・CH2− は差動入力。SPI は DUT スレーブ時の方向。<br>
+<footer>→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　各区画の GND は共通。CH1−・CH2− は差動入力。SPI は DUT スレーブ時の方向。<br>
 試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
 <script>
-const groups = [["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
- ["T", "TIMER", "#ffca74", [["TIM IN", "→", "GP10"], ["RETURN", "←", "GP11"], ["MON 1", "←", "D1"]]],
+const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
+ ["T", "GPIO", "#ffca74", [["GPIO", "↔", "GP10"], ["GPIO", "↔", "GP11"], ["GPIO", "↔", "GP9"]]],
  ["I", "I²C", "#8de7cb", [["SDA", "↔", "GP4"], ["SCL", "↔", "GP5"]]],
  ["S", "SPI", "#d6bdfe", [["CS", "→", "GP17"], ["SCK", "→", "GP18"], ["MOSI", "→", "GP19"], ["MISO", "←", "GP16"]]],
- ["P", "PWM MON", "#ffb2ab", [["PWM H", "←", "D2"], ["PWM L", "←", "D3"]]],
- ["Q", "PATTERN", "#8de7cb", [["A / H1", "→", "GP12"], ["B / H2", "→", "GP13"], ["H3", "→", "GP14"], ["SYNC", "→", "GP15"]]],
- ["X", "GPIO", "#79d7fa", [["IO 20", "↔", "GP20"], ["IO 21", "↔", "GP21"], ["IO 22", "↔", "GP22"]]],
+ ["P", "GPIO", "#ffb2ab", [["GPIO", "↔", "GP2"], ["GPIO", "↔", "GP3"]]],
+ ["Q", "GPIO", "#8de7cb", [["GPIO", "↔", "GP12"], ["GPIO", "↔", "GP13"], ["GPIO", "↔", "GP14"], ["GPIO", "↔", "GP15"]]],
+ ["X", "GPIO", "#79d7fa", [["GPIO", "↔", "GP20"], ["GPIO", "↔", "GP21"], ["GPIO", "↔", "GP22"]]],
  ["M", "ADC", "#ffca74", [["ADC 0", "←", "GP26"], ["ADC 1", "←", "GP27"], ["ADC 2", "←", "GP28"]]]];
 const uart=["G0","U1","U2"];
 const cases=[
@@ -91,7 +91,8 @@ const cases=[
  ["13 / 14","I²C 異常",[...uart,"I1","I2"],"DUT がマスター。専用バスで 0x50 の他機器なし。プルアップ確認。"],
  ["16","相補 PWM",["G4","P1","P2"],"電力段を外し、MCU のロジック出力だけを計測器 D2・D3 で観測。"],
  ["17","GPIO＋ADC",["X1"],"DUT を外して X1 から X2 と M1 に分岐。終了後は短絡線を外す。"],
- ["18","GPIO 反復",["X1"],"DUT を外し、X1 と X2 の信号同士を短絡。終了後は短絡線を外す。"]
+ ["18","GPIO 反復",["X1"],"DUT を外し、X1 と X2 の信号同士を短絡。終了後は短絡線を外す。"],
+ ["GPIO","汎用入出力",[],"使用する線だけを接続。入出力方向と DUT 端子を記入し、出力同士を接続しない。"]
 ];
 const dest={G4:"GND",G9:"GND",DIO6:"診断 RX",DIO7:"診断 TX",G0:"GND",U1:"診断 RX",U2:"診断 TX",U3:"異常試験用 RX",T1:"タイマ入力",T2:"タイマ入力で分岐",T3:"タイマ入力で分岐",S1:"CS",S2:"SCK",S3:"MOSI",S4:"MISO",I1:"SDA",I2:"SCL",P1:"上側 PWM",P2:"下側 PWM",X1:"X2"};
 const nucleo={G4:"CN6-6 / GND",G9:"CN6-6 / GND",DIO6:"CN9-1 / D0 / PC5",DIO7:"CN9-2 / D1 / PC4",G0:"CN6-6 / GND",U1:"CN9-1 / D0 / PC5",U2:"CN9-2 / D1 / PC4",T1:"CN9-6 / D5 / PB4",T2:"D5 分岐 / 帰還",T3:"D5 分岐 / 観測",I1:"CN5-9 / D14 / PB9",I2:"CN5-10 / D15 / PB8"};
@@ -111,10 +112,11 @@ function heading(area,title,color,num){
 function terminal(area,id,name,arrow,pin,ad3=false){
  const line=add(area,"div","","line");
  add(line,"span",id);
- if(!ad3){add(line,"span",arrow);add(line,"span",name);}
+ const direction=ad3?null:add(line,"span",arrow);
+ const role=ad3?null:add(line,"span",name);
  const label=add(line,"i",pin);
  add(line,"em");
- pins[id]={name,pin:ad3?"J5":pin,line,label};
+ pins[id]={name,pin:ad3?"J5":pin,line,label,direction,role,arrow};
 }
 groups.forEach(([group,title,color,ports],idx)=>{
  const area=add(get("panel"),"div","","group");
@@ -129,19 +131,23 @@ function bank(title,color,gnd,ids){
 bank("J5  AD3 / SCOPE","#8de7cb",null,["CH1+","CH1−","CH2+","CH2−"]);
 bank("AWG","#ffca74",8,["W1","W2"]);
 bank("DIGITAL","#97cef7",9,Array.from({length:16},(_,i)=>"DIO"+(i%2*8+Math.floor(i/2))));
-cases.forEach(([id,title])=>test.add(new Option("TP"+id+"　"+title,id)));
+const titleFor=(id,title)=>(id==="GPIO"?id:"TP"+id)+"　"+title;
+cases.forEach(([id,title])=>test.add(new Option(titleFor(id,title),id)));
 test.value="09";
 const source=get("source");
 function choose(){
- const options={"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
+ const options={GPIO:["P","Q","T","X"],"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
  source.replaceChildren(...options.map(k=>new Option(k,k)));
+ get("instrument").firstChild.textContent=test.value==="GPIO"?"区画 ":"機器 ";
  get("instrument").hidden=!options.length;
  draw();
 }
 function draw(){
  const [id,title,standard,message]=cases[test.selectedIndex];
  const ad=source.value==="AD3";
- const active=ad&&id==="04"?["G9","DIO6","DIO7"]:ad&&id==="07"?["DIO4"]:standard;
+ const group=id==="GPIO"?source.value:"";
+ const block=groups.findIndex(([code])=>code===group);
+ const active=group?["G"+block,...groups[block][3].map((_,i)=>group+(i+1))]:ad&&id==="04"?["G9","DIO6","DIO7"]:ad&&id==="07"?["DIO4"]:standard;
  const note=ad&&id==="04"?"DIO6 → 診断 RX、DIO7 ← 診断 TX。Pico 2 の U1・U2 は接続しない。":
             ad&&id==="07"?"DUT を外して DIO4 と DIO5 だけを短絡。DIO2・3 は CS・SCK 出力。終了後は短絡線を外す。":message;
  const solo=!active.some(k=>/^G/.test(k));
@@ -149,13 +155,33 @@ function draw(){
  const st=!solo&&board.selectedIndex===0;
  const alt={...({"01":{W1:"CH1+","CH1−":"G8 GND"},"02":{W1:"DIO0"},"03":{W1:"CH1+","CH1−":"G8 GND"},
                  "07":ad?{DIO4:"DIO5 / MISO"}:{S3:"S4 / MISO"},"17":{X1:"X2 + M1"}}[id]||{})};
+ if(group){
+  alt[active[0]]=st?"CN6-6 / GND":"GND";
+  for(const k of active.slice(1))alt[k]="DUT 端子・方向を記入";
+ }
  const jump=id==="09"?"T3":id==="16"?"P1・P2":"";
  const path=jump?(ad?"J5 AD3":"J4 Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico 2");
- get("route").textContent=(id==="09"?"Pico 2 ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"AD3 側":"J4 側")+"へ。他は開放。":"全て開放。")+(ad&&jump?"　DIO の観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
+ get("route").textContent=(id==="09"?"Pico 2 ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4）")+"へ。他は開放。":"全て開放。")+(ad&&jump?"　DIO の観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
+ if(group){
+  const selector={P:"JP-M の P1・P2 を右（INT）",T:"T1・T2 は JP-T を INT、T3 は JP-M を右（INT）",Q:"JP-Q を INT",X:"JP-X を INT"};
+  get("route").textContent="内蔵 Pico 2　／　"+selector[group]+"。未使用の JP-M は開放。";
+ }
+ const roles={};
+ if(id==="05"||id==="09"){
+  roles.T1=["TIM IN","→","GP10"];roles.T2=["RETURN","←","GP11"];
+ }
+ if(id==="09")roles.T3=["MON 1","←",ad?"DIO1":"D1"];
+ if(id==="16"){
+  roles.P1=["PWM H","←",ad?"DIO2":"D2"];roles.P2=["PWM L","←",ad?"DIO3":"D3"];
+ }
  const ends={"01":["CH1+","G8"],"02":["DIO0"],"03":["CH1+","G8"],"07":ad?["DIO5"]:["S4"],"17":["X2","M1"],"18":["X2"]};
  const marked=new Set([...active,...(ends[id]||[])]);
  for(const [k,p] of Object.entries(pins)){
   p.line.classList.toggle("active",marked.has(k));
+  if(p.role){
+   const [name,arrow,pin]=roles[k]||[p.name,p.arrow,p.pin];
+   p.role.textContent=name;p.direction.textContent=arrow;p.label.textContent=pin;
+  }
   if(k.startsWith("DIO"))p.label.textContent="";
  }
  if(ad&&jump){
@@ -163,12 +189,13 @@ function draw(){
  }
  const custom=get("custom");
  custom.hidden=solo||st;
- custom.oninput=()=>get("caption").textContent="TP"+id+"　"+title+"　／　"+(solo?"DUT なし":st?board.value:custom.value||board.value);
+ custom.oninput=()=>get("caption").textContent=titleFor(id,title)+(group?"　"+group:"")+"　／　"+(solo?"DUT なし":st?board.value:custom.value||board.value);
  custom.oninput();
- get("note").textContent=note+(st&&(active.includes("U1")||active.includes("DIO6"))?"　D0・D1 は USART1 設定を確認。":"")+(active.some(k=>["P1","U3","S1"].includes(k))?"　対象端子は FW に合わせて記入。":"");
+ get("note").textContent=note+(st&&(active.includes("U1")||active.includes("DIO6"))?"　D0・D1 は USART1 設定を確認。":"")+(!group&&active.some(k=>["P1","U3","S1"].includes(k))?"　対象端子は FW に合わせて記入。":"");
  const rows=get("rows");rows.replaceChildren();
  for(const k of active){
-  const {name,pin}=pins[k],row=add(rows,"tr"),key=[id,source.value,st,k].join("-");
+  const [name,,pin]=roles[k]||[pins[k].name,null,pins[k].pin];
+  const row=add(rows,"tr"),key=[id,source.value,st,k].join("-");
   const check=add(add(row,"td"),"input");check.type="checkbox";check.setAttribute("aria-label",k+" の配線確認");
   add(row,"td",k+"　"+name+" / "+pin);
   const cell=add(row,"td");

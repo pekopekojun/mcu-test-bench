@@ -1,1 +1,10 @@
-{"pico_pins":{"DRIVE":20,"SENSE":21,"VIN":26,"TRIGGER":12,"GATE":13,"CLOCK":22}}
+{
+  "pico_pins": {
+    "P1": 2, "P2": 3,
+    "Q1": 12, "Q2": 13, "Q3": 14, "Q4": 15,
+    "T1": 10, "T2": 11, "T3": 9,
+    "X1": 20, "X2": 21, "X3": 22,
+    "DRIVE": 20, "SENSE": 21, "VIN": 26,
+    "TRIGGER": 12, "GATE": 13, "CLOCK": 22
+  }
+}

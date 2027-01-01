@@ -2,6 +2,19 @@
 
 [Pico側 MicroPython](../pico/main.py) ／ [PC側 API](../hil/pico_io.py) ／ [TP17](../tp/test_pico_io.py)
 
+## 共通基板の GPIO を使う
+
+[手配線パネル](../hardware/README.md)の P1～P2、Q1～Q4、T1～T3、X1～X3 は、`--dut targets/pico_io.json` を指定すると端子名で操作できます。内蔵 Pico 2 に接続する場合は該当ジャンパを INT に設定します。P1・P2・T3 は JP-M の中央と右をつなぎます。
+
+```python
+lab.gpio.high("P1")       # GP2 から DUT に High を出力
+level = lab.gpio.read("T2")  # GP11 で DUT の応答を読む
+lab.gpio.hiz("P1")        # 出力を解除
+```
+
+- GP10・GP11 では PWM 停止後に帰還付きパルスを使います。`lab.pulses.send` は GP11 を入力、GP10 を出力に切り替え、終了時に GP10 を Low にします。
+- Q1～Q4 は AB 相・Hall 生成中に GPIO 操作できません。シーケンスを実行すると4本とも出力になります。
+
 ## TP17 で確認する配線
 
 [targets/pico_io.json](../targets/pico_io.json) が TP 内の信号名と端子を対応付けます。GP 番号と物理ピン番号を区別してください。
@@ -39,7 +52,7 @@ TP17 は Low / High を GPIO と ADC で確認する。実機なしなら `pytho
 
 | 用途 | 対応 GP | 設定 |
 |---|---|---|
-| 汎用 GPIO、単発パルス、PWM | 2、3、6、7、9、12～15、20～22 | 通信と既存のパルス計数用ピンを除外 |
+| 汎用 GPIO、単発パルス、PWM | 2、3、6、7、9～15、20～22 | GP6・7 は手配線パネルに出していません |
 | 単発パルス | 同上 | High 1～100000 µs、終了後 Low |
 | 連続 PWM | 同上 | 1出力、100 Hz～1 MHz、Duty 1～99 %、整数指定 |
 | ADC | 26～28 | 単発、0～65535 に換算。電圧は rig の reference_v（既定 3.3 V）から計算 |

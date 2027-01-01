@@ -4,7 +4,7 @@ from bench import RigError
 
 from .sources import bounded, integer
 
-DIGITAL = (2, 3, 6, 7, 9, 12, 13, 14, 15, 20, 21, 22)
+DIGITAL = (2, 3, 6, 7, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22)
 BANK = (12, 13, 14, 15)
 ANALOG = (26, 27, 28)
 

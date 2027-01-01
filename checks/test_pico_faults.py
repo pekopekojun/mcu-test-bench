@@ -15,8 +15,11 @@ from hil.faults import FaultInjector
 @pytest.fixture
 def rig(monkeypatch):
     class Pin:
-        IN, OUT = 0, 1
+        IN, OUT, PULL_DOWN = 0, 1, 2
         modes: ClassVar[dict] = {}
+
+        def value(self):
+            return 1
 
         def __init__(self, number, mode=None, pull=None, value=None):
             self.modes[number] = (mode, value)
@@ -277,3 +280,57 @@ def test_dma_timeout_releases_channel(rig):
     with pytest.raises(RuntimeError, match="timeout"):
         handle("sequence", {"steps": [[1, 10]]})
     assert engines[-1].closed and not engines[-1].running
+
+
+def test_panel_gpio_aliases(rig):
+    from hil.pico_io import PicoIO
+    from hil.plan import configure
+
+    _, _, handle, _, pins = rig
+    target = Path(__file__).resolve().parents[1] / "targets" / "pico_io.json"
+    profile = {"devices": {"bridge": {"driver": "pico"}}, "roles": {}}
+    config, _ = configure(profile, target, hardware=False, flash=False)
+    io = PicoIO(
+        SimpleNamespace(call=lambda op, **kw: handle(op, kw)),
+        config["devices"]["bridge"]["pins"],
+    )
+    groups = {
+        "P": (2, 3),
+        "Q": (12, 13, 14, 15),
+        "T": (10, 11, 9),
+        "X": (20, 21, 22),
+    }
+    for group, numbers in groups.items():
+        for i, pin in enumerate(numbers, 1):
+            name = f"{group}{i}"
+            io.high(name)
+            assert pins.modes[pin] == (pins.OUT, 1)
+            assert io.read(name) == 1 and pins.modes[pin] == (pins.IN, None)
+            io.low(name)
+            assert pins.modes[pin] == (pins.OUT, 0)
+            io.hiz(name)
+            assert pins.modes[pin] == (pins.IN, None)
+
+
+@pytest.mark.parametrize("pin", [10, 11])
+def test_timer_gpio_shared_with_burst(rig, pin):
+    from hil.faults import SimPico
+
+    _, engines, handle, _, pins = rig
+    handle.__globals__["machine"].PWM = lambda *a, **kw: SimpleNamespace(
+        deinit=lambda: None
+    )
+    sim = SimPico("a")
+    for call, error in [
+        (handle, ValueError),
+        (lambda op, args: sim.call(op, **args), RigError),
+    ]:
+        call("pwm_start", dict(pin=pin, hz=1000, duty=50))
+        with pytest.raises(error, match="stop PWM"):
+            call("burst", dict(hz=1000, count=2))
+        call("pwm_stop", dict(pin=pin))
+        call("gpio_write", dict(pin=11, level=1))
+        call("burst", dict(hz=1000, count=2))
+    assert len(engines) == 1
+    assert pins.modes[10] == (pins.OUT, 0) and pins.modes[11] == (pins.IN, None)
+    assert sim.levels == {10: 0}

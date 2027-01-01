@@ -39,7 +39,7 @@ def pulse_feedback():
     wrap()
 
 # Dedicated test pins. GP12..15 form the synchronous output bank.
-DIGITAL = (2, 3, 6, 7, 9, 12, 13, 14, 15, 20, 21, 22)
+DIGITAL = (2, 3, 6, 7, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22)
 BANK = (12, 13, 14, 15)
 ANALOG = (26, 27, 28)
 pwm = pwm_pin = None
@@ -242,11 +242,11 @@ def release():
     global uart, spi, cs, target, sm
     virtual_stop()
     stop_pwm()
-    for number in DIGITAL + ANALOG:
-        Pin(number, Pin.IN, None)
     if sm is not None:
         sm.active(0)
         sm = None
+    for number in DIGITAL + ANALOG:
+        Pin(number, Pin.IN, None)
     if target is not None:
         target.deinit()
         target = None
@@ -260,7 +260,7 @@ def release():
         uart.deinit()
         uart = None
     mem[:] = bytes(256)
-    for pin in (0, 1, 4, 5, 8, 10, 11, 16, 17, 18, 19):
+    for pin in (0, 1, 4, 5, 8, 16, 17, 18, 19):
         Pin(pin, Pin.IN, None)
     return True
 
@@ -270,8 +270,11 @@ def burst(hz, count):
         raise ValueError("burst bounds")
     if sm is not None:
         sm.active(0)
-    out_pin = Pin(10, Pin.OUT, value=0)
+    if pwm_pin in (10, 11):
+        raise ValueError("stop PWM on GP10/11 first")
+    # T1 and T2 are tied at the DUT during a burst. Release T2 before driving T1.
     feedback = Pin(11, Pin.IN, Pin.PULL_DOWN)
+    out_pin = Pin(10, Pin.OUT, value=0)
     sm = rp2.StateMachine(6, pulse_feedback, freq=10*hz,
                           set_base=out_pin, in_base=feedback)
     try:

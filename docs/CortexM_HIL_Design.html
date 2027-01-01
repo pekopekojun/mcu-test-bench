@@ -116,10 +116,10 @@ td,th,.snug td,.snug th{padding:6px 8px}aside{font-size:12px;margin-top:12px;pad
 <table class="snug"><thead><tr><th>Pico の GPIO</th><th>用途</th><th>対象例・注意点</th></tr></thead><tbody>
 <tr><td>GP0 / GP1</td><td>UART0 TX / RX</td><td>NUCLEO-G474RE の D0 / D1（PC5 / PC4）。TX と RX を交差接続する。</td></tr>
 <tr><td>GP4 / GP5</td><td>I²C0 SDA / SCL</td><td>D14 / D15（PB9 / PB8）。Pico を 0x50 のレジスタ機器にする。</td></tr>
-<tr><td>GP10 / GP11</td><td>パルス出力 / 帰還入力</td><td>D5（PB4、TIM3_CH1）へ出力。DUT 端子側で分岐して GP11 に戻す。</td></tr>
+<tr><td>GP10 / GP11</td><td>GPIO・パルス出力 / 帰還入力</td><td>D5（PB4、TIM3_CH1）へ出力。DUT 端子側で分岐して GP11 に戻す。</td></tr>
 <tr><td>GP16〜19</td><td>SPI MISO / CS / SCK / MOSI</td><td>マスター送信、異常送信、仮想スレーブで共用。役割に合わせて方向を確認。</td></tr>
 <tr><td>GP8</td><td>UART 異常送信</td><td>TP10 で使用。診断用 UART とは別の DUT RX に接続。</td></tr>
-<tr><td>GP12〜15</td><td>同期出力</td><td>GP12～14 は AB 相・Hall 生成にも使用。同期出力と同時には使わない。</td></tr>
+<tr><td>GP12〜15</td><td>GPIO・同期出力</td><td>GP12～14 は AB 相・Hall 生成にも使用。同期出力と同時には使わない。</td></tr>
 <tr><td>GP2、3、6、7、9、20〜22</td><td>デジタル入出力</td><td>TP17 は GP20 から GP21 と GP26 に分岐。TP18 は GP20 から GP21 に接続。</td></tr>
 <tr><td>GP26〜28</td><td>ADC 入力</td><td>電圧確認用。精度判定には外部 DMM 等を使用する。</td></tr>
 
@@ -127,7 +127,7 @@ td,th,.snug td,.snug th{padding:6px 8px}aside{font-size:12px;margin-top:12px;pad
 <p class="note">試験ごとの結線は <a href="instruments.md">配線早見表</a> を参照。<a href="https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008302-DS/pico-2-product-brief.pdf">Pico 2 仕様</a> は GPIO 26本、PIO 12ステートマシン、UART / SPI / I²C 各2系統。ピン多重化と PIO 命令メモリの共有があるので、同時使用の組合せごとに確認する。<a href="https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf">Pico ピン配置</a> ／ <a href="https://www.st.com/resource/en/user_manual/um2505-getting-started-with-stm32g4-series-nucleo64-board-stmicroelectronics.pdf">ST UM2505 表15</a> ／ <a href="https://www.st.com/resource/en/application_note/an4776-generalpurpose-timer-cookbook-for-stm32-microcontrollers-stmicroelectronics.pdf">AN4776 §2</a></p>
 <h3>PCB に入れる機能と設計の理由</h3>
 <table class="snug"><thead><tr><th>箇所</th><th>推奨仕様</th></tr></thead><tbody>
-<tr><td>信号コネクタ</td><td>逆挿し防止付き。信号群の近くに GND、両側に観測点、VIO センスとアダプタ識別を用意。SWD は別コネクタに分離。</td></tr>
+<tr><td>信号コネクタ</td><td>手配線は 2.54 mm ピッチ、各区画の先頭は GND。P・Q・T・X は GPIO 兼用。基板間は極性付き、SWD は別配線。</td></tr>
 <tr><td>プッシュプル</td><td>方向設定と出力禁止ができるバッファを使う。1.8 V 追加時は <a href="https://www.ti.com/product/SN74AXC4T774">SN74AXC4T774</a> 等を検討。方向変更時は出力を禁止。5 V は別設計。</td></tr>
 <tr><td>I²C / NRST</td><td>I²C は双方向オープンドレインを維持し、プルアップを切替可能にする。異電圧時は <a href="https://www.ti.com/product/PCA9306">PCA9306</a> 等の条件を確認。NRST は端子仕様を確認し Low 駆動と解放を基本とする。</td></tr>
 <tr><td>電源と誤配線</td><td>起動時・VIO 不成立・監視タイムアウト時はハードで出力禁止。直列抵抗選定用の実装箇所と ESD 対策を用意。USB、SWD、プルアップ経由の逆給電も評価。</td></tr>
