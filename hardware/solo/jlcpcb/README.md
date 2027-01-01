@@ -4,22 +4,22 @@
 
 | 品目 | PCB | 実装ファイル | 発注時の確認 |
 |---|---|---|---|
-| MTB BASE 99 × 99 mm | base_Gerber.zip | base_BOM.csv と base_CPL.csv | Economic PCBA、Top のみ。2品種22点 |
+| MTB BASE 99 × 99 mm | base_Gerber.zip | base_BOM.csv と base_CPL.csv | Economic PCBA、Top のみ。3品種22点 |
 | MTB BREAKOUT 99 × 50 mm | panel_Gerber.zip | なし | PCB Only |
 
 両方とも四隅は R3 mm。FR-4、4層、1.6 mm。表裏は信号、内層は両方とも GND。積層は JLC04161H-3313 を候補にし、注文画面で選択可否・価格を確認する。インピーダンス保証は設定していない。
 
 ## 実装内訳（1枚あたり）
 
-0603（1608）で [33 Ω C23140](https://jlcpcb.com/partdetail/C23140) を3個、[0 Ω C21189](https://jlcpcb.com/partdetail/C21189) を19個。Pico 2 がマスターの場合の試作値。DUT から送信する線の送端終端にはならない。[解析と実機確認](../analysis/README.md)
+0603（1608）で [33 Ω C23140](https://jlcpcb.com/partdetail/C23140) を3個、[0 Ω C21189](https://jlcpcb.com/partdetail/C21189) を4個、[330 Ω C23138](https://jlcpcb.com/partdetail/C23138) を15個。Pico 2 がマスターの場合の試作値。DUT から送信する線の送端終端にはならない。[解析と実機確認](../analysis/README.md)
 
 | 参照番号 | 信号（番号順） | 初期状態 |
 |---|---|---|
 | R1～R3 | CS、SCK、MOSI | 33 Ω × 3 |
 | R4 | MISO | 0 Ω |
-| R5～R7 | U1、U2、U3 | 0 Ω |
-| R8～R12 | T1、T2、T3、P1、P2 | 0 Ω |
-| R13～R19 | Q1～Q4、X1～X3 | 0 Ω |
+| R5～R7 | U1、U2、U3 | 330 Ω |
+| R8～R12 | T1、T2、T3、P1、P2 | 330 Ω |
+| R13～R19 | Q1～Q4、X1～X3 | 330 Ω |
 | R20～R22 | M1～M3 | 0 Ω |
 | R23・R24 | I²C の SDA・SCL から Pico 3.3 V へのプルアップ | 未実装 |
 | C1～C3 | 各 ADC 入力の Pico 側から GND。R20～22 と組み合わせる | 未実装 |
@@ -52,3 +52,16 @@ python hardware/solo/jlcpcb/export.py
 3. 在庫、実装費、製造条件、コネクタ外形と嵌合、J5 のキー方向を確定してから発注する。F1 未実装では J8 に給電されない。PCBA 納品後も手はんだ、導通・短絡検査、信号品質評価が必要。
 
 [公式 BOM 仕様](https://jlcpcb.com/help/article/bill-of-materials-for-pcb-assembly) ／ [公式 CPL 仕様](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly)
+
+## Rev A の固定と実測
+
+BASE のみ M3 用の非メッキ穴（直径 3.2 mm）を4か所に設けました。基板左下から右・上方向の中心座標は mm 単位で (5.25, 92.75)、(87, 94)、(7, 7)、(93.75, 7) です。配置は非対称です。BASE のドリルは PTH と NPTH の両方を使います。
+
+- 外径 6 mm 以下の絶縁スペーサーと頭径 6 mm 以下の低頭ねじを使います。下側2点は BREAKOUT の下です。BASE を先に固定し、ねじ頭と上基板のはんだ・端子の間に隙間を確保します。上基板はコネクタで保持します。左上の F1 は本体幅と穴位置を照合して選定します。
+- 部品番号は Pico 2 装着前に確認します。USB を上にして J2 左側の上から R5、R6、R11、R12、R23、R24、右側の内列は上から C3、C2、C1 です。
+
+### 直列抵抗
+
+R5～R19 は出力競合時の電流を抑える試作値です。3.3 V ÷ 330 Ω は約 10 mA ですが、許容電流や未給電時の保護は保証しません。配線容量を 100 pF と仮定すると、抵抗だけによる 10～90 % 立ち上がり時間は約 73 ns（2.2 RC）です。I²C 兼用端子はプルアップ接続時の Low 電圧も確認します。
+
+SPI 送端 R1～R3 は 33 Ω を維持します。R4 は DUT 側の送端で調整するため、R20～R22 は ADC の整定に影響するため、いずれも 0 Ω を維持します。試作後、最長配線で UART の最大使用速度と最短パルスを受信端で測り、振幅、立ち上がり時間、しきい値を横切る回数、有効パルス幅を DUT 仕様と照合します。実測前です。
