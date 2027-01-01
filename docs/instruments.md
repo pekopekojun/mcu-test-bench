@@ -2,6 +2,8 @@
 
 [測定器操作説明書](Instrument_Manual.md)の実機チェックを済ませ、[設定例](../profiles/)を *.local.json にコピーする。実機は配線ごとに1ファイルずつ、--hardware と --rig を指定。必要な信号名は --dut で指定する。
 
+[手配線パネルと下駄基板の設計案](../hardware/README.md) ／ [手配線用の印刷カード](../hardware/wiring.html)（HTML を保存して開く）
+
 ## 配線早見表
 
 表の機器設定は [profiles/](../profiles/)、ボード設定は [targets/](../targets/) にあります。[設定方法](rig.md)を確認し、給電を止めてから配線を変更します。

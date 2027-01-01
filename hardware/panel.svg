@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1100" viewBox="0 0 1440 1100" role="img" aria-labelledby="title desc">
+<title id="title">Cortex-M HIL | 共通基板と手配線パネル案</title>
+<desc id="desc">手配線用の24個のキー付き端子。右向きは治具からDUTへ、左向きはDUTから治具へ。手配線パネルと下駄基板は差し替えて使う。</desc>
+<defs>
+<g id="socket"><rect x="0" y="-15" width="58" height="30" rx="4" fill="#f6f3e8"/><path d="M20 -15h18v5H20z" fill="#193843"/><rect x="7" y="-8" width="16" height="16" rx="2" fill="#122833"/><rect x="35" y="-8" width="16" height="16" rx="2" fill="#122833"/><path d="M12 -3h6v6h-6zM40 -3h6v6h-6z" fill="#e8bf7d"/></g>
+<g id="hole"><circle r="12" fill="#c4b494"/><circle r="7" fill="#f4f6f7"/></g>
+</defs>
+<g font-family="Arial, Noto Sans CJK JP, sans-serif">
+
+<rect x="0" y="0" width="1440" height="1100" rx="0" fill="#f1f5f6"/>
+<text x="46" y="63" font-size="39" fill="#143640" text-anchor="start" font-weight="700">手配線パネル</text>
+<text x="340" y="61" font-size="23" fill="#38606d" text-anchor="start" font-weight="500">DUT 側の端子名で配線する</text>
+<text x="1394" y="58" font-size="19" fill="#38606d" text-anchor="end" font-weight="700">CORTEX-M  /  HIL    •    CONCEPT   01</text>
+<rect x="40" y="96" width="1360" height="676" rx="30" fill="#0e3541"/>
+<use href="#hole" x="68" y="124"/>
+<use href="#hole" x="68" y="744"/>
+<use href="#hole" x="1372" y="124"/>
+<use href="#hole" x="1372" y="744"/>
+<text x="99" y="151" font-size="28" fill="white" text-anchor="start" font-weight="700">WIRE    /    3.3 V</text>
+<text x="420" y="149" font-size="22" fill="#f1f7fb" text-anchor="start" font-weight="700">→  DUT 入力</text>
+<text x="645" y="149" font-size="22" fill="#f1f7fb" text-anchor="start" font-weight="700">←  DUT 出力・観測</text>
+<text x="956" y="149" font-size="22" fill="#f1f7fb" text-anchor="start" font-weight="700">↔  双方向・設定依存</text>
+<text x="1349" y="148" font-size="18" fill="#ffca74" text-anchor="end" font-weight="700">SIGNAL ONLY</text>
+<rect x="72" y="181" width="317" height="248" rx="12" fill="#174655"/>
+<rect x="72" y="181" width="317" height="46" rx="9" fill="#79d7fa"/>
+<rect x="72" y="211" width="317" height="16" rx="0" fill="#79d7fa"/>
+<text x="87" y="212" font-size="21" fill="#0d3441" text-anchor="start" font-weight="700">U   UART</text>
+<text x="372" y="211" font-size="17" fill="#0d3441" text-anchor="end" font-weight="700">S   G</text>
+<text x="86" y="266" font-size="23" fill="#79d7fa" text-anchor="start" font-weight="700">U1</text>
+<text x="134" y="266" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="172" y="265" font-size="20" fill="#fff" text-anchor="start" font-weight="700">RX</text>
+<text x="307" y="264" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP0</text>
+<use href="#socket" x="316" y="258"/>
+<rect x="85" y="281" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="86" y="313" font-size="23" fill="#79d7fa" text-anchor="start" font-weight="700">U2</text>
+<text x="134" y="313" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="172" y="312" font-size="20" fill="#fff" text-anchor="start" font-weight="700">TX</text>
+<text x="307" y="311" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP1</text>
+<use href="#socket" x="316" y="305"/>
+<rect x="85" y="328" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="86" y="360" font-size="23" fill="#79d7fa" text-anchor="start" font-weight="700">U3</text>
+<text x="134" y="360" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="172" y="359" font-size="20" fill="#fff" text-anchor="start" font-weight="700">ERR RX</text>
+<text x="307" y="358" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP8</text>
+<use href="#socket" x="316" y="352"/>
+<text x="86" y="406" font-size="20" fill="#fff" text-anchor="start" font-weight="700">G0    GND</text>
+<text x="298" y="405" font-size="16" fill="#bcd6de" text-anchor="end" font-weight="700">CLIP</text>
+<rect x="316" y="384" width="58" height="30" rx="14" fill="#0a2435"/>
+<rect x="325" y="396" width="40" height="6" rx="2" fill="#c8ced0"/>
+<rect x="398" y="181" width="317" height="248" rx="12" fill="#174655"/>
+<rect x="398" y="181" width="317" height="46" rx="9" fill="#ffca74"/>
+<rect x="398" y="211" width="317" height="16" rx="0" fill="#ffca74"/>
+<text x="413" y="212" font-size="21" fill="#0d3441" text-anchor="start" font-weight="700">T   TIMER</text>
+<text x="698" y="211" font-size="17" fill="#0d3441" text-anchor="end" font-weight="700">S   G</text>
+<text x="412" y="266" font-size="23" fill="#ffca74" text-anchor="start" font-weight="700">T1</text>
+<text x="460" y="266" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="498" y="265" font-size="20" fill="#fff" text-anchor="start" font-weight="700">TIM IN</text>
+<text x="633" y="264" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP10</text>
+<use href="#socket" x="642" y="258"/>
+<rect x="411" y="281" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="412" y="313" font-size="23" fill="#ffca74" text-anchor="start" font-weight="700">T2</text>
+<text x="460" y="313" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="498" y="312" font-size="20" fill="#fff" text-anchor="start" font-weight="700">RETURN</text>
+<text x="633" y="311" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP11</text>
+<use href="#socket" x="642" y="305"/>
+<rect x="411" y="328" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="412" y="360" font-size="23" fill="#ffca74" text-anchor="start" font-weight="700">T3</text>
+<text x="460" y="360" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="498" y="359" font-size="20" fill="#fff" text-anchor="start" font-weight="700">MON 1</text>
+<text x="633" y="358" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">D1</text>
+<use href="#socket" x="642" y="352"/>
+<text x="414" y="405" font-size="19" fill="#ffca74" text-anchor="start" font-weight="700">T1  •  TAP AT DUT</text>
+<rect x="724" y="181" width="317" height="248" rx="12" fill="#174655"/>
+<rect x="724" y="181" width="317" height="46" rx="9" fill="#8de7cb"/>
+<rect x="724" y="211" width="317" height="16" rx="0" fill="#8de7cb"/>
+<text x="739" y="212" font-size="21" fill="#0d3441" text-anchor="start" font-weight="700">I   I²C</text>
+<text x="1024" y="211" font-size="17" fill="#0d3441" text-anchor="end" font-weight="700">S   G</text>
+<text x="738" y="266" font-size="23" fill="#8de7cb" text-anchor="start" font-weight="700">I1</text>
+<text x="786" y="266" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">↔</text>
+<text x="824" y="265" font-size="20" fill="#fff" text-anchor="start" font-weight="700">SDA</text>
+<text x="959" y="264" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP4</text>
+<use href="#socket" x="968" y="258"/>
+<rect x="737" y="281" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="738" y="313" font-size="23" fill="#8de7cb" text-anchor="start" font-weight="700">I2</text>
+<text x="786" y="313" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">↔</text>
+<text x="824" y="312" font-size="20" fill="#fff" text-anchor="start" font-weight="700">SCL</text>
+<text x="959" y="311" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP5</text>
+<use href="#socket" x="968" y="305"/>
+<text x="740" y="369" font-size="19" fill="#8de7cb" text-anchor="start" font-weight="700">PULL-UP</text>
+<text x="740" y="403" font-size="17" fill="white" text-anchor="start" font-weight="500">DUT SIDE</text>
+<rect x="1050" y="181" width="317" height="248" rx="12" fill="#174655"/>
+<rect x="1050" y="181" width="317" height="46" rx="9" fill="#d6bdfe"/>
+<rect x="1050" y="211" width="317" height="16" rx="0" fill="#d6bdfe"/>
+<text x="1065" y="212" font-size="21" fill="#0d3441" text-anchor="start" font-weight="700">S   SPI</text>
+<text x="1350" y="211" font-size="17" fill="#0d3441" text-anchor="end" font-weight="700">S   G</text>
+<text x="1064" y="266" font-size="23" fill="#d6bdfe" text-anchor="start" font-weight="700">S1</text>
+<text x="1112" y="266" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="1150" y="265" font-size="20" fill="#fff" text-anchor="start" font-weight="700">CS</text>
+<text x="1285" y="264" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP17</text>
+<use href="#socket" x="1294" y="258"/>
+<rect x="1063" y="281" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="1064" y="313" font-size="23" fill="#d6bdfe" text-anchor="start" font-weight="700">S2</text>
+<text x="1112" y="313" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="1150" y="312" font-size="20" fill="#fff" text-anchor="start" font-weight="700">SCK</text>
+<text x="1285" y="311" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP18</text>
+<use href="#socket" x="1294" y="305"/>
+<rect x="1063" y="328" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="1064" y="360" font-size="23" fill="#d6bdfe" text-anchor="start" font-weight="700">S3</text>
+<text x="1112" y="360" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="1150" y="359" font-size="20" fill="#fff" text-anchor="start" font-weight="700">MOSI</text>
+<text x="1285" y="358" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP19</text>
+<use href="#socket" x="1294" y="352"/>
+<rect x="1063" y="375" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="1064" y="407" font-size="23" fill="#d6bdfe" text-anchor="start" font-weight="700">S4</text>
+<text x="1112" y="407" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="1150" y="406" font-size="20" fill="#fff" text-anchor="start" font-weight="700">MISO</text>
+<text x="1285" y="405" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP16</text>
+<use href="#socket" x="1294" y="399"/>
+<rect x="72" y="441" width="317" height="248" rx="12" fill="#174655"/>
+<rect x="72" y="441" width="317" height="46" rx="9" fill="#ffb2ab"/>
+<rect x="72" y="471" width="317" height="16" rx="0" fill="#ffb2ab"/>
+<text x="87" y="472" font-size="21" fill="#0d3441" text-anchor="start" font-weight="700">P   PWM MON</text>
+<text x="372" y="471" font-size="17" fill="#0d3441" text-anchor="end" font-weight="700">S   G</text>
+<text x="86" y="526" font-size="23" fill="#ffb2ab" text-anchor="start" font-weight="700">P1</text>
+<text x="134" y="526" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="172" y="525" font-size="20" fill="#fff" text-anchor="start" font-weight="700">PWM H</text>
+<text x="307" y="524" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">D2</text>
+<use href="#socket" x="316" y="518"/>
+<rect x="85" y="541" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="86" y="573" font-size="23" fill="#ffb2ab" text-anchor="start" font-weight="700">P2</text>
+<text x="134" y="573" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="172" y="572" font-size="20" fill="#fff" text-anchor="start" font-weight="700">PWM L</text>
+<text x="307" y="571" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">D3</text>
+<use href="#socket" x="316" y="565"/>
+<text x="88" y="629" font-size="19" fill="#ffb2ab" text-anchor="start" font-weight="700">D2 / D3</text>
+<text x="88" y="663" font-size="17" fill="white" text-anchor="start" font-weight="500">INPUT ONLY</text>
+<rect x="398" y="441" width="317" height="248" rx="12" fill="#174655"/>
+<rect x="398" y="441" width="317" height="46" rx="9" fill="#8de7cb"/>
+<rect x="398" y="471" width="317" height="16" rx="0" fill="#8de7cb"/>
+<text x="413" y="472" font-size="21" fill="#0d3441" text-anchor="start" font-weight="700">Q   PATTERN</text>
+<text x="698" y="471" font-size="17" fill="#0d3441" text-anchor="end" font-weight="700">S   G</text>
+<text x="412" y="526" font-size="23" fill="#8de7cb" text-anchor="start" font-weight="700">Q1</text>
+<text x="460" y="526" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="498" y="525" font-size="20" fill="#fff" text-anchor="start" font-weight="700">A / H1</text>
+<text x="633" y="524" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP12</text>
+<use href="#socket" x="642" y="518"/>
+<rect x="411" y="541" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="412" y="573" font-size="23" fill="#8de7cb" text-anchor="start" font-weight="700">Q2</text>
+<text x="460" y="573" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="498" y="572" font-size="20" fill="#fff" text-anchor="start" font-weight="700">B / H2</text>
+<text x="633" y="571" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP13</text>
+<use href="#socket" x="642" y="565"/>
+<rect x="411" y="588" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="412" y="620" font-size="23" fill="#8de7cb" text-anchor="start" font-weight="700">Q3</text>
+<text x="460" y="620" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="498" y="619" font-size="20" fill="#fff" text-anchor="start" font-weight="700">H3</text>
+<text x="633" y="618" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP14</text>
+<use href="#socket" x="642" y="612"/>
+<rect x="411" y="635" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="412" y="667" font-size="23" fill="#8de7cb" text-anchor="start" font-weight="700">Q4</text>
+<text x="460" y="667" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">→</text>
+<text x="498" y="666" font-size="20" fill="#fff" text-anchor="start" font-weight="700">SYNC</text>
+<text x="633" y="665" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP15</text>
+<use href="#socket" x="642" y="659"/>
+<rect x="724" y="441" width="317" height="248" rx="12" fill="#174655"/>
+<rect x="724" y="441" width="317" height="46" rx="9" fill="#79d7fa"/>
+<rect x="724" y="471" width="317" height="16" rx="0" fill="#79d7fa"/>
+<text x="739" y="472" font-size="21" fill="#0d3441" text-anchor="start" font-weight="700">X   GPIO</text>
+<text x="1024" y="471" font-size="17" fill="#0d3441" text-anchor="end" font-weight="700">S   G</text>
+<text x="738" y="526" font-size="23" fill="#79d7fa" text-anchor="start" font-weight="700">X1</text>
+<text x="786" y="526" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">↔</text>
+<text x="824" y="525" font-size="20" fill="#fff" text-anchor="start" font-weight="700">IO 20</text>
+<text x="959" y="524" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP20</text>
+<use href="#socket" x="968" y="518"/>
+<rect x="737" y="541" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="738" y="573" font-size="23" fill="#79d7fa" text-anchor="start" font-weight="700">X2</text>
+<text x="786" y="573" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">↔</text>
+<text x="824" y="572" font-size="20" fill="#fff" text-anchor="start" font-weight="700">IO 21</text>
+<text x="959" y="571" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP21</text>
+<use href="#socket" x="968" y="565"/>
+<rect x="737" y="588" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="738" y="620" font-size="23" fill="#79d7fa" text-anchor="start" font-weight="700">X3</text>
+<text x="786" y="620" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">↔</text>
+<text x="824" y="619" font-size="20" fill="#fff" text-anchor="start" font-weight="700">IO 22</text>
+<text x="959" y="618" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP22</text>
+<use href="#socket" x="968" y="612"/>
+<rect x="1050" y="441" width="317" height="248" rx="12" fill="#174655"/>
+<rect x="1050" y="441" width="317" height="46" rx="9" fill="#ffca74"/>
+<rect x="1050" y="471" width="317" height="16" rx="0" fill="#ffca74"/>
+<text x="1065" y="472" font-size="21" fill="#0d3441" text-anchor="start" font-weight="700">M   ADC</text>
+<text x="1350" y="471" font-size="17" fill="#0d3441" text-anchor="end" font-weight="700">S   G</text>
+<text x="1064" y="526" font-size="23" fill="#ffca74" text-anchor="start" font-weight="700">M1</text>
+<text x="1112" y="526" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="1150" y="525" font-size="20" fill="#fff" text-anchor="start" font-weight="700">ADC 0</text>
+<text x="1285" y="524" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP26</text>
+<use href="#socket" x="1294" y="518"/>
+<rect x="1063" y="541" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="1064" y="573" font-size="23" fill="#ffca74" text-anchor="start" font-weight="700">M2</text>
+<text x="1112" y="573" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="1150" y="572" font-size="20" fill="#fff" text-anchor="start" font-weight="700">ADC 1</text>
+<text x="1285" y="571" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP27</text>
+<use href="#socket" x="1294" y="565"/>
+<rect x="1063" y="588" width="290" height="1" rx="0" fill="#32606c"/>
+<text x="1064" y="620" font-size="23" fill="#ffca74" text-anchor="start" font-weight="700">M3</text>
+<text x="1112" y="620" font-size="24" fill="#f6f8fa" text-anchor="start" font-weight="700">←</text>
+<text x="1150" y="619" font-size="20" fill="#fff" text-anchor="start" font-weight="700">ADC 2</text>
+<text x="1285" y="618" font-size="15" fill="#bcd6de" text-anchor="end" font-weight="500">GP28</text>
+<use href="#socket" x="1294" y="612"/>
+<text x="103" y="742" font-size="20" fill="#fff" text-anchor="start" font-weight="700">S = SIGNAL     G = GND</text>
+<text x="474" y="742" font-size="19" fill="#bcd6de" text-anchor="start" font-weight="500">SPI は DUT スレーブ時の矢印</text>
+<text x="1336" y="742" font-size="19" fill="#bcd6de" text-anchor="end" font-weight="500">GP = Pico 2    /    D = AD3・Logic 8</text>
+<text x="46" y="833" font-size="28" fill="#143640" text-anchor="start" font-weight="700">共通基板に載せるのは、どちらか 1 枚</text>
+<text x="1394" y="831" font-size="18" fill="#486573" text-anchor="end" font-weight="500">側面イメージ　／　寸法・部品形状は概念図</text>
+<rect x="48" y="856" width="645" height="215" rx="14" fill="#fff"/>
+<text x="70" y="895" font-size="20" fill="#144958" text-anchor="start" font-weight="700">01    手配線で接続</text>
+<rect x="120" y="981" width="14" height="42" rx="0" fill="#b8bcb7"/>
+<rect x="441" y="981" width="14" height="42" rx="0" fill="#b8bcb7"/>
+<rect x="254" y="981" width="68" height="42" rx="4" fill="#303f4a"/>
+<text x="337" y="1010" font-size="15" fill="#143640" text-anchor="start" font-weight="500">J1</text>
+<rect x="86" y="1022" width="397" height="14" rx="3" fill="#1b6471"/>
+<text x="506" y="1036" font-size="19" fill="#143640" text-anchor="start" font-weight="700">共通基板</text>
+<rect x="86" y="965" width="397" height="18" rx="3" fill="#32947a"/>
+<text x="506" y="981" font-size="18" fill="#143640" text-anchor="start" font-weight="700">手配線パネル</text>
+<path d="M143 949 V938 Q143 910 173 910 H538" fill="none" stroke="#2383b5" stroke-width="5" />
+<rect x="130" y="944" width="26" height="21" rx="3" fill="#d2d7cf"/>
+<path d="M195 949 V938 Q195 919 225 919 H538" fill="none" stroke="#42965d" stroke-width="5" />
+<rect x="182" y="944" width="26" height="21" rx="3" fill="#d2d7cf"/>
+<path d="M247 949 V938 Q247 928 277 928 H538" fill="none" stroke="#d7811f" stroke-width="5" />
+<rect x="234" y="944" width="26" height="21" rx="3" fill="#d2d7cf"/>
+<rect x="537" y="904" width="126" height="34" rx="6" fill="#daecea"/>
+<text x="600" y="928" font-size="19" fill="#143640" text-anchor="middle" font-weight="700">MCU</text>
+<rect x="747" y="856" width="645" height="215" rx="14" fill="#fff"/>
+<text x="769" y="895" font-size="20" fill="#144958" text-anchor="start" font-weight="700">02    下駄基板で接続</text>
+<rect x="819" y="981" width="14" height="42" rx="0" fill="#b8bcb7"/>
+<rect x="1140" y="981" width="14" height="42" rx="0" fill="#b8bcb7"/>
+<rect x="953" y="981" width="68" height="42" rx="4" fill="#303f4a"/>
+<text x="1036" y="1010" font-size="15" fill="#143640" text-anchor="start" font-weight="500">J1</text>
+<rect x="785" y="1022" width="397" height="14" rx="3" fill="#1b6471"/>
+<text x="1205" y="1036" font-size="19" fill="#143640" text-anchor="start" font-weight="700">共通基板</text>
+<rect x="785" y="965" width="397" height="18" rx="3" fill="#3163a9"/>
+<text x="1205" y="981" font-size="18" fill="#143640" text-anchor="start" font-weight="700">機種別の下駄</text>
+<rect x="863" y="940" width="30" height="25" rx="0" fill="#52616c"/>
+<rect x="1086" y="940" width="30" height="25" rx="0" fill="#52616c"/>
+<rect x="832" y="922" width="315" height="20" rx="2" fill="#1c5865"/>
+<rect x="937" y="903" width="75" height="19" rx="2" fill="#303f4a"/>
+<text x="1205" y="939" font-size="18" fill="#143640" text-anchor="start" font-weight="700">MCU ボード</text>
+</g></svg>
