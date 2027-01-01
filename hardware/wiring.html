@@ -67,7 +67,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <input id="custom" placeholder="ボード名・版" aria-label="ボード名・版" maxlength="32" hidden>
 <button id="print">配線表とラベルを印刷</button>
 </nav>
-<div class="screen">専用下駄基板では基板ごとの結線表を使用。上段は上から、GPIO は各列を左から右に配線（2.54 mm ピッチ）。使用端子を強調表示。接続先は編集して印刷できます。再読込みで編集内容が消えます。</div>
+<div class="screen">試験を選ぶと、使う端子が強調されます。接続先は編集して印刷できますが、ページを読み直すと消えます。上段は上から下へ、GPIO は左から右へ順に並びます（2.54 mm ピッチ）。専用下駄基板では、その基板の結線表を使ってください。</div>
 <h2 id="caption"></h2>
 <div id="route"></div><div id="layout"><div id="panel"></div><div id="ad3"></div></div>
 <div id="note"></div>
@@ -76,7 +76,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
 <footer>手配線基板（J1・J6・J7）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　共通 G8＝W1 左の G、G10＝Logic 8 左の G。クリップ用 SG1（左端）・SG2（左手前）・SG3（右手前）。AD3 オシロは別配線。SPI は DUT スレーブ時の方向。<br>
-J8 は 5V 出力専用。JP5 は通常開放。IO は 3.3V。試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
+J8 は 5V 出力専用。JP5 は通常開放。IO は 3.3V。試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。TP08（電源）と TP15（SWD）はこの基板を使わないため、収録していません。<br><span class="screen">詳しい手順　<a href="https://github.com/pekopekojun/mcu-test-bench/blob/main/hardware/README.md">治具の使い方</a> ／ <a href="https://github.com/pekopekojun/mcu-test-bench/blob/main/docs/instruments.md">TP 別の配線</a> ／ <a href="https://github.com/pekopekojun/mcu-test-bench/blob/main/docs/troubleshooting.md">困ったとき</a></span></footer>
 <script>
 const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
  ["T", "GPIO", "#ffca74", [["GPIO", "↔", "GP10"], ["GPIO", "↔", "GP11"], ["GPIO", "↔", "GP9"]]],
@@ -102,8 +102,10 @@ const cases=[
  ["16","相補 PWM",["G4","P1","P2"],"電力段を外し、MCU のロジック出力だけを計測器 D2・D3 で観測。"],
  ["17","GPIO＋ADC",["X1"],"DUT を外して X1 から X2 と M1 に分岐。終了後は短絡線を外す。"],
  ["18","GPIO 反復",["X1"],"DUT を外し、X1 と X2 の信号同士を短絡。終了後は短絡線を外す。"],
+ ["19 / 20","Pico 単体 UART・パルス",["U1","T1"],"DUT を外し、U1 と U2、T1 と T2 の信号同士だけを短絡。終了後は2本とも外す。"],
  ["GPIO","汎用入出力",[],"使用する線だけを接続。入出力方向と DUT 端子を記入し、出力同士を接続しない。"]
 ];
+// TP08 (power supply) and TP15 (SWD) do not use this board.
 const dest={G4:"GND",G9:"GND",DIO6:"診断 RX",DIO7:"診断 TX",G0:"GND",U1:"診断 RX",U2:"診断 TX",U3:"異常試験用 RX",T1:"タイマ入力",T2:"タイマ入力で分岐",T3:"タイマ入力で分岐",S1:"CS",S2:"SCK",S3:"MOSI",S4:"MISO",I1:"SDA",I2:"SCL",P1:"上側 PWM",P2:"下側 PWM",X1:"X2"};
 const nucleo={G4:"CN6-6 / GND",G9:"CN6-6 / GND",DIO6:"CN9-1 / D0 / PC5",DIO7:"CN9-2 / D1 / PC4",G0:"CN6-6 / GND",U1:"CN9-1 / D0 / PC5",U2:"CN9-2 / D1 / PC4",T1:"CN9-6 / D5 / PB4",T2:"D5 分岐 / 帰還",T3:"D5 分岐 / 観測",I1:"CN5-9 / D14 / PB9",I2:"CN5-10 / D15 / PB8"};
 const get=id=>document.getElementById(id);
@@ -161,6 +163,13 @@ cases.forEach(([id,title])=>test.add(new Option(titleFor(id,title),id)));
 test.value="09";
 const source=get("source"),monitor=get("monitor");
 const spiFault="11 / 12";
+// Rig and target templates, as listed in docs/instruments.md.
+const rigs={"01":"ad3","02":"ad3","03":"ad3","04":"pico","05":"pico","06":"pico","07":"pico","09":"ad3_pico","10":"pico_faults","13 / 14":"pico_faults","16":"ad3_pwm","17":"pico_io","18":"pico_io","19 / 20":"pico","GPIO":"pico_io"};
+const targets={"16":"pwm","17":"pico_io","18":"pico_io","GPIO":"pico_io"};
+function setup(id,source){
+ const rig={"04AD3":"ad3","07AD3":"ad3","09Logic 8":"logic8_pico","16Logic 8":"logic8_pwm"}[id+source]||rigs[id];
+ return rig?"　／　設定 "+rig+".json"+(targets[id]?" ＋ --dut "+targets[id]+".json":""):"";
+}
 function choose(){
  const options=["01","02","03"].includes(test.value)?["通常","BNC"]:{[spiFault]:["1セット","2セット"],GPIO:["P","Q","T","X"],"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
  source.replaceChildren(...options.map(k=>new Option(k,k)));
@@ -186,7 +195,7 @@ function draw(){
  board.disabled=solo;
  const st=!solo&&board.selectedIndex===0;
  const alt={...({"01":{W1:"AD3 直結 CH1+",G8:"AD3 直結 CH1−"},"02":{W1:"DIO0"},"03":{W1:"AD3 直結 CH1+",G8:"AD3 直結 CH1−"},
-                 "07":ad?{DIO4:"DIO5 / MISO"}:{S3:"S4 / MISO"},"17":{X1:"X2 + M1"}}[id]||{})};
+                 "07":ad?{DIO4:"DIO5 / MISO"}:{S3:"S4 / MISO"},"17":{X1:"X2 + M1"},"19 / 20":{U1:"U2（GP1）",T1:"T2（GP11）"}}[id]||{})};
  if(bnc)Object.assign(alt,{COAX:"CH1 BNC",DIO0:"W1 BNC 中心",G9:"W1 BNC 外皮"});
  if(group){
   alt[active[0]]=st?"CN6-6 / GND":"GND";
@@ -205,6 +214,7 @@ function draw(){
   route.textContent=(dual?"1号機 UART、2号機 SPI。両方の GND を DUT へ ／ pico_dual_spi.json":"1セット ／ pico_faults.json")+" ／ JP-M 開放";
   if(dual&&watch)route.textContent+=" ／ 観測は2号機";
  }
+ route.textContent+=setup(id,source.value);
  route.textContent+=watch?"　／　J4B・JP-L 左3本を接続（D4 CS・D5 SCK・D6 MOSI）。D7 開放。":"　／　JP-L 開放";
  const roles=direct?{COAX:["W1", "→", "BNC"]}:{};
  if(id===spiFault){
@@ -221,7 +231,7 @@ function draw(){
  if(id==="16"){
   roles.P1=["PWM H","←",ad?"DIO2":"D2"];roles.P2=["PWM L","←",ad?"DIO3":"D3"];
  }
- const ends={"01":[],"02":["DIO0"],"03":[],"07":ad?["DIO5"]:["S4"],"17":["X2","M1"],"18":["X2"]};
+ const ends={"01":[],"02":["DIO0"],"03":[],"07":ad?["DIO5"]:["S4"],"17":["X2","M1"],"18":["X2"],"19 / 20":["U2","T2"]};
  const marked=new Set(bnc?active:[...active,...(ends[id]||[])]);
  for(const [k,p] of Object.entries(pins)){
   p.line.classList.toggle("active",marked.has(k));

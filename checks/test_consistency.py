@@ -34,6 +34,32 @@ def test_docs_local_links():
                 )
 
 
+def test_html_links():
+    """Pages may be saved alone, so they use absolute links to this repository."""
+    base = "https://github.com/pekopekojun/mcu-test-bench/blob/main/"
+    for page in [*(ROOT / "docs").glob("*.html"), *(ROOT / "hardware").glob("*.html")]:
+        for link in re.findall(r'<a href="([^"]+)"', page.read_text(encoding="utf8")):
+            assert "://" in link, (page, link)
+            if link.startswith(base):
+                path, _, anchor = link.removeprefix(base).partition("#")
+                target = ROOT / path
+                assert target.exists(), (page, link)
+                if anchor:
+                    text = target.read_text(encoding="utf8")
+                    assert f'id="{anchor}"' in text, (page, link)
+
+
+def test_wiring_card_lists_every_tp():
+    page = (ROOT / "hardware/wiring.html").read_text(encoding="utf8")
+    block = page.split("const cases=[", 1)[1].split("];", 1)[0]
+    listed = set()
+    for name in re.findall(r'^ ?\["([\d /]+)"', block, re.M):
+        listed.update(f"TP{int(number):02}" for number in name.split("/"))
+    cases = json.loads((ROOT / "docs/tp_catalog.json").read_text(encoding="utf8"))
+    every = {re.match(r"TP\d+", case["id"])[0] for case in cases["cases"]}
+    assert listed == every - {"TP08", "TP15"}  # power supply and SWD
+
+
 def test_status_lists_every_tp():
     status = (ROOT / "docs/status.md").read_text(encoding="utf8")
     listed = re.findall(r"^\| (TP\d+) \|", status, re.M)

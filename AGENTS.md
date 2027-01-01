@@ -9,6 +9,7 @@ Cortex-M0～M33 の実機統合テスト環境です。Python 3.12 / pytest、�
 | 測定器ドライバを追加する | [ドライバの追加](docs/instruments.md#drivers) |
 | 配線を扱う ／ 基板を設計する | [治具の使い方](hardware/README.md) ／ [治具の設計](hardware/design.md) |
 | DUT 側の処理を書く | [DUT の接続と診断コマンド](docs/dut_setup.md) |
+| `mtb/gui.py` の画面を変更する | [画像の更新](docs/gui.md#capture) |
 | `pico/main.py` を変更する | [版管理と更新手順](docs/pico_maintenance.md#update) |
 | どこまで実機で確認済みか | [確認状況](docs/status.md) |
 | 残っている課題を選ぶ | [GitHub Issues](https://github.com/pekopekojun/mcu-test-bench/issues) |
