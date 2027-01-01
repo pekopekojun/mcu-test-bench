@@ -1,9 +1,10 @@
 from contextlib import ExitStack
+from pathlib import Path
 from time import monotonic, sleep
 
 import pytest
 
-from mtb.manual import Session
+from mtb.manual import InputError, Session, load_profile
 
 
 def test_cleanup_after_failed_stop():
@@ -22,6 +23,32 @@ def test_cleanup_after_failed_stop():
         s.close()
     assert events == ["power", "awg", "disconnect"]
     assert not s.outputs
+
+
+def test_input_error_keeps_connection_and_output():
+    s = Session()
+    root = Path(__file__).resolve().parents[1]
+    s.open(load_profile(root / "profiles/sim.json", False), False, lambda event: None)
+    try:
+        s.run("square", ["16000", "25", "0", "3.3"])
+        for op, values in [
+            ("dc", ["1,65"]),
+            ("dc", ["nan"]),
+            ("square", ["16000", "25", "3", "1"]),
+            ("supply", ["5", "0.1"]),
+            ("logic", ["0,0"]),
+            ("logic", ["0.5"]),
+            ("adc", ["21"]),
+            ("gpio", ["26"]),
+            ("uart", [""]),
+            ("spi", ["A"]),
+        ]:
+            with pytest.raises(InputError):
+                s.parse(op, values)
+        assert s.lab is not None and "awg" in s.outputs
+        assert s.run("spi", ["A5 5A"]) == "A5 5A"
+    finally:
+        s.close()
 
 
 def test_gui_simulation(monkeypatch, tmp_path):
@@ -53,6 +80,12 @@ def test_gui_simulation(monkeypatch, tmp_path):
             assert w.connected, w.log.toPlainText()
             if key in ("scope", "logic"):
                 w.save.click()
+        w.action.setCurrentIndex(w.action.findData("spi"))
+        w.inputs[0].setText("XYZ")
+        w.execute.click()
+        assert not w.busy and w.connected and set(w.active) == {"awg", "power"}
+        assert "入力エラー" in w.result.text()
+        w.action.setCurrentIndex(w.action.findData("supply"))
         for ext in ("png", "csv"):
             assert (
                 len(list((tmp_path / "artifacts/gui/simulation").rglob("*." + ext)))

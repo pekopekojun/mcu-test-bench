@@ -44,6 +44,17 @@ python -m mtb.identify --pico COM7
 | `uid` | [機器設定](rig.md#pico)の `devices.bridge.uid` に転記。`port` にも同じ COM 番号を指定 |
 | `target_i2c` | I²C 試験には `True` が必要。`False` なら `roles` から `i2c_device` を削除し、I²C 試験を除外 |
 
+<a id="e9"></a>
+### Pico 2 のチップ版（RP2350 A2 のエラッタ E9）
+
+初期版 A2 は、入力に設定した端子の電圧が Low と High の中間にあると最大約 120 µA の漏れ電流が流れる。弱いプルダウンでは約 2 V で止まり、Low にならないことがある。**A4 で修正済み。** チップ上面の刻印で版を確認し、新規購入は A4 を選ぶ。[Raspberry Pi の説明](https://www.raspberrypi.com/news/rp2350-a4/)
+
+| A2 を使う場合 | 対処 |
+|---|---|
+| アイドル Low を外付け抵抗で保つ線（GP11 の帰還、DUT のタイマ入力など） | 8.2 kΩ 以下でプルダウンする。Pico の内蔵プルダウンに頼らない |
+| 終了後や hiz で入力に戻した線 | DUT 側のプルダウンも 8.2 kΩ 以下か確認し、実電圧を測る |
+| 未接続の入力 | 読み値を「断線なし」の根拠にしない |
+
 ### PIO の割当（実装を確認するとき）
 
 | PIO | SM（通し番号） | 用途 |

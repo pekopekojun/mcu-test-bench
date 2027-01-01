@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
 
 from bench import RigError
 
-from .manual import Session, load_profile
+from .manual import InputError, Session, load_profile
 from .signals import Traces
 from .wave import Wave
 
@@ -279,6 +279,12 @@ class Window(QWidget):
     def run(self):
         op = self.action.currentData()
         values = [w.text().strip() for w in self.inputs]
+        try:
+            self.session.parse(op, values)
+        except InputError as e:
+            self.result.setText(f"入力エラー  /  {e}")
+            self.note(f"入力エラー   {e}   （接続と出力はそのままです）")
+            return
         msg = (
             ACTIONS[op][0]
             + "   "

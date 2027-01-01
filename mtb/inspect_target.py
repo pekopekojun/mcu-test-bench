@@ -79,31 +79,66 @@ def member(elf, name, base, size):
 
 
 def register(path, name):
+    """Resolve PERIPHERAL.REGISTER, following peripheral-level derivedFrom."""
     if not path:
         raise RigError("Configure a local svd file")
+    if name.count(".") != 1:
+        raise RigError(f"Expected PERIPHERAL.REGISTER: {name}")
     p, r = name.split(".")
     root = ElementTree.parse(path).getroot()
     for node in root.iter():
         node.tag = node.tag.split("}")[-1]
-    (dev,) = [
-        e for e in root.findall("peripherals/peripheral") if e.findtext("name") == p
-    ]
-    (reg,) = [e for e in dev.findall("registers/register") if e.findtext("name") == r]
+
+    def only(nodes, label):
+        if len(nodes) != 1:
+            raise RigError(f"Missing or ambiguous in SVD: {label}")
+        return nodes[0]
+
+    def peripheral(wanted):
+        return only(
+            [
+                e
+                for e in root.findall("peripherals/peripheral")
+                if e.findtext("name") == wanted
+            ],
+            wanted,
+        )
+
+    # Most derived first. Each level overrides what it inherits.
+    chain, seen = [peripheral(p)], {p}
+    while "derivedFrom" in chain[-1].attrib:
+        parent = chain[-1].attrib["derivedFrom"]
+        if parent in seen:
+            raise RigError(f"Circular derivedFrom in SVD: {parent}")
+        seen.add(parent)
+        chain.append(peripheral(parent))
+    found = []
+    for dev in chain:
+        found = [e for e in dev.findall("registers/register") if e.findtext("name") == r]
+        if found:
+            break
+    reg = only(found, name)
     if (
-        any("derivedFrom" in e.attrib or e.find("dim") is not None for e in (dev, reg))
+        any(e.find("dim") is not None for e in (*chain, reg))
+        or "derivedFrom" in reg.attrib
         or reg.find("readAction") is not None
         or reg.find(".//field/readAction") is not None
     ):
         raise RigError("Unsupported register layout or read side effects")
-    if reg.findtext("access", dev.findtext("access", root.findtext("access"))) in (
-        "write-only",
-        "writeOnce",
-    ):
+
+    def inherited(tag, default=None):
+        for node in (reg, *chain, root):
+            value = node.findtext(tag)
+            if value is not None:
+                return value
+        return default
+
+    if inherited("access") in ("write-only", "writeOnce"):
         raise RigError("Write-only register")
-    width = reg.findtext("size", dev.findtext("size", root.findtext("size", "32")))
-    return int(dev.findtext("baseAddress"), 0) + int(
-        reg.findtext("addressOffset"), 0
-    ), int(width, 0)
+    base, offset = chain[0].findtext("baseAddress"), reg.findtext("addressOffset")
+    if base is None or offset is None:
+        raise RigError(f"Missing address in SVD: {name}")
+    return int(base, 0) + int(offset, 0), int(inherited("size", "32"), 0)
 
 
 class Inspection:

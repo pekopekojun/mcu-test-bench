@@ -138,6 +138,7 @@ TP16 の設定例は 950～1050 ns、サンプル間隔 50 ns 以下。両方向
 |---|---|---|
 | 試験全体の合否 | `report.xlsx` / `report.html` | 分類3列、操作と判定、[要求対応・連続試験](advanced.md)、波形、未実行の判定、後処理エラー |
 | 実行時の条件 | `case.json` | 実行時点のケース仕様。[全 TP の仕様生成](tp_authoring.md) |
+| 使ったソフトの版 | `environment.json` | コミットと未コミット変更の有無、Python・OS・ライブラリの版、PC 上の `pico/main.py` と設定した ELF の SHA-256。レポートの「実行環境」にも表示。**Pico や DUT で実際に動いている版の証明ではない** |
 | 期待値との差 | `checks.json` | 判定ごとの条件・実測値・合否 |
 | 失敗原因 | `failure.json` | 失敗理由、取得できた診断値、取得できなかった項目の `errors` |
 | 失敗直前の波形 | `failure_scope` / `failure_logic`（PNG・CSV） | 試験本体が失敗した場合に、直近の取得波形を保存。再測定はしない |
