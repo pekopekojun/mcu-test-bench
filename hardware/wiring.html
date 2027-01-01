@@ -53,6 +53,10 @@ table{min-width:0}td,th{padding:3px 5px}
 .ports .line,.ports .ground{display:block;text-align:center;padding:3px 0;white-space:pre-line;line-height:1.65;height:auto;font-size:12px}
 .ports .line span:not(:first-child),.ports em{display:none}
 .ports i{display:block;font-size:12px}
+#ad3 .bank:nth-child(2){grid-template-columns:repeat(4,1fr)}
+#ad3 .bank:nth-child(2) .line{padding:0 2px;font-size:11px;grid-template-columns:auto auto}
+#ad3 .bank:nth-child(2) em{display:none}
+@media print{#ad3 .line{height:16px}td,th{padding:2px 4px}}
 </style>
 <header><h1>手配線カード　<span style="font-size:.7em">Cortex-M HIL</span></h1><small>構想案　／　3.3 V 信号専用　／　給電を止めて配線</small></header>
 <nav>
@@ -71,7 +75,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <colgroup><col style="width:7%"><col style="width:20%"><col style="width:32%"><col style="width:14%"><col style="width:27%"></colgroup>
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
-<footer>手配線専用（J6 未使用）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　GND は共通。オシロは AD3 から別配線。SPI は DUT スレーブ時の方向。<br>
+<footer>手配線基板（J1＋J6）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　GND は共通。オシロは AD3 から別配線。SPI は DUT スレーブ時の方向。<br>
 試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
 <script>
 const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
@@ -122,7 +126,7 @@ function terminal(area,id,name,arrow,pin,ad3=false){
  const role=ad3?null:add(line,"span",name);
  const label=add(line,"i",pin);
  add(line,"em");
- pins[id]={name,pin:ad3?"J5":pin,line,label,direction,role,arrow};
+ pins[id]={name,pin:ad3?"J6":pin,line,label,direction,role,arrow};
 }
 [0,2,3,7].forEach(idx=>{
  const [group,title,color,ports]=groups[idx];
@@ -133,7 +137,7 @@ function terminal(area,id,name,arrow,pin,ad3=false){
 function bank(title,color,gnd,ids){
  heading(get("ad3"),title,color,gnd);
  const area=add(get("ad3"),"div","","bank");
- for(const id of ids)terminal(area,id,id.startsWith("W")?"出力":"DIO","","",true);
+ for(const id of ids)terminal(area,id,id.startsWith("W")?"出力":id.startsWith("DIO")?"DIO":"Logic 8","","",true);
 }
 const strip=add(get("panel"),"div","","group strip");
 heading(strip,"GPIO　／　1 × 16　　左端が 1 番","#8de7cb");
@@ -144,7 +148,8 @@ for(const idx of [4,5,1,6]){
  pins[id]={name:"GND",pin:"共通",line:add(row,"div",id+"\nGND","ground")};
  ports.forEach(([name,arrow,pin],i)=>terminal(row,group+(i+1),name,arrow,pin));
 }
-bank("J5 AD3 / AWG","#ffca74",8,["W1","W2"]);
+bank("Logic 8","#dac1ff",10,Array.from({length:8},(_,i)=>"D"+i));
+bank("AD3 / AWG","#ffca74",8,["W1","W2"]);
 bank("DIGITAL","#97cef7",9,Array.from({length:16},(_,i)=>"DIO"+(i%2*8+Math.floor(i/2))));
 const titleFor=(id,title)=>(id==="GPIO"?id:"TP"+id)+"　"+title;
 cases.forEach(([id,title])=>test.add(new Option(titleFor(id,title),id)));
@@ -181,7 +186,7 @@ function draw(){
  }
  const jump=id==="09"?"T3":id==="16"?"P1・P2":"";
  const path=jump?(ad?"J5 AD3":"J4A Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico A");
- get("route").textContent=(id==="09"?"Pico A ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4A）")+"へ。他は開放。":"全て開放。")+(ad&&jump?"　DIO の観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
+ get("route").textContent=(id==="09"?"Pico A ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4A）")+"へ。他は開放。":"全て開放。")+(jump?"　観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
  if(group){
   const selector={P:"JP-M の P1・P2 を右（A）",T:"T1・T2 は JP-T を A、T3 は JP-M を右（A）",Q:"JP-Q を A",X:"JP-X を A"};
   get("route").textContent="Pico A　／　"+selector[group]+"。未使用の JP-M は開放。";
@@ -219,10 +224,11 @@ function draw(){
    const [name,arrow,pin]=roles[k]||[p.name,p.arrow,p.pin];
    p.role.textContent=name;p.direction.textContent=arrow;p.label.textContent=pin;
   }
-  if(k.startsWith("DIO"))p.label.textContent="";
+  if(k.startsWith("D"))p.label.textContent="";
  }
- if(ad&&jump){
-  for(const i of id==="09"?[1]:[2,3])pins["DIO"+i].label.textContent="JP";
+ if(watch)for(const i of [4,5,6])pins["D"+i].label.textContent="JP";
+ if(jump){
+  for(const i of id==="09"?[1]:[2,3])pins[(ad?"DIO":"D")+i].label.textContent="JP";
  }
  const custom=get("custom");
  custom.hidden=solo||st;
