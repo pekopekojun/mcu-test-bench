@@ -273,4 +273,4 @@
 <circle cx="12.7" cy="19.812" r=".73" fill="#92abb6"/>
 <text transform="translate(11.43 17.912000000000003) rotate(0)" fill="white" font-size="1.7">J7</text>
 </g>
-<text transform="translate(62 121) rotate(0)" fill="#123744" font-size="2.25">Cyan = 0R    /    Grey = DNP    /    Orange = SCK    /    J1, J6 on back</text></g></svg>
+<text transform="translate(62 121) rotate(0)" fill="#123744" font-size="2.25">Cyan = SMT    /    Grey = DNP    /    Orange = SCK    /    J1, J6 on back</text></g></svg>

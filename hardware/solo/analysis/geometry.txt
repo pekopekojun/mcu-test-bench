@@ -1,0 +1,17 @@
+base SCK mm 38.655 D5 mm 115.142
+Nearest GND via to JP-L pin 4 mm 1.368
+D5 vs D4 parallel mm at gap <0.4 mm 4.336
+D5 vs D6 parallel mm at gap <0.4 mm 15.72
+D5 vs S2 parallel mm at gap <0.4 mm 0
+D5 vs M1 parallel mm at gap <0.4 mm 0
+D5 vs M2 parallel mm at gap <0.4 mm 0
+D5 vs M3 parallel mm at gap <0.4 mm 0
+D4 vs D0 parallel mm at gap <0.4 mm 8.98
+D6 vs D7 parallel mm at gap <0.4 mm 15.584
+D6 vs X1 parallel mm at gap <0.4 mm 8.919
+panel SCK mm 15.795 D5 mm 9.391
+gap mm 0.21 C11 and |C12| pF/m [107.227   4.711]
+gap mm 0.36 C11 and |C12| pF/m [106.946   1.886]
+gap mm 0.72 C11 and |C12| pF/m [106.906   0.597]
+gap mm 0.93 C11 and |C12| pF/m [106.905   0.39 ]
+gap mm 1.12 C11 and |C12| pF/m [106.905   0.28 ]

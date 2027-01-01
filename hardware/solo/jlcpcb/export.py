@@ -52,7 +52,7 @@ def export(name, tmp):
         writer = csv.writer(f,lineterminator='\n')
         writer.writerow(['Designator','Mid X','Mid Y','Layer','Rotation'])
         for r in parts:
-            assert r['Val']=='0R' and r['Side']=='top' and float(r['Rot'])==0
+            assert r['Val']==('33R' if r['Ref'] in REFS[:3] else '0R') and r['Side']=='top' and float(r['Rot'])==0
             pair = [p for p in pads if p['Ref']==r['Ref']]
             assert len(pair)==2 and pair[0]['Y_mm']==pair[1]['Y_mm']
             x,y = float(r['PosX']),float(r['PosY'])
@@ -62,7 +62,8 @@ def export(name, tmp):
     with (tmp/'base_BOM.csv').open('w',newline='') as f:
         writer = csv.writer(f,lineterminator='\n')
         writer.writerow(['Comment','Designator','Footprint','LCSC Part #','Manufacturer Part Number'])
-        writer.writerow(['0R',','.join(REFS),'0603','C21189','0603WAF0000T5E'])
+        writer.writerow(['33R',','.join(REFS[:3]),'0603','C23140','0603WAF330JT5E'])
+        writer.writerow(['0R',','.join(REFS[3:]),'0603','C21189','0603WAF0000T5E'])
 
 if __name__=='__main__':
     if not __debug__:

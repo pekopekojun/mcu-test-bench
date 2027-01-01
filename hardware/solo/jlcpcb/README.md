@@ -4,18 +4,19 @@
 
 | 品目 | PCB | 実装ファイル | 発注時の確認 |
 |---|---|---|---|
-| MTB BASE 99 × 99 mm | base_Gerber.zip | base_BOM.csv と base_CPL.csv | Economic PCBA、Top のみ。1品種22点 |
+| MTB BASE 99 × 99 mm | base_Gerber.zip | base_BOM.csv と base_CPL.csv | Economic PCBA、Top のみ。2品種22点 |
 | MTB BREAKOUT 99 × 50 mm | panel_Gerber.zip | なし | PCB Only |
 
 両方とも四隅は R3 mm。FR-4、4層、1.6 mm。表裏は信号、内層は両方とも GND。積層は JLC04161H-3313 を候補にし、注文画面で選択可否・価格を確認する。インピーダンス保証は設定していない。
 
 ## 実装内訳（1枚あたり）
 
-[0 Ω 0603 / 1608、C21189](https://jlcpcb.com/partdetail/C21189) を共通化。初期値は導通用。波形確認後に必要な信号だけ抵抗値を変更する。抵抗は Pico 側に置いたため、DUT が送信する信号の送端終端にはならない。
+0603（1608）で [33 Ω C23140](https://jlcpcb.com/partdetail/C23140) を3個、[0 Ω C21189](https://jlcpcb.com/partdetail/C21189) を19個。Pico 2 がマスターの場合の試作値。DUT から送信する線の送端終端にはならない。[解析と実機確認](../analysis/README.md)
 
 | 参照番号 | 信号（番号順） | 初期状態 |
 |---|---|---|
-| R1～R4 | CS、SCK、MOSI、MISO | 0 Ω |
+| R1～R3 | CS、SCK、MOSI | 33 Ω × 3 |
+| R4 | MISO | 0 Ω |
 | R5～R7 | U1、U2、U3 | 0 Ω |
 | R8～R12 | T1、T2、T3、P1、P2 | 0 Ω |
 | R13～R19 | Q1～Q4、X1～X3 | 0 Ω |
