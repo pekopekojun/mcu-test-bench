@@ -3,7 +3,7 @@
 import math
 from contextlib import contextmanager
 
-from bench import RigError
+from .bench import RigError
 
 
 def bounded(value, low, high):

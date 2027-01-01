@@ -1,6 +1,6 @@
 """Pico USB operations. Pin numbers are GP numbers, not header positions."""
 
-from bench import RigError
+from .bench import RigError
 
 from .sources import bounded, integer
 

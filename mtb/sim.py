@@ -4,7 +4,7 @@ from contextlib import contextmanager
 
 import numpy as np
 
-from bench import RigError
+from .bench import RigError
 
 from .bridge import simulated_bridge
 from .debug import Debug, SimCore

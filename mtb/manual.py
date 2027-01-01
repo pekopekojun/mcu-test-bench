@@ -4,7 +4,8 @@ import json
 from contextlib import ExitStack
 from pathlib import Path
 
-from bench import RigError
+from .limits import valid_spi, valid_uart, MAX_SPI_BYTES, MAX_UART_CHARS
+from .bench import RigError
 
 from . import connect
 from .pico_io import ANALOG, DIGITAL
@@ -24,9 +25,13 @@ def number(text, label, low, high, kind=float):
     try:
         value = kind(text)
     except ValueError:
-        raise InputError(f"{label}: 数値を確認してください（入力値 {text!r}）") from None
+        raise InputError(
+            f"{label}: 数値を確認してください（入力値 {text!r}）"
+        ) from None
     if not low <= value <= high:  # also rejects nan
-        raise InputError(f"{label}: {low:g}～{high:g} で指定してください（入力値 {text}）")
+        raise InputError(
+            f"{label}: {low:g}～{high:g} で指定してください（入力値 {text}）"
+        )
     return value
 
 
@@ -95,20 +100,28 @@ class Session:
             pin = number(values[0], "GP 番号", 0, 28, int)
             allowed = ANALOG if op == "adc" else DIGITAL
             if pin not in allowed:
-                raise InputError(f"GP 番号: {', '.join(map(str, allowed))} から選択してください")
+                raise InputError(
+                    f"GP 番号: {', '.join(map(str, allowed))} から選択してください"
+                )
             return [pin]
         if op == "uart":
             text = values[0]
-            if not (text.isascii() and text.isprintable() and 1 <= len(text) <= 64):
-                raise InputError("コマンド: 表示可能な ASCII 文字を1～64文字で入力してください")
+            if not valid_uart(text):
+                raise InputError(
+                    f"コマンド: 表示可能な ASCII 文字を1～{MAX_UART_CHARS}文字で入力してください"
+                )
             return [text]
         if op == "spi":
             try:
                 data = bytes.fromhex(values[0])
             except ValueError:
-                raise InputError("送信データ: 16進数で入力してください。例 A5 5A") from None
-            if not 1 <= len(data) <= 64:
-                raise InputError("送信データ: 1～64バイトで入力してください")
+                raise InputError(
+                    "送信データ: 16進数で入力してください。例 A5 5A"
+                ) from None
+            if not valid_spi(data):
+                raise InputError(
+                    f"送信データ: 1～{MAX_SPI_BYTES}バイトで入力してください"
+                )
             return [data]
         return list(values)
 
@@ -124,9 +137,7 @@ class Session:
             if role in self.outputs:
                 raise RigError("設定変更前に出力を OFF にしてください")
             if op == "supply":
-                ctx = lab.power.supply(
-                    voltage_v=values[0], current_limit_a=values[1]
-                )
+                ctx = lab.power.supply(voltage_v=values[0], current_limit_a=values[1])
             elif op == "square":
                 hz, duty, low, high = values
                 ctx = lab.awg.square(

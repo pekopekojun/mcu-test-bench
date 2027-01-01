@@ -5,7 +5,7 @@ import time
 from contextlib import contextmanager
 from xml.etree import ElementTree
 
-from bench import RigError
+from .bench import RigError
 
 from .sources import integer
 
@@ -114,7 +114,9 @@ def register(path, name):
         chain.append(peripheral(parent))
     found = []
     for dev in chain:
-        found = [e for e in dev.findall("registers/register") if e.findtext("name") == r]
+        found = [
+            e for e in dev.findall("registers/register") if e.findtext("name") == r
+        ]
         if found:
             break
     reg = only(found, name)

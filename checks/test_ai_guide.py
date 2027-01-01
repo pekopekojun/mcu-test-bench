@@ -65,7 +65,9 @@ def test_template_and_hardware_only_run_in_simulation(tmp_path):
         source("    import time\n" + CHECK),
         source(CHECK + "    return\n"),
         source(mark='@pytest.mark.parametrize("a", [1], ids=["x"])\n', args="lab, a"),
-        source(mark='@pytest.mark.parametrize("a", [pytest.param(1)])\n', args="lab, a"),
+        source(
+            mark='@pytest.mark.parametrize("a", [pytest.param(1)])\n', args="lab, a"
+        ),
         source(mark='@pytest.mark.skip(reason="x")\n'),
         source(
             '    tp.expect_range(actual=1, minimum=0, maximum=LIMIT, description="x")\n'

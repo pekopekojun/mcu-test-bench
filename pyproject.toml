@@ -1,0 +1,7 @@
+[tool.ruff]
+required-version = "==0.11.12"
+target-version = "py312"
+extend-exclude = ["pico/main.py"]
+
+[tool.ruff.lint]
+select = ["F"]

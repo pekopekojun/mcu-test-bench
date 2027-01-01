@@ -6,7 +6,7 @@ from contextlib import closing, contextmanager
 
 import numpy as np
 
-from bench import RigError
+from .bench import RigError
 
 from .sources import Supply, integer
 from .wave import Wave

@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from bench import RigError
+from .bench import RigError
 from .sources import integer
 from .wave import Wave
 

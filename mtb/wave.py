@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from bench import RigError
+from .bench import RigError
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ from pathlib import Path
 from threading import Lock
 from zipfile import ZipFile
 
-from bench import RigError
+from .bench import RigError
 
 _registry = Lock()
 
