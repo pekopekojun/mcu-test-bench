@@ -1,0 +1,339 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="1250" viewBox="0 0 125 125"><rect width="125" height="125" fill="#eef4f6"/><g font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle">
+<text transform="translate(62 6) rotate(0)" fill="#123744" font-size="3.6">HIL   /   99 mm     +     SPI routing study</text>
+<g transform="translate(13 11)">
+<rect x="0" y="0" width="99" height="99" rx="0.8" fill="#07564e"/>
+<text transform="translate(-5 26) rotate(-90)" fill="#173d4b" font-size="2.4">BASE   /   99 x 99</text>
+<rect x="32.248" y="0.498" width="20.34" height="50.82" rx="0.8" fill="#061e2d"/>
+<circle cx="33.528" cy="1.778" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="4.318" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="6.858" r=".73" fill="#92abb6"/>
+<circle cx="33.528" cy="9.398" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="11.938" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="14.478" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="17.018" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="19.558" r=".73" fill="#92abb6"/>
+<circle cx="33.528" cy="22.098" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="24.638" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="27.178" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="29.718" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="32.258" r=".73" fill="#92abb6"/>
+<circle cx="33.528" cy="34.798" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="37.338" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="39.878" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="42.418" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="44.958" r=".73" fill="#92abb6"/>
+<circle cx="33.528" cy="47.498" r=".73" fill="#ffda86"/>
+<circle cx="33.528" cy="50.038" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="50.038" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="47.498" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="44.958" r=".73" fill="#92abb6"/>
+<circle cx="51.308" cy="42.418" r=".73" fill="#ff9770"/>
+<circle cx="51.308" cy="39.878" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="37.338" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="34.798" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="32.258" r=".73" fill="#92abb6"/>
+<circle cx="51.308" cy="29.718" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="27.178" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="24.638" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="22.098" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="19.558" r=".73" fill="#92abb6"/>
+<circle cx="51.308" cy="17.018" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="14.478" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="11.938" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="9.398" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="6.858" r=".73" fill="#92abb6"/>
+<circle cx="51.308" cy="4.318" r=".73" fill="#ffda86"/>
+<circle cx="51.308" cy="1.778" r=".73" fill="#ffda86"/>
+<text transform="translate(42.418 25) rotate(0)" fill="white" font-size="2.5">PICO A</text>
+<text transform="translate(42.418 6) rotate(0)" fill="white" font-size="2">USB</text>
+<rect x="8.372" y="0.498" width="20.34" height="50.82" rx="0.8" fill="#061e2d"/>
+<circle cx="9.652" cy="1.778" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="4.318" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="6.858" r=".73" fill="#92abb6"/>
+<circle cx="9.652" cy="9.398" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="11.938" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="14.478" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="17.018" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="19.558" r=".73" fill="#92abb6"/>
+<circle cx="9.652" cy="22.098" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="24.638" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="27.178" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="29.718" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="32.258" r=".73" fill="#92abb6"/>
+<circle cx="9.652" cy="34.798" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="37.338" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="39.878" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="42.418" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="44.958" r=".73" fill="#92abb6"/>
+<circle cx="9.652" cy="47.498" r=".73" fill="#ffda86"/>
+<circle cx="9.652" cy="50.038" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="50.038" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="47.498" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="44.958" r=".73" fill="#92abb6"/>
+<circle cx="27.432" cy="42.418" r=".73" fill="#ff9770"/>
+<circle cx="27.432" cy="39.878" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="37.338" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="34.798" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="32.258" r=".73" fill="#92abb6"/>
+<circle cx="27.432" cy="29.718" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="27.178" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="24.638" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="22.098" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="19.558" r=".73" fill="#92abb6"/>
+<circle cx="27.432" cy="17.018" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="14.478" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="11.938" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="9.398" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="6.858" r=".73" fill="#92abb6"/>
+<circle cx="27.432" cy="4.318" r=".73" fill="#ffda86"/>
+<circle cx="27.432" cy="1.778" r=".73" fill="#ffda86"/>
+<text transform="translate(18.541999999999998 25) rotate(0)" fill="white" font-size="2.5">PICO B</text>
+<text transform="translate(18.541999999999998 6) rotate(0)" fill="white" font-size="2">USB</text>
+<rect x="56.885999999999996" y="4.053999999999999" width="10.180000000000005" height="5.1" rx="0.8" fill="#061e2d"/>
+<circle cx="58.166" cy="5.334" r=".73" fill="#ffda86"/>
+<circle cx="58.166" cy="7.874" r=".73" fill="#92abb6"/>
+<circle cx="60.706" cy="5.334" r=".73" fill="#ffda86"/>
+<circle cx="60.706" cy="7.874" r=".73" fill="#92abb6"/>
+<circle cx="63.246" cy="5.334" r=".73" fill="#ffda86"/>
+<circle cx="63.246" cy="7.874" r=".73" fill="#92abb6"/>
+<circle cx="65.786" cy="5.334" r=".73" fill="#ffda86"/>
+<circle cx="65.786" cy="7.874" r=".73" fill="#92abb6"/>
+<text transform="translate(61.976 3.4339999999999997) rotate(0)" fill="white" font-size="1.7">J4A</text>
+<rect x="72.888" y="4.053999999999999" width="10.17999999999999" height="5.1" rx="0.8" fill="#061e2d"/>
+<circle cx="74.168" cy="5.334" r=".73" fill="#ffda86"/>
+<circle cx="74.168" cy="7.874" r=".73" fill="#92abb6"/>
+<circle cx="76.708" cy="5.334" r=".73" fill="#ffda86"/>
+<circle cx="76.708" cy="7.874" r=".73" fill="#92abb6"/>
+<circle cx="79.248" cy="5.334" r=".73" fill="#ffda86"/>
+<circle cx="79.248" cy="7.874" r=".73" fill="#92abb6"/>
+<circle cx="81.788" cy="5.334" r=".73" fill="#ffda86"/>
+<circle cx="81.788" cy="7.874" r=".73" fill="#92abb6"/>
+<text transform="translate(77.97800000000001 3.4339999999999997) rotate(0)" fill="white" font-size="1.7">J4B</text>
+<rect x="89.906" y="6.848" width="5.0999999999999925" height="38.120000000000005" rx="0.8" fill="#061e2d"/>
+<circle cx="93.726" cy="8.128" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="8.128" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="10.668" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="10.668" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="13.208" r=".73" fill="#92abb6"/>
+<circle cx="91.186" cy="13.208" r=".73" fill="#92abb6"/>
+<circle cx="93.726" cy="15.748" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="15.748" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="18.288" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="18.288" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="20.828" r=".73" fill="#92abb6"/>
+<circle cx="91.186" cy="20.828" r=".73" fill="#92abb6"/>
+<circle cx="93.726" cy="23.368" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="23.368" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="25.908" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="25.908" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="28.448" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="28.448" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="30.988" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="30.988" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="33.528" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="33.528" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="36.068" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="36.068" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="38.608" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="38.608" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="41.148" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="41.148" r=".73" fill="#ffda86"/>
+<circle cx="93.726" cy="43.688" r=".73" fill="#ffda86"/>
+<circle cx="91.186" cy="43.688" r=".73" fill="#ffda86"/>
+<text transform="translate(88 26) rotate(-90)" fill="white" font-size="2">J5   AD3</text>
+<rect x="2.784" y="24.881999999999998" width="2.56" height="10.179999999999998" rx="0.8" fill="#061e2d"/>
+<circle cx="4.064" cy="26.162" r=".73" fill="#92abb6"/>
+<circle cx="4.064" cy="33.782" r=".73" fill="#92abb6"/>
+<text transform="translate(1.6 30) rotate(-90)" fill="white" font-size="1.5">SG1</text>
+<rect x="54.854" y="33.518" width="10.179999999999998" height="5.1" rx="0.8" fill="#061e2d"/>
+<circle cx="56.134" cy="34.798" r=".73" fill="#ffda86"/>
+<circle cx="56.134" cy="37.338" r=".73" fill="#ffda86"/>
+<circle cx="58.674" cy="34.798" r=".73" fill="#ffda86"/>
+<circle cx="58.674" cy="37.338" r=".73" fill="#ff9770"/>
+<circle cx="61.214" cy="34.798" r=".73" fill="#ffda86"/>
+<circle cx="61.214" cy="37.338" r=".73" fill="#ffda86"/>
+<circle cx="63.754" cy="34.798" r=".73" fill="#ffda86"/>
+<circle cx="63.754" cy="37.338" r=".73" fill="#ffda86"/>
+<text transform="translate(59.944 32.898) rotate(0)" fill="white" font-size="1.7">JPL</text>
+<rect x="55.108" y="24.119999999999997" width="7.640000000000006" height="7.640000000000002" rx="0.8" fill="#061e2d"/>
+<circle cx="56.388" cy="25.4" r=".73" fill="#ffda86"/>
+<circle cx="56.388" cy="27.94" r=".73" fill="#ffda86"/>
+<circle cx="56.388" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="58.928" cy="25.4" r=".73" fill="#ffda86"/>
+<circle cx="58.928" cy="27.94" r=".73" fill="#ffda86"/>
+<circle cx="58.928" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="61.468" cy="25.4" r=".73" fill="#ffda86"/>
+<circle cx="61.468" cy="27.94" r=".73" fill="#ffda86"/>
+<circle cx="61.468" cy="30.48" r=".73" fill="#ffda86"/>
+<text transform="translate(58.928 23.5) rotate(0)" fill="white" font-size="1.7">JPU</text>
+<rect x="66.538" y="24.119999999999997" width="5.100000000000007" height="7.640000000000002" rx="0.8" fill="#061e2d"/>
+<circle cx="67.818" cy="25.4" r=".73" fill="#ffda86"/>
+<circle cx="67.818" cy="27.94" r=".73" fill="#ffda86"/>
+<circle cx="67.818" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="70.358" cy="25.4" r=".73" fill="#ffda86"/>
+<circle cx="70.358" cy="27.94" r=".73" fill="#ffda86"/>
+<circle cx="70.358" cy="30.48" r=".73" fill="#ffda86"/>
+<text transform="translate(69.088 23.5) rotate(0)" fill="white" font-size="1.7">JPI</text>
+<rect x="54.854" y="43.17" width="10.179999999999998" height="7.639999999999999" rx="0.8" fill="#061e2d"/>
+<circle cx="56.134" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="56.134" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="56.134" cy="49.53" r=".73" fill="#ffda86"/>
+<circle cx="58.674" cy="44.45" r=".73" fill="#ff9770"/>
+<circle cx="58.674" cy="46.99" r=".73" fill="#ff9770"/>
+<circle cx="58.674" cy="49.53" r=".73" fill="#ff9770"/>
+<circle cx="61.214" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="61.214" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="61.214" cy="49.53" r=".73" fill="#ffda86"/>
+<circle cx="63.754" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="63.754" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="63.754" cy="49.53" r=".73" fill="#ffda86"/>
+<text transform="translate(59.944 42.550000000000004) rotate(0)" fill="white" font-size="1.7">JPS</text>
+<rect x="76.444" y="24.119999999999997" width="5.0999999999999925" height="7.640000000000002" rx="0.8" fill="#061e2d"/>
+<circle cx="77.724" cy="25.4" r=".73" fill="#ffda86"/>
+<circle cx="77.724" cy="27.94" r=".73" fill="#ffda86"/>
+<circle cx="77.724" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="80.264" cy="25.4" r=".73" fill="#ffda86"/>
+<circle cx="80.264" cy="27.94" r=".73" fill="#ffda86"/>
+<circle cx="80.264" cy="30.48" r=".73" fill="#ffda86"/>
+<text transform="translate(78.994 23.5) rotate(0)" fill="white" font-size="1.7">JPT</text>
+<rect x="66.792" y="43.17" width="10.17999999999999" height="7.639999999999999" rx="0.8" fill="#061e2d"/>
+<circle cx="68.072" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="68.072" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="68.072" cy="49.53" r=".73" fill="#ffda86"/>
+<circle cx="70.612" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="70.612" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="70.612" cy="49.53" r=".73" fill="#ffda86"/>
+<circle cx="73.152" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="73.152" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="73.152" cy="49.53" r=".73" fill="#ffda86"/>
+<circle cx="75.692" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="75.692" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="75.692" cy="49.53" r=".73" fill="#ffda86"/>
+<text transform="translate(71.882 42.550000000000004) rotate(0)" fill="white" font-size="1.7">JPQ</text>
+<rect x="78.222" y="43.17" width="7.639999999999999" height="7.639999999999999" rx="0.8" fill="#061e2d"/>
+<circle cx="79.502" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="79.502" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="79.502" cy="49.53" r=".73" fill="#ffda86"/>
+<circle cx="82.042" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="82.042" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="82.042" cy="49.53" r=".73" fill="#ffda86"/>
+<circle cx="84.582" cy="44.45" r=".73" fill="#ffda86"/>
+<circle cx="84.582" cy="46.99" r=".73" fill="#ffda86"/>
+<circle cx="84.582" cy="49.53" r=".73" fill="#ffda86"/>
+<text transform="translate(82.042 42.550000000000004) rotate(0)" fill="white" font-size="1.7">JPX</text>
+<rect x="55.108" y="12.182" width="7.640000000000006" height="7.640000000000002" rx="0.8" fill="#061e2d"/>
+<circle cx="58.928" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="56.388" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="61.468" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="58.928" cy="13.462" r=".73" fill="#ffda86"/>
+<circle cx="58.928" cy="18.542" r=".73" fill="#ffda86"/>
+<text transform="translate(58.928 11.562) rotate(0)" fill="white" font-size="1.7">T3</text>
+<rect x="65.268" y="12.182" width="7.639999999999999" height="7.640000000000002" rx="0.8" fill="#061e2d"/>
+<circle cx="69.088" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="66.548" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="71.628" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="69.088" cy="13.462" r=".73" fill="#ffda86"/>
+<circle cx="69.088" cy="18.542" r=".73" fill="#ffda86"/>
+<text transform="translate(69.088 11.562) rotate(0)" fill="white" font-size="1.7">P1</text>
+<rect x="75.17399999999999" y="12.182" width="7.640000000000013" height="7.640000000000002" rx="0.8" fill="#061e2d"/>
+<circle cx="78.994" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="76.454" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="81.534" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="78.994" cy="13.462" r=".73" fill="#ffda86"/>
+<circle cx="78.994" cy="18.542" r=".73" fill="#ffda86"/>
+<text transform="translate(78.994 11.562) rotate(0)" fill="white" font-size="1.7">P2</text>
+</g>
+<g transform="translate(13 65.102)">
+<rect x="0" y="0" width="99" height="50" rx="0.8" fill="#10354b"/>
+<text transform="translate(-5 26) rotate(-90)" fill="#173d4b" font-size="2.4">PANEL   /   99 x 50</text>
+<rect x="21.53" y="16.812" width="56" height="6" rx="0.8" fill="#31546a"/>
+<text transform="translate(49.53 20.612000000000002) rotate(0)" fill="#bfdae5" font-size="2">J1    /    BACK    2 x 20</text>
+<rect x="21.53" y="36.878" width="56" height="6" rx="0.8" fill="#31546a"/>
+<text transform="translate(49.53 40.678) rotate(0)" fill="#bfdae5" font-size="2">J6    /    BACK    2 x 20</text>
+<rect x="13.706000000000001" y="1.768" width="2.56" height="10.18" rx="0.8" fill="#061e2d"/>
+<circle cx="14.986" cy="3.048" r=".73" fill="#92abb6"/>
+<circle cx="14.986" cy="5.588" r=".73" fill="#ffda86"/>
+<circle cx="14.986" cy="8.128" r=".73" fill="#ffda86"/>
+<circle cx="14.986" cy="10.668" r=".73" fill="#ffda86"/>
+<text transform="translate(8.986 7.558) rotate(0)" fill="white" font-size="1.9">UART</text>
+<rect x="31.740000000000002" y="1.768" width="2.56" height="7.640000000000001" rx="0.8" fill="#061e2d"/>
+<circle cx="33.02" cy="3.048" r=".73" fill="#92abb6"/>
+<circle cx="33.02" cy="5.588" r=".73" fill="#ffda86"/>
+<circle cx="33.02" cy="8.128" r=".73" fill="#ffda86"/>
+<text transform="translate(27.020000000000003 6.288) rotate(0)" fill="white" font-size="1.9">I2C</text>
+<rect x="46.726" y="1.768" width="2.56" height="12.72" rx="0.8" fill="#061e2d"/>
+<circle cx="48.006" cy="3.048" r=".73" fill="#92abb6"/>
+<circle cx="48.006" cy="5.588" r=".73" fill="#ffda86"/>
+<circle cx="48.006" cy="8.128" r=".73" fill="#ff9770"/>
+<circle cx="48.006" cy="10.668" r=".73" fill="#ffda86"/>
+<circle cx="48.006" cy="13.208" r=".73" fill="#ffda86"/>
+<text transform="translate(42.006 8.828) rotate(0)" fill="white" font-size="1.9">SPI</text>
+<rect x="66.792" y="1.768" width="2.56" height="10.18" rx="0.8" fill="#061e2d"/>
+<circle cx="68.072" cy="3.048" r=".73" fill="#92abb6"/>
+<circle cx="68.072" cy="5.588" r=".73" fill="#ffda86"/>
+<circle cx="68.072" cy="8.128" r=".73" fill="#ffda86"/>
+<circle cx="68.072" cy="10.668" r=".73" fill="#ffda86"/>
+<text transform="translate(62.072 7.558) rotate(0)" fill="white" font-size="1.9">ADC</text>
+<rect x="23.866" y="27.93" width="20.34" height="5.1" rx="0.8" fill="#061e2d"/>
+<circle cx="25.146" cy="29.21" r=".73" fill="#92abb6"/>
+<circle cx="25.146" cy="31.75" r=".73" fill="#92abb6"/>
+<circle cx="27.686" cy="29.21" r=".73" fill="#ffda86"/>
+<circle cx="27.686" cy="31.75" r=".73" fill="#ffda86"/>
+<circle cx="30.226" cy="29.21" r=".73" fill="#ffda86"/>
+<circle cx="30.226" cy="31.75" r=".73" fill="#ffda86"/>
+<circle cx="32.766" cy="29.21" r=".73" fill="#ffda86"/>
+<circle cx="32.766" cy="31.75" r=".73" fill="#ffda86"/>
+<circle cx="35.306" cy="29.21" r=".73" fill="#ffda86"/>
+<circle cx="35.306" cy="31.75" r=".73" fill="#ffda86"/>
+<circle cx="37.846" cy="29.21" r=".73" fill="#ffda86"/>
+<circle cx="37.846" cy="31.75" r=".73" fill="#ffda86"/>
+<circle cx="40.386" cy="29.21" r=".73" fill="#ffda86"/>
+<circle cx="40.386" cy="31.75" r=".73" fill="#ffda86"/>
+<circle cx="42.926" cy="29.21" r=".73" fill="#92abb6"/>
+<circle cx="42.926" cy="31.75" r=".73" fill="#92abb6"/>
+<text transform="translate(34.036 27.310000000000002) rotate(0)" fill="white" font-size="1.7">GPIO</text>
+<rect x="51.552" y="29.2" width="22.88" height="2.56" rx="0.8" fill="#061e2d"/>
+<circle cx="52.832" cy="30.48" r=".73" fill="#92abb6"/>
+<circle cx="55.372" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="57.912" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="60.452" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="62.992" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="65.532" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="68.072" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="70.612" cy="30.48" r=".73" fill="#ffda86"/>
+<circle cx="73.152" cy="30.48" r=".73" fill="#ffda86"/>
+<text transform="translate(62.992000000000004 28.580000000000002) rotate(0)" fill="white" font-size="1.7">LOGIC 8</text>
+<rect x="83.30199999999999" y="5.832" width="7.640000000000013" height="2.56" rx="0.8" fill="#061e2d"/>
+<circle cx="84.582" cy="7.112" r=".73" fill="#92abb6"/>
+<circle cx="87.122" cy="7.112" r=".73" fill="#ffda86"/>
+<circle cx="89.662" cy="7.112" r=".73" fill="#ffda86"/>
+<text transform="translate(87.122 5.212) rotate(0)" fill="white" font-size="1.7">AWG</text>
+<rect x="84.572" y="12.182" width="5.0999999999999925" height="22.879999999999995" rx="0.8" fill="#061e2d"/>
+<circle cx="85.852" cy="13.462" r=".73" fill="#92abb6"/>
+<circle cx="85.852" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="85.852" cy="18.542" r=".73" fill="#ffda86"/>
+<circle cx="85.852" cy="21.082" r=".73" fill="#ffda86"/>
+<circle cx="85.852" cy="23.622" r=".73" fill="#ffda86"/>
+<circle cx="85.852" cy="26.162" r=".73" fill="#ffda86"/>
+<circle cx="85.852" cy="28.702" r=".73" fill="#ffda86"/>
+<circle cx="85.852" cy="31.242" r=".73" fill="#ffda86"/>
+<circle cx="85.852" cy="33.782" r=".73" fill="#ffda86"/>
+<circle cx="88.392" cy="16.002" r=".73" fill="#ffda86"/>
+<circle cx="88.392" cy="18.542" r=".73" fill="#ffda86"/>
+<circle cx="88.392" cy="21.082" r=".73" fill="#ffda86"/>
+<circle cx="88.392" cy="23.622" r=".73" fill="#ffda86"/>
+<circle cx="88.392" cy="26.162" r=".73" fill="#ffda86"/>
+<circle cx="88.392" cy="28.702" r=".73" fill="#ffda86"/>
+<circle cx="88.392" cy="31.242" r=".73" fill="#ffda86"/>
+<circle cx="88.392" cy="33.782" r=".73" fill="#ffda86"/>
+<text transform="translate(94 23) rotate(0)" fill="white" font-size="2">DIO</text>
+<rect x="4.816" y="41.646" width="10.18" height="2.56" rx="0.8" fill="#061e2d"/>
+<circle cx="6.096" cy="42.926" r=".73" fill="#92abb6"/>
+<circle cx="13.716" cy="42.926" r=".73" fill="#92abb6"/>
+<text transform="translate(9.905999999999999 41.026) rotate(0)" fill="white" font-size="1.7">SG2</text>
+<rect x="83.81" y="41.646" width="10.17999999999999" height="2.56" rx="0.8" fill="#061e2d"/>
+<circle cx="85.09" cy="42.926" r=".73" fill="#92abb6"/>
+<circle cx="92.71" cy="42.926" r=".73" fill="#92abb6"/>
+<text transform="translate(88.9 41.026) rotate(0)" fill="white" font-size="1.7">SG3</text>
+</g>
+<text transform="translate(62 121) rotate(0)" fill="#123744" font-size="2.25">Orange = SCK     /     J1 and J6 shown through panel     /     5.1 mm overhang</text></g></svg>
