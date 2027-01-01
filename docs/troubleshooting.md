@@ -57,7 +57,7 @@
 | `Unexpected VISA device` | `resource` と `*IDN?` の型番・シリアルを照合します。別の機器なら出力しません |
 | Logic 8 が見つからない / `Physical Logic 8 device_id not found` | Logic 2 の起動、API の有効化、TCP ポート（既定 10430）、`device_id` を確認します |
 | `Logic 8 burst exceeds window` | `points` を増やし、取得時間を延ばします |
-| `Need two complete periods` / パルス数不足 | 先に波形を見ます。取得時間、レート、信号線、GP11 の帰還、アイドルレベルの順に確認します |
+| `No complete samples` / `Need one complete reference period` / パルス数不足 | 先に波形を見ます。取得時間、レート、信号線、GP11 の帰還、アイドルレベルの順に確認します |
 | `Non-alternating complementary signals` | 上下アームの信号が交互に切り替わっていません。配線、信号名、取得時間を確認します |
 | `Select the configured DP100 preset` | 本体のプリセット番号を設定に合わせ、出力を OFF にします |
 | `OFF unconfirmed` / 電源が停止しない | **本体で直ちに OFF にします。** 自動で再試行せず、負荷を外してから設定と通信を点検します |
