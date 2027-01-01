@@ -4,7 +4,7 @@
 
 ## 共通基板の GPIO を使う
 
-[手配線パネル](../hardware/README.md)の P1～P2、Q1～Q4、T1～T3、X1～X3 は、`--dut targets/pico_io.json` を指定すると端子名で操作できます。内蔵 Pico 2 に接続する場合は該当ジャンパを INT に設定します。P1・P2・T3 は JP-M の中央と右をつなぎます。
+[手配線パネル](../hardware/README.md)の P1～P2、Q1～Q4、T1～T3、X1～X3 は、`--dut targets/pico_io.json` を指定すると端子名で操作できます。1台のときは Pico 2 を A に載せ、JP-Q・T・X は手前の A、P1・P2・T3 は JP-M の中央と右をつなぎます。ADC は A 固定です。
 
 ```python
 lab.gpio.high("P1")       # GP2 から DUT に High を出力

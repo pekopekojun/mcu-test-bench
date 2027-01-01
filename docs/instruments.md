@@ -31,7 +31,7 @@ TP17・18 では `--dut` を Pico 2 の信号名と GP 番号の対応付けに�
 | [05](../tp/test_dut.py) | `pico.json` | 診断 UART ＋ GP10 → DUT タイマ入力。DUT 側で GP11 に分岐 |
 | [06](../tp/test_dut.py) | `pico.json` | 診断 UART ＋ GP4 SDA、GP5 SCL、プルアップ。DUT がマスター。Pico 2 が 0x50 に応答。0x51 は空ける |
 | [09](../tp/test_timer.py) | `ad3_pico.json` / [logic8_pico.json](logic8.md) | TP05 の配線から AD3 DIO1 または Logic 8 D1 にも分岐。アイドル Low を確保し、16 パルスの実測と MCU の計数を照合 |
-| [10～14](faults.md) | `pico_faults.json` | 診断 UART ＋ 試験対象のバス。TP10 は診断用とは別の UART RX が必要 |
+| [10～14](faults.md) | `pico_faults.json` | 診断 UART ＋ 試験対象のバス。TP10 は別の UART RX が必要。TP11・12 は [Pico 2 を2台で分担](../profiles/pico_dual_spi.json)も可 |
 | [15](debug.md) | `cmsisdap.json` / `jlink.json` | SWD で CPUID を読み出す。診断 UART 不要 |
 | [16](automation.md#pwm) | `ad3_pwm.json` / `logic8_pwm.json` | 上側 PWM → D2、下側 → D3。`--dut targets/pwm.json` |
 

@@ -58,6 +58,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <nav>
 <label>試験 <select id="test"></select></label>
 <label id="instrument">機器 <select id="source"></select></label>
+<label id="observe" hidden><input type="checkbox" id="monitor"> Logic 8 で SPI 観測</label>
 <label>接続先 <select id="board"><option>NUCLEO-G474RE</option><option>任意のボード</option></select></label>
 <input id="custom" placeholder="ボード名・版" aria-label="ボード名・版" maxlength="32" hidden>
 <button id="print">配線表とラベルを印刷</button>
@@ -148,10 +149,13 @@ bank("DIGITAL","#97cef7",9,Array.from({length:16},(_,i)=>"DIO"+(i%2*8+Math.floor
 const titleFor=(id,title)=>(id==="GPIO"?id:"TP"+id)+"　"+title;
 cases.forEach(([id,title])=>test.add(new Option(titleFor(id,title),id)));
 test.value="09";
-const source=get("source");
+const source=get("source"),monitor=get("monitor");
+const spiFault="11 / 12";
 function choose(){
- const options={GPIO:["P","Q","T","X"],"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
+ const options={[spiFault]:["A 単独","A ＋ B"],GPIO:["P","Q","T","X"],"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
  source.replaceChildren(...options.map(k=>new Option(k,k)));
+ get("observe").hidden=test.value!==spiFault;
+ monitor.checked=false;
  get("instrument").firstChild.textContent=test.value==="GPIO"?"区画 ":"機器 ";
  get("instrument").hidden=!options.length;
  draw();
@@ -159,6 +163,8 @@ function choose(){
 function draw(){
  const [id,title,standard,message]=cases[test.selectedIndex];
  const ad=source.value==="AD3";
+ const dual=id===spiFault&&source.selectedIndex===1;
+ const watch=id===spiFault&&monitor.checked;
  const group=id==="GPIO"?source.value:"";
  const block=groups.findIndex(([code])=>code===group);
  const active=group?["G"+block,...groups[block][3].map((_,i)=>group+(i+1))]:ad&&id==="04"?["G9","DIO6","DIO7"]:ad&&id==="07"?["DIO4"]:standard;
@@ -174,13 +180,30 @@ function draw(){
   for(const k of active.slice(1))alt[k]="DUT 端子・方向を記入";
  }
  const jump=id==="09"?"T3":id==="16"?"P1・P2":"";
- const path=jump?(ad?"J5 AD3":"J4A Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico 2");
- get("route").textContent=(id==="09"?"Pico 2 ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4A）")+"へ。他は開放。":"全て開放。")+(ad&&jump?"　DIO の観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
+ const path=jump?(ad?"J5 AD3":"J4A Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico A");
+ get("route").textContent=(id==="09"?"Pico A ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4A）")+"へ。他は開放。":"全て開放。")+(ad&&jump?"　DIO の観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
  if(group){
-  const selector={P:"JP-M の P1・P2 を右（INT）",T:"T1・T2 は JP-T を INT、T3 は JP-M を右（INT）",Q:"JP-Q を INT",X:"JP-X を INT"};
-  get("route").textContent="内蔵 Pico 2　／　"+selector[group]+"。未使用の JP-M は開放。";
+  const selector={P:"JP-M の P1・P2 を右（A）",T:"T1・T2 は JP-T を A、T3 は JP-M を右（A）",Q:"JP-Q を A",X:"JP-X を A"};
+  get("route").textContent="Pico A　／　"+selector[group]+"。未使用の JP-M は開放。";
  }
+ const route=get("route");
+ if(id===spiFault){
+  route.textContent=(dual?"A ＋ B　／　JP-U → A、JP-S 4本 → B　／　pico_dual_spi.json":"A 単独　／　JP-U・JP-S → A　／　pico_faults.json")+"　／　JP-M 開放";
+ }else if(active.includes("U1")){
+  route.textContent+="　JP-U"+(active.includes("I1")?"・JP-I":active.includes("T1")?"・JP-T":"")+" → A";
+ }else if(id==="07"&&!ad){
+  route.textContent+="　JP-S → A";
+ }else if(id==="17"||id==="18"){
+  route.textContent+="　JP-X → A";
+ }
+ route.textContent+=watch?"　／　J4B・JP-L 左3本を接続（D4 CS・D5 SCK・D6 MOSI）。D7 開放。":"　／　JP-L 開放";
  const roles={};
+ if(id===spiFault){
+  for(const k of ["U1","U2","S1","S2","S3"]){
+   const p=pins[k],slot=dual&&k.startsWith("S")?"B":"A";
+   roles[k]=[p.name,p.arrow,slot+" "+p.pin];
+  }
+ }
  if(id==="05"||id==="09"){
   roles.T1=["TIM IN","→","GP10"];roles.T2=["RETURN","←","GP11"];
  }
@@ -225,7 +248,7 @@ function draw(){
   field.oninput=sync;sync();
  }
 }
-test.onchange=choose;source.onchange=board.onchange=draw;get("print").onclick=()=>window.print();choose();
+test.onchange=choose;monitor.onchange=source.onchange=board.onchange=draw;get("print").onclick=()=>window.print();choose();
 </script>
 <style>@media screen{td>span{display:none}}td{overflow-wrap:anywhere}</style>
 </html>

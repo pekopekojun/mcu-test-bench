@@ -1,7 +1,0 @@
-{
-  "devices": {
-    "onboard": {"driver": "pico", "port": "COM7", "uid": "YOUR_ONBOARD_UID"},
-    "ext1": {"driver": "pico", "port": "COM8", "uid": "YOUR_EXT1_UID"}
-  },
-  "roles": {"uart": "onboard", "spi": "ext1", "faults": "ext1"}
-}

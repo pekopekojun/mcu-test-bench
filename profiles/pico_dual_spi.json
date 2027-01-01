@@ -1,0 +1,7 @@
+{
+  "devices": {
+    "pico_a": {"driver": "pico", "port": "COM7", "uid": "YOUR_PICO_A_UID"},
+    "pico_b": {"driver": "pico", "port": "COM8", "uid": "YOUR_PICO_B_UID"}
+  },
+  "roles": {"uart": "pico_a", "spi": "pico_b", "faults": "pico_b"}
+}
