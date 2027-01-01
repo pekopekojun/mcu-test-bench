@@ -679,75 +679,58 @@
 <text x="911" y="780" font-size="20" fill="#f8fbfb" text-anchor="start">M3   GP28</text>
 <path d="M1064 773 L1107 751.2" fill="none" stroke="#ffd184" stroke-width="2"/>
 <use xlink:href="#signal" x="1120" y="751.2"/>
-<rect x="61" y="863" width="1138" height="45" rx="6" fill="#86e7cc" stroke="none" stroke-width="2"/>
-<text x="83" y="895" font-size="25" fill="#102f40" text-anchor="start">GPIO    /    12</text>
-<text x="872" y="895" font-size="23" fill="#102f40" text-anchor="start">1 × 16    •    2.54 mm</text>
-<text x="105" y="949" font-size="25" fill="#f7fbff" text-anchor="middle">G4</text>
-<text x="105" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GND</text>
-<path d="M105 994 L439.5 1065 V1075" fill="none" stroke="#f7fbff" stroke-width="2"/>
-<use xlink:href="#gnd" x="439.5" y="1088"/>
-<text x="175" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">P1</text>
-<text x="175" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP2</text>
-<path d="M175 994 L464.9 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="464.9" y="1088"/>
-<text x="245" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">P2</text>
-<text x="245" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP3</text>
-<path d="M245 994 L490.3 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="490.3" y="1088"/>
-<text x="315" y="949" font-size="25" fill="#f7fbff" text-anchor="middle">G5</text>
-<text x="315" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GND</text>
-<path d="M315 994 L515.7 1065 V1075" fill="none" stroke="#f7fbff" stroke-width="2"/>
-<use xlink:href="#gnd" x="515.7" y="1088"/>
-<text x="385" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">Q1</text>
-<text x="385" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP12</text>
-<path d="M385 994 L541.1 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="541.1" y="1088"/>
-<text x="455" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">Q2</text>
-<text x="455" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP13</text>
-<path d="M455 994 L566.5 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="566.5" y="1088"/>
-<text x="525" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">Q3</text>
-<text x="525" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP14</text>
-<path d="M525 994 L591.9 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="591.9" y="1088"/>
-<text x="595" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">Q4</text>
-<text x="595" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP15</text>
-<path d="M595 994 L617.3 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="617.3" y="1088"/>
-<text x="665" y="949" font-size="25" fill="#f7fbff" text-anchor="middle">G1</text>
-<text x="665" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GND</text>
-<path d="M665 994 L642.7 1065 V1075" fill="none" stroke="#f7fbff" stroke-width="2"/>
-<use xlink:href="#gnd" x="642.7" y="1088"/>
-<text x="735" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">T1</text>
-<text x="735" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP10</text>
-<path d="M735 994 L668.1 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="668.1" y="1088"/>
-<text x="805" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">T2</text>
-<text x="805" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP11</text>
-<path d="M805 994 L693.5 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="693.5" y="1088"/>
-<text x="875" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">T3</text>
-<text x="875" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP9</text>
-<path d="M875 994 L718.9 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="718.9" y="1088"/>
-<text x="945" y="949" font-size="25" fill="#f7fbff" text-anchor="middle">G6</text>
-<text x="945" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GND</text>
-<path d="M945 994 L744.3 1065 V1075" fill="none" stroke="#f7fbff" stroke-width="2"/>
-<use xlink:href="#gnd" x="744.3" y="1088"/>
-<text x="1015" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">X1</text>
-<text x="1015" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP20</text>
-<path d="M1015 994 L769.7 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="769.7" y="1088"/>
-<text x="1085" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">X2</text>
-<text x="1085" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP21</text>
-<path d="M1085 994 L795.1 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="795.1" y="1088"/>
-<text x="1155" y="949" font-size="25" fill="#86e7cc" text-anchor="middle">X3</text>
-<text x="1155" y="982" font-size="19" fill="#f7fbff" text-anchor="middle">GP22</text>
-<path d="M1155 994 L820.5 1065 V1075" fill="none" stroke="#86e7cc" stroke-width="2"/>
-<use xlink:href="#signal" x="820.5" y="1088"/>
-<text x="439" y="1136" font-size="21" fill="#f7fbff" text-anchor="middle">▲ 1</text>
-<text x="745" y="1136" font-size="21" fill="#f7fbff" text-anchor="middle">黒 = GND    白 = 信号</text></g>
+<text x="316" y="954" font-size="32" fill="#86e7cc" text-anchor="middle">GPIO</text>
+<text x="316" y="991" font-size="25" fill="#fff" text-anchor="middle">2 × 8</text>
+<text x="316" y="1023" font-size="19" fill="#fff" text-anchor="middle">2.54 mm</text>
+<text x="501" y="965" font-size="19" fill="#ffcf77" text-anchor="middle">1 ▶</text>
+<path d="M441.0 933 L541.1 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="531.1" y="947.3" width="20" height="20" rx="2" fill="black" stroke="white"/>
+<text x="441.0" y="927" font-size="21" fill="#ffcf77" text-anchor="middle">G4</text>
+<text x="441.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GND</text>
+<path d="M441.0 1007 L541.1 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="531.1" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="441.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">P1</text>
+<text x="441.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP2</text>
+<path d="M495.0 933 L566.5 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="556.5" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="495.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">P2</text>
+<text x="495.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP3</text>
+<path d="M495.0 1007 L566.5 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="556.5" y="972.7" width="20" height="20" rx="2" fill="black" stroke="white"/>
+<text x="495.0" y="1026" font-size="21" fill="#ffcf77" text-anchor="middle">G5</text>
+<text x="495.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GND</text>
+<path d="M549.0 933 L591.9 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="581.9" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="549.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">Q1</text>
+<text x="549.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP12</text>
+<path d="M549.0 1007 L591.9 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="581.9" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="549.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">Q2</text>
+<text x="549.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP13</text>
+<path d="M603.0 933 L617.3 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="607.3" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="603.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">Q3</text>
+<text x="603.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP14</text>
+<path d="M603.0 1007 L617.3 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="607.3" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="603.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">Q4</text>
+<text x="603.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP15</text>
+<path d="M657.0 933 L642.7 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="632.7" y="947.3" width="20" height="20" rx="2" fill="black" stroke="white"/>
+<text x="657.0" y="927" font-size="21" fill="#ffcf77" text-anchor="middle">G1</text>
+<text x="657.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GND</text>
+<path d="M657.0 1007 L642.7 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="632.7" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="657.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">T1</text>
+<text x="657.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP10</text>
+<path d="M711.0 933 L668.1 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="658.1" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="711.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">T2</text>
+<text x="711.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP11</text>
+<path d="M711.0 1007 L668.1 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="658.1" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="711.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">T3</text>
+<text x="711.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP9</text>
+<path d="M765.0 933 L693.5 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="683.5" y="947.3" width="20" height="20" rx="2" fill="black" stroke="white"/>
+<text x="765.0" y="927" font-size="21" fill="#ffcf77" text-anchor="middle">G6</text>
+<text x="765.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GND</text>
+<path d="M765.0 1007 L693.5 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="683.5" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="765.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">X1</text>
+<text x="765.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP20</text>
+<path d="M819.0 933 L718.9 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="708.9" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="819.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">X2</text>
+<text x="819.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP21</text>
+<path d="M819.0 1007 L718.9 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="708.9" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
+<text x="819.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">X3</text>
+<text x="819.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP22</text></g>
 <path d="M290 704 V400" fill="none" stroke="#496375" stroke-width="19"/>
 <rect x="254" y="653" width="72" height="54" rx="7" fill="#1a3345" stroke="none" stroke-width="2"/>
 <text x="290" y="383" font-size="23" fill="#102f40" text-anchor="middle">USB</text>

@@ -49,7 +49,7 @@ table{min-width:0}td,th{padding:3px 5px}
 .tag{font-size:9pt;border-color:#555}footer{font-size:9pt}main{overflow:visible}
 }
 .strip{grid-column:1/-1;overflow-x:auto}
-.ports{display:grid;grid-template-columns:repeat(16,minmax(43px,1fr));padding:7px 2px}
+.ports{display:grid;grid-template-columns:repeat(8,minmax(43px,1fr));grid-template-rows:repeat(2,auto);grid-auto-flow:column;max-width:540px;margin:auto;padding:7px 2px}
 .ports .line,.ports .ground{display:block;text-align:center;padding:3px 0;white-space:pre-line;line-height:1.65;height:auto;font-size:12px}
 .ports .line span:not(:first-child),.ports em{display:none}
 .ports i{display:block;font-size:12px}
@@ -67,7 +67,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <input id="custom" placeholder="ボード名・版" aria-label="ボード名・版" maxlength="32" hidden>
 <button id="print">配線表とラベルを印刷</button>
 </nav>
-<div class="screen">専用下駄基板では基板ごとの結線表を使用。上段は上から、GPIO は左から順に配線（2.54 mm ピッチ）。使用端子を強調表示。接続先は編集して印刷できます。再読込みで編集内容が消えます。</div>
+<div class="screen">専用下駄基板では基板ごとの結線表を使用。上段は上から、GPIO は左から奥・手前の順に配線（2.54 mm ピッチ）。使用端子を強調表示。接続先は編集して印刷できます。再読込みで編集内容が消えます。</div>
 <h2 id="caption"></h2>
 <div id="route"></div><div id="layout"><div id="panel"></div><div id="ad3"></div></div>
 <div id="note"></div>
@@ -140,7 +140,7 @@ function bank(title,color,gnd,ids){
  for(const id of ids)terminal(area,id,id.startsWith("W")?"出力":id.startsWith("DIO")?"DIO":"Logic 8","","",true);
 }
 const strip=add(get("panel"),"div","","group strip");
-heading(strip,"GPIO　／　1 × 16　　左端が 1 番","#8de7cb");
+heading(strip,"GPIO　／　2 × 8　　左奥が 1 番、奥が奇数","#8de7cb");
 const row=add(strip,"div","","ports");
 for(const idx of [4,5,1,6]){
  const [group,,,ports]=groups[idx];
