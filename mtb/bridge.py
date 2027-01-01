@@ -1,49 +1,31 @@
-"""Pico 2 Arm bridge v2. The profile driver remains pico."""
+"""Open a Pico 2, or its simulation, and provide all of its roles."""
 
 from contextlib import contextmanager
 
-from .deadline import register
 from .bench import Bench, RigError, UsbLink
-
-from .faults import FaultInjector, SimPico
+from .deadline import register
+from .faults import FaultInjector
 from .pico_io import PicoIO
+from .sim_pico import SimPico
 from .sources import integer
 
 
 def bridge_roles(hw, pins, reference_v):
-    """Use the same firmware capability negotiation on hardware and in simulation."""
+    """Every role of one Pico. Bench has already required the exact firmware version."""
     register(hw)
-    bridge = Bridge(hw)
-    roles = dict(uart=bridge, spi=bridge, pulses=bridge)
-    if hw.hello.get("target_i2c"):
-        roles["i2c_device"] = bridge
-    if hw.hello.get("faults") == 1:
-        roles["faults"] = FaultInjector(hw)
-    if hw.hello.get("virtual") == 1:
-        roles["peripheral"] = Peripheral(hw)
-    if hw.hello.get("io") == 1:
-        io = PicoIO(hw, pins, reference_v)
-        roles.update(gpio=io, pwm=io, adc=io, sequence=io)
-    return roles
-
-
-class Bridge:
-    def __init__(self, bench):
-        self.bench = bench
-
-    def query(self, command):
-        return self.bench.line(command)
-
-    def transfer(self, data):
-        return self.bench.spi(data)
-
-    def send(self, *, frequency_hz, count, verify_feedback=True):
-        return self.bench.pulse(
-            hz=frequency_hz, count=count, verify_feedback=verify_feedback
-        )
-
-    def set_register(self, reg, value):
-        self.bench.set_register(reg, value)
+    io = PicoIO(hw, pins, reference_v)
+    return dict(
+        uart=hw,
+        spi=hw,
+        pulses=hw,
+        i2c_device=hw,
+        faults=FaultInjector(hw),
+        peripheral=Peripheral(hw),
+        gpio=io,
+        pwm=io,
+        adc=io,
+        sequence=io,
+    )
 
 
 @contextmanager
@@ -73,13 +55,11 @@ class Peripheral:
 
     @contextmanager
     def _active(self, mode, **kw):
-        if self.bench.call("virtual", mode=mode, **kw) is not True:
-            raise RigError("Peripheral start failed")
+        self.bench.command("virtual", mode=mode, **kw)
         try:
             yield self
         finally:
-            if self.bench.call("virtual", mode="stop") is not True:
-                raise RigError("Peripheral stop failed")
+            self.bench.command("virtual", mode="stop")
 
     def spi_slave(self, *, reply):
         return self._active("spi", reply=integer(reply, 0, 255))

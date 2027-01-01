@@ -237,4 +237,4 @@ def uart_jumper(lab, pytestconfig):
     if not pytestconfig.getoption("hardware"):
         from mtb.sim import UARTJumper
 
-        lab.uart.bench.link.uart_jumper = UARTJumper()
+        lab.uart.link.uart_jumper = UARTJumper()

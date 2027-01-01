@@ -6,7 +6,7 @@ import sys
 from unittest.mock import Mock
 import pytest
 from mtb.bench import UsbLink, RigError, Bench
-from mtb.faults import SimPico
+from mtb.sim_pico import SimPico
 from mtb.sim import UARTJumper
 from mtb.deadline import limit
 from mtb.report import tables
@@ -52,7 +52,7 @@ def test_tp98_stall(lab):
 @pytest.fixture(autouse=True)
 def damage(monkeypatch):
     from mtb.sim import UARTJumper
-    from mtb.faults import SimPico
+    from mtb.sim_pico import SimPico
     original=SimPico._op_burst
     monkeypatch.setattr(SimPico,"_op_burst",lambda self,op,args:original(self,op,args)^1)
     monkeypatch.setattr(UARTJumper,"transfer",lambda self,text:"")

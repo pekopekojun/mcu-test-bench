@@ -14,7 +14,8 @@ from pydwf.core.api.digital_in import DigitalIn
 from pydwf.core.api.protocol_spi import ProtocolSPI
 from pydwf.core.api.protocol_uart import ProtocolUART
 
-from mtb.bench import RigError, SimLink
+from mtb.bench import RigError
+from mtb.sim_pico import SimPico
 from mtb import Driver, Wave, connect
 from mtb.ad3 import Discovery
 from mtb.bridge import pico
@@ -183,7 +184,7 @@ def test_ad3_protocols(device):
 
 
 def test_pico_releases_on_failure(monkeypatch):
-    link = Mock(wraps=SimLink())
+    link = Mock(wraps=SimPico())
     monkeypatch.setattr("mtb.bridge.UsbLink", lambda port: link)
     with (
         pytest.raises(ValueError),

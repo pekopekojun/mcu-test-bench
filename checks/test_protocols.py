@@ -1,10 +1,11 @@
 """Exercise both DUT dialects independently of physical wiring."""
 
 import pytest
-from mtb.bench import Bench, SimLink, RigError
+from mtb.bench import Bench, RigError
+from mtb.sim_pico import SimPico
 
 
-class ProtocolLink(SimLink):
+class ProtocolLink(SimPico):
     def __init__(self, family, inject):
         super().__init__()
         self.family, self.inject = family, inject
@@ -43,20 +44,20 @@ class Dut:
         self.a = family == "a"
 
     def ping(self):
-        return self.io.line("PING" if self.a else "HELLO") == (
+        return self.io.query("PING" if self.a else "HELLO") == (
             "PONG" if self.a else "READY"
         )
 
     def rejects_invalid(self):
-        return self.io.line("BAD!") == ("ERR" if self.a else "ERROR")
+        return self.io.query("BAD!") == ("ERR" if self.a else "ERROR")
 
     def clear_count(self):
-        reply = self.io.line("CLR" if self.a else "C=0")
+        reply = self.io.query("CLR" if self.a else "C=0")
         if reply != ("OK" if self.a else "ACK"):
             raise AssertionError(f"Counter reset rejected: {reply!r}")
 
     def count(self):
-        reply = self.io.line("COUNT?" if self.a else "C?")
+        reply = self.io.query("COUNT?" if self.a else "C?")
         if not self.a:
             if not reply.startswith("C="):
                 raise AssertionError(f"Invalid reply: {reply!r}")
@@ -67,13 +68,13 @@ class Dut:
 
     def read_i2c(self, addr, reg):
         if self.a:
-            r = self.io.line(f"RD {addr:02X} {reg:02X}")
+            r = self.io.query(f"RD {addr:02X} {reg:02X}")
             if r == "NACK":
                 return None
             if len(r) != 2 or any(c not in "0123456789abcdefABCDEF" for c in r):
                 raise AssertionError(f"Invalid I2C reply: {r!r}")
             return int(r, 16)
-        r = self.io.line(f"READ,{addr},{reg}")
+        r = self.io.query(f"READ,{addr},{reg}")
         if r == "NO_ACK":
             return None
         if not r.startswith("D=") or not r[2:].isdecimal():
@@ -100,7 +101,7 @@ def test_input_count(pair, hz, n):
     bench, dut = pair
     dut.clear_count()
     assert dut.count() == 0
-    bench.pulse(hz=hz, count=n)
+    bench.send(frequency_hz=hz, count=n)
     assert dut.count() == n
 
 
@@ -122,7 +123,7 @@ def test_i2c_nack_recovery(pair):
 def test_injection(family):
     broken = Bench(ProtocolLink(family, "open-wire"), lambda event: None)
     with pytest.raises(RigError, match="GP11"):
-        broken.pulse(count=8, hz=1000)
+        broken.send(count=8, frequency_hz=1000)
     lost = Bench(ProtocolLink(family, "lost-edge"), lambda event: None)
-    lost.pulse(count=8, hz=1000)
+    lost.send(count=8, frequency_hz=1000)
     assert Dut(lost, family).count() == 7

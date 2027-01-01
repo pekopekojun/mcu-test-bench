@@ -1,4 +1,4 @@
-"""Pico transport and bench operations for USB and simulated rigs."""
+"""Pico link and the basic roles: uart, spi, pulses and i2c_device."""
 
 from .limits import valid_spi, valid_uart, MAX_SPI_BYTES, MAX_UART_CHARS
 import json
@@ -99,56 +99,9 @@ class UsbLink:
         self.io.close()
 
 
-class SimLink:
-    """Diagnostic protocol A. No timing or electrical model."""
-
-    def __init__(self):
-        self.edges = 0
-        self.mem = {}
-
-    def call(self, op, **a):
-        if op == "hello":
-            return {
-                "fw": PICO_FW,
-                "api": 2,
-                "build": "RPI_PICO2",
-                "uid": "sim-a",
-                "target_i2c": True,
-            }
-        if op == "release":
-            self.mem.clear()
-            return True
-        if op == "burst":
-            n = a["count"]
-            self.edges += n
-            return sum(2 << (2 * i) for i in range(n))
-        if op == "register":
-            self.mem[a["reg"]] = a["value"]
-            return True
-        if op != "line":
-            raise RigError(f"Unexpected operation {op}")
-        line = a["text"]
-        if line == "VERSION?":
-            return "V:sim-1"
-        if line == "PING":
-            return "PONG"
-        if line == "CLR":
-            self.edges = 0
-            return "OK"
-        if line == "COUNT?":
-            return str(self.edges)
-        if line.startswith("RD "):
-            _, addr, reg = line.split()
-            if int(addr, 16) != 0x50:
-                return "NACK"
-            return "%02X" % self.mem.get(int(reg, 16), 0)
-        return "ERR"
-
-    def close(self):
-        pass
-
-
 class Bench:
+    """One Pico. The link is USB or the simulated Pico in sim_pico.py."""
+
     def __init__(self, link, log):
         self.blocked = threading.Event()
         self.gate = threading.Lock()
@@ -189,14 +142,21 @@ class Bench:
                 event["usb"] = self.link.last_write
             self.log(event)
 
-    def pulse(self, *, hz, count, verify_feedback=True):
+    def command(self, op, **args):
+        """Run an operation that only acknowledges."""
+        if (op.startswith("i2c_") or op == "register") and not self.hello["target_i2c"]:
+            raise RigError("machine.I2CTarget required on Pico")
+        if self.call(op, **args) is not True:
+            raise RigError(f"{op} was not acknowledged")
+
+    def send(self, *, frequency_hz, count, verify_feedback=True):
         if (
             type(count) is not int
-            or type(hz) is not int
-            or not (1 <= count <= 16 and 1000 <= hz <= 20000)
+            or type(frequency_hz) is not int
+            or not (1 <= count <= 16 and 1000 <= frequency_hz <= 20000)
         ):
-            raise ValueError("PoC: count=1..16, hz=1000..20000, integer")
-        samples = self.call("burst", hz=hz, count=count)
+            raise ValueError("Expected integers: count 1..16, frequency 1000..20000 Hz")
+        samples = self.call("burst", hz=frequency_hz, count=count)
         expected = int("10" * count, 2)
         if verify_feedback and samples != expected:
             raise RigError(
@@ -205,18 +165,16 @@ class Bench:
         return samples
 
     def set_register(self, reg, value):
-        if not self.hello["target_i2c"]:
-            raise RigError("machine.I2CTarget required on Pico")
         if not 0 <= reg < 256 or not 0 <= value < 256:
             raise ValueError("Register and value must be bytes")
-        self.call("register", reg=reg, value=value)
+        self.command("register", reg=reg, value=value)
 
-    def line(self, text):
-        if not valid_uart(text):
+    def query(self, command):
+        if not valid_uart(command):
             raise ValueError(f"1..{MAX_UART_CHARS} printable ASCII characters")
-        return self.call("line", text=text)
+        return self.call("line", text=command)
 
-    def spi(self, data):
+    def transfer(self, data):
         if not valid_spi(data):
             raise ValueError(f"SPI frame size must be 1..{MAX_SPI_BYTES} bytes")
         return bytes.fromhex(self.call("spi", hexdata=data.hex()))

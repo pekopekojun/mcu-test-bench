@@ -170,7 +170,6 @@ def test_pico_io_dispatch(rig):
         SimpleNamespace(call=lambda op, **kw: handle(op, kw)), lambda event: None
     )
     io = PicoIO(hw, {"A": 12, "B": 13, "VIN": 26})
-    assert hw.hello["io"] == 1
     io.high("A")
     assert pins.modes[12] == (pins.OUT, 1)
     io.hiz("A")
@@ -286,12 +285,12 @@ def test_panel_gpio_aliases(rig):
     from mtb.pico_io import PicoIO
     from mtb.plan import configure
 
-    _, _, handle, _, pins = rig
+    faults, _, _, _, pins = rig
     target = Path(__file__).resolve().parents[1] / "targets" / "pico_io.json"
     profile = {"devices": {"bridge": {"driver": "pico"}}, "roles": {}}
     config, _ = configure(profile, target, hardware=False, flash=False)
     io = PicoIO(
-        SimpleNamespace(call=lambda op, **kw: handle(op, kw)),
+        faults.bench,
         config["devices"]["bridge"]["pins"],
     )
     groups = {
@@ -314,7 +313,7 @@ def test_panel_gpio_aliases(rig):
 
 @pytest.mark.parametrize("pin", [10, 11])
 def test_timer_gpio_shared_with_burst(rig, pin):
-    from mtb.faults import SimPico
+    from mtb.sim_pico import SimPico
 
     _, engines, handle, _, pins = rig
     handle.__globals__["machine"].PWM = lambda *a, **kw: SimpleNamespace(

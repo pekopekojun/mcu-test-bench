@@ -2,24 +2,25 @@
 
 from unittest.mock import Mock
 import pytest
-from mtb.bench import Bench, RigError, SimLink
+from mtb.bench import Bench, RigError
+from mtb.sim_pico import SimPico
 
 
 @pytest.mark.parametrize(
     "count,hz", [(0, 1000), (17, 1000), (10, 999), (1, 20001), (1.1, 1500)]
 )
 def test_invalid_requests_never_sent(count, hz):
-    io = SimLink()
+    io = SimPico()
     b = Bench(io, lambda ev: None)
     with pytest.raises(ValueError):
-        b.pulse(count=count, hz=hz)
+        b.send(count=count, frequency_hz=hz)
     assert io.edges == 0
 
 
 @pytest.mark.parametrize("count", range(1, 17))
 def test_feedback_width(count):
-    b = Bench(SimLink(), lambda ev: None)
-    assert b.pulse(hz=1000, count=count) == (0xAAAAAAAA >> (2 * (16 - count)))
+    b = Bench(SimPico(), lambda ev: None)
+    assert b.send(frequency_hz=1000, count=count) == (0xAAAAAAAA >> (2 * (16 - count)))
 
 
 def test_usb_framing(monkeypatch):
