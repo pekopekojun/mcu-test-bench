@@ -162,7 +162,7 @@ test.value="09";
 const source=get("source"),monitor=get("monitor");
 const spiFault="11 / 12";
 function choose(){
- const options={[spiFault]:["1セット","2セット"],GPIO:["P","Q","T","X"],"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
+ const options=["01","02","03"].includes(test.value)?["通常","BNC"]:{[spiFault]:["1セット","2セット"],GPIO:["P","Q","T","X"],"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
  source.replaceChildren(...options.map(k=>new Option(k,k)));
  get("observe").hidden=test.value!==spiFault;
  monitor.checked=false;
@@ -177,14 +177,17 @@ function draw(){
  const watch=id===spiFault&&monitor.checked;
  const group=id==="GPIO"?source.value:"";
  const block=groups.findIndex(([code])=>code===group);
- const active=dual?[...uart,"G3","S1","S2","S3"]:group?["G"+block,...groups[block][3].map((_,i)=>group+(i+1))]:ad&&id==="04"?["G9","DIO6","DIO7"]:ad&&id==="07"?["DIO4"]:standard;
- const note=ad&&id==="04"?"DIO6 → 診断 RX、DIO7 ← 診断 TX。Pico 2 の U1・U2 は接続しない。":
+ const bnc=source.value==="BNC";
+ const direct=bnc&&id!=="02";
+ const active=bnc?(direct?["COAX"]:["DIO0","G9"]):dual?[...uart,"G3","S1","S2","S3"]:group?["G"+block,...groups[block][3].map((_,i)=>group+(i+1))]:ad&&id==="04"?["G9","DIO6","DIO7"]:ad&&id==="07"?["DIO4"]:standard;
+ const note=bnc?(direct?"W1（0 Ω）と CH1（DC 結合）を同軸で直結。J5 と DUT は不要。":"W1 の中心を DIO0 入力へ、外皮を G9 へ。DUT は外す。"):ad&&id==="04"?"DIO6 → 診断 RX、DIO7 ← 診断 TX。Pico 2 の U1・U2 は接続しない。":
             ad&&id==="07"?"DUT を外して DIO4 と DIO5 だけを短絡。DIO2・3 は CS・SCK 出力。終了後は短絡線を外す。":message;
- const solo=!active.some(k=>/^G/.test(k));
+ const solo=bnc||!active.some(k=>/^G/.test(k));
  board.disabled=solo;
  const st=!solo&&board.selectedIndex===0;
  const alt={...({"01":{W1:"AD3 直結 CH1+",G8:"AD3 直結 CH1−"},"02":{W1:"DIO0"},"03":{W1:"AD3 直結 CH1+",G8:"AD3 直結 CH1−"},
                  "07":ad?{DIO4:"DIO5 / MISO"}:{S3:"S4 / MISO"},"17":{X1:"X2 + M1"}}[id]||{})};
+ if(bnc)Object.assign(alt,{COAX:"CH1 BNC",DIO0:"W1 BNC 中心",G9:"W1 BNC 外皮"});
  if(group){
   alt[active[0]]=st?"CN6-6 / GND":"GND";
   for(const k of active.slice(1))alt[k]="DUT 端子・方向を記入";
@@ -197,12 +200,13 @@ function draw(){
   get("route").textContent="Pico 2　／　"+selector[group]+"。未使用の JP-M は開放。";
  }
  const route=get("route");
+ if(bnc)route.textContent="AD3 BNC ／ "+(direct?"パネル配線なし":"J5 は DIO・GND のみ")+" ／ JP-M 開放";
  if(id===spiFault){
   route.textContent=(dual?"1号機 UART、2号機 SPI。両方の GND を DUT へ ／ pico_dual_spi.json":"1セット ／ pico_faults.json")+" ／ JP-M 開放";
   if(dual&&watch)route.textContent+=" ／ 観測は2号機";
  }
  route.textContent+=watch?"　／　J4B・JP-L 左3本を接続（D4 CS・D5 SCK・D6 MOSI）。D7 開放。":"　／　JP-L 開放";
- const roles={};
+ const roles=direct?{COAX:["W1", "→", "BNC"]}:{};
  if(id===spiFault){
   if(dual){alt.G3="DUT GND";roles.G3=["GND","","2号"];roles.G0=["GND","","1号"];}
   for(const k of ["U1","U2","S1","S2","S3"]){
@@ -218,7 +222,7 @@ function draw(){
   roles.P1=["PWM H","←",ad?"DIO2":"D2"];roles.P2=["PWM L","←",ad?"DIO3":"D3"];
  }
  const ends={"01":[],"02":["DIO0"],"03":[],"07":ad?["DIO5"]:["S4"],"17":["X2","M1"],"18":["X2"]};
- const marked=new Set([...active,...(ends[id]||[])]);
+ const marked=new Set(bnc?active:[...active,...(ends[id]||[])]);
  for(const [k,p] of Object.entries(pins)){
   p.line.classList.toggle("active",marked.has(k));
   if(p.role){
