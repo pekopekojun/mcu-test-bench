@@ -75,7 +75,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <colgroup><col style="width:7%"><col style="width:20%"><col style="width:32%"><col style="width:14%"><col style="width:27%"></colgroup>
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
-<footer>手配線基板（J1＋J6）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　共通 GND クリップ用 SG1（右端）・SG2（左手前）・SG3（右手前）。AD3 オシロは別配線。SPI は DUT スレーブ時の方向。<br>
+<footer>手配線基板（J1＋J6）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　共通 GND クリップ用 SG1（左端）・SG2（左手前）・SG3（右手前）。AD3 オシロは別配線。SPI は DUT スレーブ時の方向。<br>
 試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
 <script>
 const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
@@ -162,7 +162,7 @@ test.value="09";
 const source=get("source"),monitor=get("monitor");
 const spiFault="11 / 12";
 function choose(){
- const options={[spiFault]:["A 単独","A ＋ B"],GPIO:["P","Q","T","X"],"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
+ const options={[spiFault]:["1セット","2セット"],GPIO:["P","Q","T","X"],"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
  source.replaceChildren(...options.map(k=>new Option(k,k)));
  get("observe").hidden=test.value!==spiFault;
  monitor.checked=false;
@@ -177,7 +177,7 @@ function draw(){
  const watch=id===spiFault&&monitor.checked;
  const group=id==="GPIO"?source.value:"";
  const block=groups.findIndex(([code])=>code===group);
- const active=group?["G"+block,...groups[block][3].map((_,i)=>group+(i+1))]:ad&&id==="04"?["G9","DIO6","DIO7"]:ad&&id==="07"?["DIO4"]:standard;
+ const active=dual?[...uart,"G3","S1","S2","S3"]:group?["G"+block,...groups[block][3].map((_,i)=>group+(i+1))]:ad&&id==="04"?["G9","DIO6","DIO7"]:ad&&id==="07"?["DIO4"]:standard;
  const note=ad&&id==="04"?"DIO6 → 診断 RX、DIO7 ← 診断 TX。Pico 2 の U1・U2 は接続しない。":
             ad&&id==="07"?"DUT を外して DIO4 と DIO5 だけを短絡。DIO2・3 は CS・SCK 出力。終了後は短絡線を外す。":message;
  const solo=!active.some(k=>/^G/.test(k));
@@ -190,27 +190,23 @@ function draw(){
   for(const k of active.slice(1))alt[k]="DUT 端子・方向を記入";
  }
  const jump=id==="09"?"T3":id==="16"?"P1・P2":"";
- const path=jump?(ad?"J5 AD3":"J4A Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico A");
- get("route").textContent=(id==="09"?"Pico A ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4A）")+"へ。他は開放。":"全て開放。")+(jump?"　観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
+ const path=jump?(ad?"J5 AD3":"J4A Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico 2");
+ get("route").textContent=(id==="09"?"Pico 2 ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4A）")+"へ。他は開放。":"全て開放。")+(jump?"　観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
  if(group){
-  const selector={P:"JP-M の P1・P2 を右（A）",T:"T1・T2 は JP-T を A、T3 は JP-M を右（A）",Q:"JP-Q を A",X:"JP-X を A"};
-  get("route").textContent="Pico A　／　"+selector[group]+"。未使用の JP-M は開放。";
+  const selector={P:"JP-M の P1・P2 を右",T:"JP-M の T3 を右",Q:"直結",X:"直結"};
+  get("route").textContent="Pico 2　／　"+selector[group]+"。未使用の JP-M は開放。";
  }
  const route=get("route");
  if(id===spiFault){
-  route.textContent=(dual?"A ＋ B　／　JP-U → A、JP-S 4本 → B　／　pico_dual_spi.json":"A 単独　／　JP-U・JP-S → A　／　pico_faults.json")+"　／　JP-M 開放";
- }else if(active.includes("U1")){
-  route.textContent+="　JP-U"+(active.includes("I1")?"・JP-I":active.includes("T1")?"・JP-T":"")+" → A";
- }else if(id==="07"&&!ad){
-  route.textContent+="　JP-S → A";
- }else if(id==="17"||id==="18"){
-  route.textContent+="　JP-X → A";
+  route.textContent=(dual?"1号機 UART、2号機 SPI。両方の GND を DUT へ ／ pico_dual_spi.json":"1セット ／ pico_faults.json")+" ／ JP-M 開放";
+  if(dual&&watch)route.textContent+=" ／ 観測は2号機";
  }
  route.textContent+=watch?"　／　J4B・JP-L 左3本を接続（D4 CS・D5 SCK・D6 MOSI）。D7 開放。":"　／　JP-L 開放";
  const roles={};
  if(id===spiFault){
+  if(dual){alt.G3="DUT GND";roles.G3=["GND","","2号"];roles.G0=["GND","","1号"];}
   for(const k of ["U1","U2","S1","S2","S3"]){
-   const p=pins[k],slot=dual&&k.startsWith("S")?"B":"A";
+   const p=pins[k],slot=dual&&k.startsWith("S")?"2号":"1号";
    roles[k]=[p.name,p.arrow,slot+" "+p.pin];
   }
  }

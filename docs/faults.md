@@ -27,7 +27,7 @@ TP10 は異常の種類ごとに独立した2ケースです。TP12 の反転規
 
 ### 実機で SPI の2ケースだけを実行
 
-[共通基板](../hardware/README.md)では A 1台なら JP-U・JP-S を A に設定します。2台で分担するときは JP-U を A、JP-S の4本を B とし、[pico_dual_spi.json](../profiles/pico_dual_spi.json) を別名の `profiles/dual.local.json` にコピーします。両台のポートと UID を設定し、次のコマンドの `--rig` をそのファイルに変更します。**2台用設定は `-k spi` 専用**です。`faults` が B に固定されるため、TP10・13・14 は1台用設定に戻します。
+[共通基板](../hardware/README.md)は1セットで使用できます。2セットで分担するときは1号機（A）から UART、2号機（B）から SPI を DUT に配線し、両方の GND を DUT に接続します。[pico_dual_spi.json](../profiles/pico_dual_spi.json) を別名の `profiles/dual.local.json` にコピーします。両台のポートと UID を設定し、次のコマンドの `--rig` をそのファイルに変更します。**2台用設定は `-k spi` 専用**です。`faults` が B に固定されるため、TP10・13・14 は1台用設定に戻します。
 
 ```powershell
 python -m pytest -v tp/test_faults.py --rig=profiles/faults.local.json --hardware -k spi
