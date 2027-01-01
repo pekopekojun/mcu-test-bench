@@ -1,6 +1,6 @@
 # 測定器操作説明書｜MCU Test Bench
 
-**対象**　Windows／PowerShell、Python 3.12。既存のテストプログラム（TP）から測定器を操作する手順です。実機での確認状況は[一覧](status.md)にあります。
+**対象**　Windows／PowerShell、Python 3.12 です。既存のテストプログラム（TP）から測定器を操作する手順です。実機での確認状況は[一覧](status.md)にあります。
 
 | やりたいこと | 必要な機器 | 操作例 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | SWD で CPU・RAM を読む | CMSIS-DAP / J-Link | [TP15 接続手順](debug.md) |
 | 波形・実測値を確認する | PC | [結果とトラブル対処](#results) |
 
-**初回の推奨順**　PC 模擬 → AD3 単体の TP01 → 保存画像を確認 → 必要な機器を追加。
+**初回の推奨順**　PC 模擬 → AD3 単体の TP01 → 保存画像を確認 → 必要な機器を追加します。
 
 ## 1　PC の準備
 
@@ -33,10 +33,10 @@
 
 ### 実機を使う前のチェック
 
-- [ ] モータ、インバータ、負荷を外す。本書では信号 GND を共有できる 3.3 V ロジック回路に限定する。
-- [ ] 配線変更前に出力を OFF にし、給電を止める。出力同士を接続しない。片側だけ無給電の状態で信号を印加しない。
-- [ ] 接地型オシロのグランドリードは接地できる基準点にだけ接続する。電力段や浮いた電位には接続しない。[DHO800 取扱説明書](https://au.rigol.com/Images/DHO800_UserGuide_EN_tcm7-5920.pdf#page=15)
-- [ ] 使うチャネル、入出力方向、定格、電圧・電流上限、手動停止方法を確認する。同じ機器を他のソフトや別の試験から操作しない。
+- [ ] モータ、インバータ、負荷を外します。本書では信号 GND を共有できる 3.3 V ロジック回路に限定します。
+- [ ] 配線変更前に出力を OFF にし、給電を止めます。出力同士を接続しません。片側だけ無給電の状態で信号を印加しません。
+- [ ] 接地型オシロのグランドリードは接地できる基準点にだけ接続します。電力段や浮いた電位には接続しません。[DHO800 取扱説明書](https://au.rigol.com/Images/DHO800_UserGuide_EN_tcm7-5920.pdf#page=15)
+- [ ] 使うチャネル、入出力方向、定格、電圧・電流上限、手動停止方法を確認します。同じ機器を他のソフトや別の試験から操作しません。
 
 ### 接続設定の作り方
 
@@ -86,7 +86,7 @@ tp.expect_range(actual=pwm.frequency_hz, minimum=15840, maximum=16160,
 ```
 
 - with の中で出力・取得し、抜けると出力停止処理が走ります。直流は `with lab.awg.dc(voltage_v=1.65):` を使います。
-- 時間窓の目安は points ÷ rate_hz。上記は約 2.048 ms。遅い信号で周期不足なら点数を増やすかレートを下げます。解析には実際の取得レートを使います。
+- 時間窓の目安は points ÷ rate_hz です。上記は約 2.048 ms です。遅い信号で周期不足なら点数を増やすかレートを下げます。解析には実際の取得レートを使います。
 
 <a id="dho"></a>
 
@@ -141,7 +141,7 @@ Copy-Item profiles/mixed.json profiles/dho.local.json
 python -m pytest -v tp/test_signals.py -k tp01 --rig=profiles/dho.local.json --hardware
 ```
 
-**確認**　終了時は DHO が STOP。通常表示メモリの波形が scope_pwm.png に保存されます。連続表示に戻すときは本体で RUN にします。一定電圧でエッジがない TP03 には AD3 を使います。
+**確認**　終了時は DHO が STOP です。通常表示メモリの波形が scope_pwm.png に保存されます。連続表示に戻すときは本体で RUN にします。一定電圧でエッジがない TP03 には AD3 を使います。
 
 <a id="logic8"></a>
 
@@ -175,13 +175,13 @@ tp.expect_range(actual=actual_v, minimum=3.2, maximum=3.4,
                 unit="V", description="無負荷時の出力電圧")
 ```
 
-**確認**　電源自身の読出しが 3.2～3.4 V、終了後は本体表示で CH1 が OFF。外部電圧計による校正は別途必要です。通信断や強制終了時は自動停止を前提にせず、直ちに本体で出力を停止してください。
+**確認**　電源自身の読出しが 3.2～3.4 V、終了後は本体表示で CH1 が OFF です。外部電圧計による校正は別途必要です。通信断や強制終了時は自動停止を前提にせず、直ちに本体で出力を停止してください。
 
 <a id="dp100"></a>
 
 ### 5.1　ALIENTEK DP100（USB HID）
 
-**初回は無負荷で実施。** 公開された通信解析例に基づく試作ドライバです。実機・ファームウェアごとの互換性は未確認です。
+**初回は無負荷で実施です。** 公開された通信解析例に基づく試作ドライバです。実機・ファームウェアごとの互換性は未確認です。
 
 1. DUT と負荷を外し、DP100 に給電します。出力 OFF、起動時の自動出力 OFF を確認します。
 2. **PC と接続する前に** DP100 の USB-A をスレーブモード（USBD）に設定します。USBH は給電側になるため PC に接続しません。USBD 表示を確認してからメーカー指定の通信ケーブルで接続します。
@@ -203,9 +203,9 @@ python -m pytest -v tp/test_power.py -k tp08 --rig=profiles/dp100.local.json --h
 
 **確認**　電源の電圧読出しが 3.2～3.4 V、終了後は本体で OFF を確認します。通信断や OFF unconfirmed の場合は本体で直ちに出力停止を確認してください。自動停止の保証はありません。
 
-- 電圧は 10 mV、電流は 1 mA 刻み。フレームワーク共通上限は 5 V、3 A。各設定ファイルの上限も適用します。
+- 電圧は 10 mV、電流は 1 mA 刻みです。フレームワーク共通上限は 5 V、3 A です。各設定ファイルの上限も適用します。
 - 電圧取得時に電流も読み取り、ケース別 events.jsonl の measured_mV と measured_mA に記録します。DP100 固有の電流取得は lab.power.measure_current_a() です。
-- USB HID の VID/PID は 2E3C:AF01。識別、プリセット、出力状態、応答長、CRC が合わない場合は確認を省略せず、機種・FW・通信モードを確認してください。
+- USB HID の VID/PID は 2E3C:AF01 です。識別、プリセット、出力状態、応答長、CRC が合わない場合は確認を省略せず、機種・FW・通信モードを確認してください。
 - [本体取扱説明書 §4.2](https://akizukidenshi.com/goodsaffix/DP100_manual.pdf) ／ [HID 通信の解析例](https://www.weigu.lu/other_projects/python_coding/dp100_manipulator/index.html)
 
 <a id="pico"></a>
@@ -227,7 +227,7 @@ Copy-Item profiles/pico.json profiles/pico.local.json
 python -m pytest -v tp/test_spi.py -k tp07 --rig=profiles/pico.local.json --hardware
 ```
 
-**DUT を使うときは給電を止めて短絡線を外します。** [Pico 2 と DUT の配線・C コード](pico_setup.md#dut)を確認してください。 以下の TP04～06 は [試験用コマンド A](../dut/agent.h) の実装が必要です。ファイルは `tp/test_dut.py`、`-k` で対象を選びます。[pico.json](../profiles/pico.json) の `roles` を下表と照合してください。
+**DUT を使うときは給電を止めて短絡線を外します。** [Pico 2 と DUT の配線・C コード](dut_setup.md)を確認してください。 以下の TP04～06 は [試験用コマンド A](../dut/agent.h) の実装が必要です。ファイルは `tp/test_dut.py`、`-k` で対象を選びます。[pico.json](../profiles/pico.json) の `roles` を下表と照合してください。
 
 | TP | 必要な役割 | 接続 | 操作と確認 |
 |---|---|---|---|
@@ -264,21 +264,10 @@ tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
 
 画像や診断ファイルは、該当する処理が実行された場合に作られます。レポートの指定を忘れた場合は[保存済みの結果から再生成](automation.md#evidence)できます。
 
-**終了時**　pytest の最終結果を確認 → 電源出力 OFF と発生器停止を本体等で確認 → 給電を止めて配線変更。画像の保存成功と目視判定は区別します。
+**終了時**　pytest の最終結果を確認 → 電源出力 OFF と発生器停止を本体等で確認 → 給電を止めて配線変更します。画像の保存成功と目視判定は区別します。
 
 ### 困ったとき
 
-| 症状 | 切り分け |
-|---|---|
-| Replace example identifiers | local.json の YOUR_ が残っていないか、--rig のパスを確認 |
-| Role ... is missing | 選択した TP に必要な roles を確認。TP01 は awg と scope、TP02 は awg と logic |
-| AD3 が開けない | WaveForms GUI を閉じ、完全なシリアル番号と DWF の導入を確認 |
-| DHO did not start running | 取得前に RUN へ移らない。本体の操作画面と USB 接続を確認。前回の波形を誤って読まないための確認 |
-| DHO trigger timeout | CH 表示、信号源、トリガレベルと極性を確認。待ち時間は約5秒 |
-| Unexpected VISA device | resource と *IDN? の型番・シリアルを照合。別の機器なら出力しない |
-| Logic 8 が見つからない | Logic 2 の起動、API 有効化、TCP ポート（既定10430）、device_id を確認 |
-| 周期不足・パルス数不足 | 先に波形を確認。取得窓、レート、信号線、GP11 の帰還、アイドルレベルを順に確認 |
-| Pico UID mismatch | COM 番号と個体を再確認。端末の占有を解除し main.py を確認 |
-| DP832 が停止しない | 本体で直ちに OFF。自動再試行せず、負荷を外した状態で設定と通信を点検 |
+[メッセージ別の対処](troubleshooting.md)を参照してください。**電源や出力が止まらないときは、機器本体で直ちに OFF にします。**
 
 [共通 API](../mtb/api.py) ／ [TP 作成と判定方法](tp_authoring.md) ／ [機器ドライバの追加](instruments.md)

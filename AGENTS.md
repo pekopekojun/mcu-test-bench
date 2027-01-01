@@ -7,7 +7,9 @@ Cortex-M0～M33 の実機統合テスト環境です。Python 3.12 / pytest、�
 | テストプログラム（TP）を追加・変更する | **[AI 向け指示書](docs/AI_TP_Guide.md)（必読）** |
 | 仕様の書き方・結果の見方 | [TP の作成と試験仕様 JSON](docs/tp_authoring.md) |
 | 測定器ドライバを追加する | [ドライバの追加](docs/instruments.md#drivers) |
-| 基板・配線を扱う | [接続治具](hardware/README.md) |
+| 配線を扱う ／ 基板を設計する | [治具の使い方](hardware/README.md) ／ [治具の設計](hardware/design.md) |
+| DUT 側の処理を書く | [DUT の接続と診断コマンド](docs/dut_setup.md) |
+| `pico/main.py` を変更する | [版管理と更新手順](docs/pico_maintenance.md#update) |
 | どこまで実機で確認済みか | [確認状況](docs/status.md) |
 | 残っている課題を選ぶ | [GitHub Issues](https://github.com/pekopekojun/mcu-test-bench/issues) |
 
@@ -50,4 +52,7 @@ git diff --check
 
 ## 資料の文体
 
-日本語の本文は「です・ます」で統一します。表の項目、見出し、図のラベルでは体言止めを使えます。略語は初出で説明するか、用語集にリンクします。
+日本語の本文は「です・ます」で統一します。表の項目、見出し、図のラベルでは体言止めを使えます。略語は初出で説明するか、用語集にリンクします。文末は `checks/test_docs_style.py` で検査します。
+
+- 1つの箇条書きには、1つのことだけを書きます。手順は番号付き、条件と対処は表にします。
+- 同じ説明を複数の資料に書きません。停止時の動作は [pico_maintenance.md](docs/pico_maintenance.md#stop)、エラーの対処は [troubleshooting.md](docs/troubleshooting.md)、実機の確認状況は [status.md](docs/status.md) にだけ書き、ほかからリンクします。

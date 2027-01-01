@@ -8,7 +8,7 @@
 
 ## 条件の組合せ・要求対応
 
-[TP18](../tp/test_matrix.py) を PC で試す。
+[TP18](../tp/test_matrix.py) を PC で試します。
 
 ```sh
 python -m pytest tp/test_matrix.py --reports --requirements-json targets/requirements.example.json
@@ -22,7 +22,7 @@ python -m pytest tp/test_matrix.py --reports --requirements-json targets/require
 
 **「未紐付け」** は要求 ID がない試験です。**NOT RUN** は[指定した要求一覧](../targets/requirements.example.json)のうち、今回の結果にない要求です。試験未設計と今回の実行対象外の両方を含みます。
 
-実機は [TP17 の設定](pico_io.md)を使い、DUT を外して GP20 と GP21 を接続する。
+実機は [TP17 の設定](pico_io.md)を使い、DUT を外して GP20 と GP21 を接続します。
 
 ```sh
 python -m pytest tp/test_matrix.py --hardware --rig profiles/pico_io.local.json --dut targets/pico_io.json --reports
@@ -70,16 +70,16 @@ result = pair.measure_delay("IRQ_INPUT", "IRQ_OUTPUT", repeat=100)
 tp.expect_range(actual=result.max_us, minimum=0, maximum=5, unit="us", description="最大応答時間")
 ```
 
-- 例の 5 µs は仮の仕様値。DUT の割込み処理で応答ピンを立ち上げる。GPIO 操作時間も含む。
-- repeat は同一取得窓内に必要な最小ペア数。両信号の立上りを順番に照合して全ペアを集計する。端で切れた応答や欠落で対応が崩れた場合はエラー。両方の信号が同時に欠落した場合は独立した刺激回数とも照合する。
-- `lab.logic.measure_delay(trigger="IRQ_INPUT",response="IRQ_OUTPUT",repeat=100)` で取得と集計をまとめられる。時間はサンプル間隔単位。PC・USB の往復時間は使わない。
-- `pair.measure_period("IRQ_INPUT")` と `pair.measure_width("IRQ_OUTPUT",high=True)` も同じ統計を返す。count、min_us、max_us、mean_us、std_us（母標準偏差）、jitter_us（最大－最小）を使用できる。
+- 例の 5 µs は仮の仕様値です。DUT の割込み処理で応答ピンを立ち上げます。GPIO 操作時間も含みます。
+- repeat は同一取得窓内に必要な最小ペア数です。両信号の立上りを順番に照合して全ペアを集計します。端で切れた応答や欠落で対応が崩れた場合はエラーです。両方の信号が同時に欠落した場合は独立した刺激回数とも照合します。
+- `lab.logic.measure_delay(trigger="IRQ_INPUT",response="IRQ_OUTPUT",repeat=100)` で取得と集計をまとめられます。時間はサンプル間隔単位です。PC・USB の往復時間は使いません。
+- `pair.measure_period("IRQ_INPUT")` と `pair.measure_width("IRQ_OUTPUT",high=True)` も同じ統計を返します。count、min_us、max_us、mean_us、std_us（母標準偏差）、jitter_us（最大－最小）を使用できます。
 
 <a id="swd"></a>
 
 ## SWD デバッグ
 
-[接続手順](debug.md)を参照。--dut の elf に実行中の FW と一致する ELF / AXF、svd に対象 MCU のローカル CMSIS-SVD パスを指定する。
+[接続手順](debug.md)を参照してください。--dut の elf に実行中の FW と一致する ELF / AXF、svd に対象 MCU のローカル CMSIS-SVD パスを指定します。
 
 ```python
 lab.debug.wait_variable("ready", expected=1, timeout_ms=500)
@@ -91,9 +91,15 @@ with lab.debug.halted():
     lab.debug.write_variable("adc_buffer[3]", 123)
 ```
 
-- 構造体と固定長1次元配列は DWARF 型情報と一意なシンボルが必要。末端は1・2・4バイトの整数として扱う。符号付きは signed=True。ビットフィールド・ポインタ参照は対象外。ブロックは最大1 MiB。アドレスは対象に合わせて変更する。
-- SVD は peripheral.register を読み出す。周辺回路単位の派生（derivedFrom）に対応。レジスタ単位の派生・クラスタ・配列は非対応。読出しに副作用のないことを対象マニュアルでも確認する。
-- 判定の期待値・実測値を帳票に出す場合は tp.expect_equal や tp.wait_until を直接使う。
+| 対象 | できること | 対象外 |
+|---|---|---|
+| 変数 | 構造体と固定長の1次元配列。末端は 1・2・4 バイトの整数として扱います。符号付きは `signed=True` | ビットフィールド、ポインタ参照 |
+| ブロック読出し | 最大 1 MiB。アドレスは対象に合わせて変えます | — |
+| レジスタ（SVD） | `周辺回路名.レジスタ名` で指定。周辺回路単位の派生（derivedFrom）に対応 | レジスタ単位の派生、クラスタ、配列 |
+
+- 変数には、DWARF 型情報と一意なシンボルが必要です。
+- レジスタは、読出しに副作用がないことを対象のマニュアルでも確認します。
+- 期待値と実測値をレポートに出す場合は、`tp.expect_equal` や `tp.wait_until` を直接使います。
 
 ```python
 with lab.debug.breakpoint("HardFault_Handler") as address:
@@ -102,13 +108,17 @@ with lab.debug.breakpoint("HardFault_Handler") as address:
     context = lab.debug.fault_context()
 ```
 
-上記は停止中の MCU で例外を意図的に試験する例。ハードウェアブレークポイントを終了時に解除する。ヒット後の CPU は停止したまま。タイムアウトは実行を停止しない。停止位置の PC、LR、SP、xPSR、MSP、PSP、例外番号を記録する。スタックからの障害発生元の復元は行わない。TP 失敗時も停止状態なら failure.json に採取する。
+上は、停止中の MCU で例外をわざと発生させる試験の例です。
+
+- ハードウェアブレークポイントは終了時に解除します。**停止位置に達した後、CPU は止まったままです。** タイムアウトしても実行は止まりません。
+- 記録するのは、停止位置の PC、LR、SP、xPSR、MSP、PSP、例外番号です。スタックから障害の発生元をたどる処理は行いません。
+- TP が失敗したときも、停止状態なら `failure.json` に記録します。
 
 <a id="virtual"></a>
 
 ## Pico 仮想周辺機器
 
-[Pico 2 の初期設定](pico_setup.md#pico-setup)後、hello 応答の virtual が 1 であることを確認する。[設定例](../profiles/pico_virtual.json) の port と uid を実機に合わせる。DUT や電力段との出力競合を避け、事前に波形を確認する。
+[Pico 2 の初期設定](pico_setup.md#pico-setup)後、hello 応答の virtual が 1 であることを確認します。[設定例](../profiles/pico_virtual.json) の port と uid を実機に合わせます。DUT や電力段との出力競合を避け、事前に波形を確認します。
 
 ```python
 with lab.peripheral.spi_slave(reply=0xA5) as sensor:

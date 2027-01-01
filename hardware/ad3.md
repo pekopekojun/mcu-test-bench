@@ -4,7 +4,7 @@
 
 ## BNC 拡張ボードを使う場合
 
-Digilent Discovery BNC Adapter を AD3 本体に直接装着する。共通基板への機械的な直挿しは想定しない。PC との USB 接続と Python のプロファイルは共通。
+Digilent Discovery BNC Adapter を AD3 本体に直接装着します。共通基板への機械的な直挿しは想定しません。PC との USB 接続と Python のプロファイルは共通です。
 
 | 信号 | BNC 装着時の接続 |
 |---|---|
@@ -12,7 +12,7 @@ Digilent Discovery BNC Adapter を AD3 本体に直接装着する。共通基�
 | W1・W2 | BNC 出力から対象へ直接接続。J5 の9・10番はハーネスで未結線とし、パネルの W1・W2 には出力されない |
 | DIO0～15・GND | 外周の 2×15 ヘッダから J5 へ。下表の J5 5・6・11・12 番に GND、15～30 番に対応する DIO のみを結線 |
 
-**BNC 用ハーネスは20線**。ヘッダの向きと信号名を実物で照合し、通常用と区別する。オシロだけなら J5 は不要。接続先が共通 GND に接続可能なことを確認する。
+**BNC 用ハーネスは20線**です。ヘッダの向きと信号名を実物で照合し、通常用と区別します。オシロだけなら J5 は不要です。接続先が共通 GND に接続可能なことを確認します。
 
 | TP | BNC 用配線（DUT なし、JP-M・JP-L 開放） |
 |---|---|
@@ -20,7 +20,7 @@ Digilent Discovery BNC Adapter を AD3 本体に直接装着する。共通基�
 | 02 | BNC 変換リードで W1 中心 → パネル DIO0、外皮 → G9。DIO0 は入力。デジタル用ハーネスも接続 |
 | 04・07・09・16 | デジタル用ハーネスを接続し、下表の DIO と JP-M を使用 |
 
-[配線カード](wiring.html) の TP01～03 では「BNC」を選択。実機とハーネスでの動作は未確認。
+[配線カード](wiring.html) の TP01～03 では「BNC」を選択します。実機とハーネスでの動作は未確認です。
 
 根拠：[AD3 データシート BNC Adapter・Connector Type](https://files.digilent.com/datasheets/Analog-Discovery-3-Datasheet.pdf) ／ [Discovery BNC Reference Manual](https://digilent.com/reference/_media/analog_discovery_bnc_adapter_board%3Adiscoverybnc_rm.pdf)
 
@@ -45,13 +45,13 @@ Digilent Discovery BNC Adapter を AD3 本体に直接装着する。共通基�
 | P1 | 21 | GP2 | DIO2 | J4A-3 / D2 |
 | P2 | 23 | GP3 | DIO3 | J4A-1 / D3 |
 
-右側の手配線用ピンヘッダも **2.54 mm ピッチ**。波形出力（JW）は左から G8（シルクは G）・W1・W2。デジタルは左列が DIO0～7、右列が DIO8～15 で、DIO0 の上に G9 を置きます。
+右側の手配線用ピンヘッダも **2.54 mm ピッチ**です。波形出力（JW）は左から G8（シルクは G）・W1・W2 です。デジタルは左列が DIO0～7、右列が DIO8～15 で、DIO0 の上に G9 を置きます。
 
 ## J5 通常ハーネス
 
 **AD3 側で CH1±・CH2± の4本を分岐して測定点に直結します。J5 の1～4番には圧着端子を入れず、基板上も未接続とします。**
 
-J5 は極性付き 2×15 極。表の番号は**共通基板側**で、基板表面を上、USB を奥にして右奥の「1」が1番です。右列が奇数、左列が偶数です。AD3 側は [Digilent 公式ピン図（3ページ）](https://files.digilent.com/datasheets/Analog-Discovery-3-Datasheet.pdf)の信号名で対応させます。ストレート結線を仮定せず、ケーブル単体で向きと全極の導通・短絡を確認します。
+J5 は極性付き 2×15 極です。表の番号は**共通基板側**で、基板表面を上、USB を奥にして右奥の「1」が1番です。右列が奇数、左列が偶数です。AD3 側は [Digilent 公式ピン図（3ページ）](https://files.digilent.com/datasheets/Analog-Discovery-3-Datasheet.pdf)の信号名で対応させます。ストレート結線を仮定せず、ケーブル単体で向きと全極の導通・短絡を確認します。
 
 | J5 奇数 | AD3 信号 | J5 偶数 | AD3 信号 |
 |---|---|---|---|
@@ -65,8 +65,8 @@ J5 は極性付き 2×15 極。表の番号は**共通基板側**で、基板表
 | 15・17・19・21 | DIO0～3 | 16・18・20・22 | DIO8～11 |
 | 23・25・27・29 | DIO4～7 | 24・26・28・30 | DIO12～15 |
 
-- **CH1−・CH2− は差動入力**。基板上で GND に固定しません。DUT の単端測定では、例えば CH1+ を測定点、CH1− をその近くの DUT GND に接続し、DUT と治具の共通 GND も確保します。
-- J5 の GND 4本は全て共通 GND へ。電源とトリガの4極は配線しません。AD3 のトリガ T1・T2 とパネルのタイマ T1・T2 は別信号です。
+- **CH1−・CH2− は差動入力**です。基板上で GND に固定しません。DUT の単端測定では、例えば CH1+ を測定点、CH1− をその近くの DUT GND に接続し、DUT と治具の共通 GND も確保します。
+- J5 の GND 4本は全て共通 GND へです。電源とトリガの4極は配線しません。AD3 のトリガ T1・T2 とパネルのタイマ T1・T2 は別信号です。
 - W1・W2 と DIO0～15 は [交換基板の J6](README.md) につながります。手配線時は右側の端子を使い、下駄基板で結線した信号には追加配線しません。
 
 ## GND の本数を決めた理由

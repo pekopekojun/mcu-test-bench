@@ -1,6 +1,6 @@
 # Pico 2 で行う通信異常試験
 
-[TP10〜14](../tp/test_faults.py) は正常 → 異常 → 正常の順で毎回 MCU の応答を判定する。Pico の送信完了だけでは合格にしない。PC の USB 往復時間は評価しない。実機での確認状況は[一覧](status.md)を参照。
+[TP10〜14](../tp/test_faults.py) は正常 → 異常 → 正常の順で毎回 MCU の応答を判定します。Pico の送信完了だけでは合格にしません。PC の USB 往復時間は評価しません。実機での確認状況は[一覧](status.md)を参照してください。
 
 ## 1　異常と期待応答を選ぶ
 
@@ -19,21 +19,29 @@ TP10 は異常の種類ごとに独立した2ケースです。TP12 の反転規
 
 ## 2　PC で模擬実行した後、実機を準備する
 
-1. PC だけで `python -m pytest -v tp/test_faults.py` を実行する。
-2. [Pico セットアップ](pico_setup.md#pico-setup) に従い、[main.py](../pico/main.py) を転送する。I²C には machine.I2CTarget 対応ビルドが必要。
-3. [DUT A](../dut/agent.h) の試験ビルドで ENABLE_BENCH_AGENT と ENABLE_FAULT_MONITOR を有効化し、下記のフックを実装する。製品ビルドでは無効化する。
-4. 電源を切りループバック線をすべて外す。電力段と負荷を外し、3.3 V ロジック、GND 共通で接続する。診断と対象バスだけでも実行できる。
-5. `python -m mtb.identify --pico COM7` で UID を確認する。[pico_faults.json](../profiles/pico_faults.json) を `profiles/faults.local.json` にコピーし、`port` と `uid` を実機に合わせる。
+1. PC だけで `python -m pytest -v tp/test_faults.py` を実行します。
+2. [Pico セットアップ](pico_setup.md#pico-setup) に従い、[main.py](../pico/main.py) を転送します。I²C には machine.I2CTarget 対応ビルドが必要です。
+3. [DUT A](../dut/agent.h) の試験ビルドで ENABLE_BENCH_AGENT と ENABLE_FAULT_MONITOR を有効化し、下記のフックを実装します。製品ビルドでは無効化します。
+4. 電源を切りループバック線をすべて外します。電力段と負荷を外し、3.3 V ロジック、GND 共通で接続します。診断と対象バスだけでも実行できます。
+5. `python -m mtb.identify --pico COM7` で UID を確認します。[pico_faults.json](../profiles/pico_faults.json) を `profiles/faults.local.json` にコピーし、`port` と `uid` を実機に合わせます。
 
 ### 実機で SPI の2ケースだけを実行
 
-[共通基板](../hardware/README.md)は1セットで使用できます。2セットで分担するときは1号機（A）から UART、2号機（B）から SPI を DUT に配線し、両方の GND を DUT に接続します。[pico_dual_spi.json](../profiles/pico_dual_spi.json) を別名の `profiles/dual.local.json` にコピーします。両台のポートと UID を設定し、次のコマンドの `--rig` をそのファイルに変更します。**2台用設定は `-k spi` 専用**です。`faults` が B に固定されるため、TP10・13・14 は1台用設定に戻します。
+[共通基板](../hardware/README.md)は1セットで足ります。
 
 ```powershell
 python -m pytest -v tp/test_faults.py --rig=profiles/faults.local.json --hardware -k spi
 ```
 
--k uart、-k i2c でも個別実行できる。全配線済みの場合は -k spi を外す。判定の根拠となる要求と応答は各試験の events.jsonl に残る。
+`-k uart`、`-k i2c` でも個別に実行できます。全部の配線が済んでいれば `-k spi` を外します。判定の根拠となる要求と応答は、各試験の `events.jsonl` に残ります。
+
+**治具を2セットに分ける場合**
+
+1. 1号機（A）から UART、2号機（B）から SPI を DUT に配線し、両方の GND を DUT に接続します。
+2. [pico_dual_spi.json](../profiles/pico_dual_spi.json) を `profiles/dual.local.json` にコピーし、両方の COM 番号と UID を書きます。
+3. 上のコマンドの `--rig` を、このファイルに変えて実行します。
+
+**2台用の設定は `-k spi` 専用**です。異常注入の役割が B に固定されるため、TP10・13・14 は1台用の設定に戻します。
 
 | 試験 | Pico → DUT またはバス | 観測する内容 |
 |---|---|---|
@@ -44,20 +52,51 @@ python -m pytest -v tp/test_faults.py --rig=profiles/faults.local.json --hardwar
 
 ## 3　MCU 側で用意する処理
 
-- board_take_uart_event と board_take_spi_event はドライバが記録した結果を排他的に読み出して消去する。受信成功は BENCH_RECEIVED と受理した先頭1バイト。未着は BENCH_NONE。診断応答は150 ms 以内に返す。記録が遅れる場合は MCU 側で上限付きの待ちを入れる。古い結果やオーバーランを成功扱いしない。
-- UART は受信割り込み等で実際のパリティエラーとフレーミングエラーを区別し、破棄と復帰処理の結果を BENCH_PARITY / BENCH_FRAMING で報告する。
-- SPI は /CS 立上りで受信完了バイト数を確認する。2バイト未満は BENCH_SHORT、2バイトで XOR が 0xFF 以外なら BENCH_BAD_DATA。途中のビットを破棄して再同期する。12クロックを正確に数えるには別途ロジアナ等を使う。反転値は例示用のアプリ仕様。
-- SAMPLE? は board_read_register(0x50, 0x10, ...) を都度呼ぶ。アドレス NACK とタイムアウト等を区別する。0xFF を無効とする判定はサンプルの agent.c にある。製品の異常処理を検証する際は製品の読み出し・判定経路から結果を返す。
-- 診断 UART が取れない MCU では別途デバッガや GPIO 等による観測経路が必要。Pico を増やしても DUT の UART は増えない。
+[agent.h](../dut/agent.h) の次の関数を、試験したいドライバにつなぎます。
+
+| 関数 | 実装する内容 |
+|---|---|
+| `board_take_uart_event` | 受信割込みなどで、実際のパリティエラーとフレーミングエラーを区別します。データの破棄と復帰処理の結果を返します |
+| `board_take_spi_event` | /CS の立上りで、受信が完了したバイト数を確認します。途中のビットは捨てて再同期します |
+| `board_read_register` | `SAMPLE?` を受けるたびに `(0x50, 0x10, ...)` で呼ばれます。アドレス NACK と、タイムアウトなどの他のエラーを区別します |
+
+返す値は次のとおりです。
+
+| 状態 | UART | SPI |
+|---|---|---|
+| まだ受信していない | `BENCH_NONE` | `BENCH_NONE` |
+| 正しく受信した | `BENCH_RECEIVED` と、受理した先頭1バイト | 同左 |
+| 異常 | `BENCH_PARITY` ／ `BENCH_FRAMING` | 2バイト未満は `BENCH_SHORT`、2バイトで XOR が 0xFF 以外なら `BENCH_BAD_DATA` |
+
+**共通の決まり**
+
+- 結果は排他的に読み出し、読んだら消去します。古い結果やオーバーランを成功として扱いません。
+- 診断の応答は 150 ms 以内に返します。記録が遅れる場合は、MCU 側で上限付きの待ちを入れます。
+- 12クロックを正確に数えるには、ロジアナなどが別に必要です。
+- SPI の反転値と、0xFF を無効とする判定は、[agent.c](../dut/agent.c) の例です。製品の異常処理を検証するときは、製品の読み出し・判定経路から結果を返します。
+- 診断 UART が取れない MCU では、デバッガや GPIO などで結果を読む経路が別に必要です。Pico を増やしても DUT の UART は増えません。
 
 ## 4　刺激の範囲
 
-[API](../mtb/api.py) の lab.faults を使用する。UART は1回1バイト。SPI は1〜4バイトの先頭から指定ビット数を送る。通常 SPI とピンを共用する。I²C は任意の連続レジスタ値を設定できる。i2c_address_nack() はターゲットを停止してバスを解放し、ブロック終了時に内容を保って再開する。切替はバスが空いている時に行い、停止中は別 API からレジスタを設定しない。データ途中の NACK や SDA 固着は対象外。
+TP では `lab.faults` を使います。[API 定義](../mtb/api.py)
 
-[Pico 2 の PIO 割当](pico_setup.md#pico-setup)を参照。USB コマンドは逐次実行する。初回は AD3 等で UART のパリティと停止位置、SPI の /CS 内の立上り数、I²C のアドレス直後の ACK ビットを実測する。複数バスの同時負荷には追加の Pico を検討する。厳密な同期には共通のハードウェアトリガが別途必要。
+| 対象 | できること | 制約 |
+|---|---|---|
+| UART | 1回に1バイト送信 | — |
+| SPI | 1〜4バイトの先頭から、指定したビット数だけ送信 | 通常の SPI とピンを共用します |
+| I²C レジスタ | 任意の連続したレジスタ値を設定 | 停止中は、別の API からレジスタを設定しません |
+| I²C アドレス NACK | `i2c_address_nack()` のブロックの間だけ応答を止めてバスを解放。終了時に内容を保って再開 | 切替はバスが空いているときに行います |
+
+データ途中の NACK と SDA 固着は対象外です。USB のコマンドは1つずつ実行します。
+
+**初回に AD3 などで実測するもの**　UART のパリティと停止位置、SPI の /CS 内の立上り数、I²C のアドレス直後の ACK ビット。
+
+複数のバスに同時に負荷をかける場合は、Pico の追加を検討します。厳密な同期には、共通のハードウェアトリガが別に必要です。[PIO の割当](pico_maintenance.md#pio)
+
+<a id="can"></a>
 
 ## CAN / CAN FD の拡張案（未実装）
 
-- 通常の送受信、ID・データ長・値・アプリ CRC 異常、周期送信停止は [PCAN-USB FD](https://www.peak-system.com/products/hardware/external-pc-interfaces/pcan-usb-fd/) 等を [python-can](https://python-can.readthedocs.io/en/stable/interfaces/pcan.html) から使用する。独立した can ロールにして、診断結果は既存の経路で読む。まず受理 → 不正値破棄 → 正常復帰と、周期途絶 → タイムアウト → 復帰を試す。
-- 自作する場合は Pico ＋ [MCP2518FD](https://www.microchip.com/en-us/product/MCP2518FD) ＋ CAN FD トランシーバの専用ノードを候補とする。PC 通信、キュー、タイムスタンプ、エラー状態の実装・検証も必要。
-- CAN フレーム自体の CRC、スタッフビット等の故障注入は通常のデータ送信とは別機能。[Vector VH6501](https://www.vector.com/en/product/vh6501/) 等の妨害装置を検討する。Bus-Off 試験は DUT のエラーカウンタ、状態遷移、復帰条件まで観測する。単なる受信途絶を Bus-Off 判定に使わない。
+- 通常の送受信、ID・データ長・値・アプリ CRC 異常、周期送信停止は [PCAN-USB FD](https://www.peak-system.com/products/hardware/external-pc-interfaces/pcan-usb-fd/) 等を [python-can](https://python-can.readthedocs.io/en/stable/interfaces/pcan.html) から使用します。独立した `can` という役割にして、診断結果は既存の経路で読みます。まず受理 → 不正値破棄 → 正常復帰と、周期途絶 → タイムアウト → 復帰を試します。
+- 自作する場合は Pico ＋ [MCP2518FD](https://www.microchip.com/en-us/product/MCP2518FD) ＋ CAN FD トランシーバの専用ノードを候補とします。PC 通信、キュー、タイムスタンプ、エラー状態の実装・検証も必要です。
+- CAN フレーム自体の CRC、スタッフビット等の故障注入は通常のデータ送信とは別機能です。[Vector VH6501](https://www.vector.com/en/product/vh6501/) 等の妨害装置を検討します。Bus-Off 試験は DUT のエラーカウンタ、状態遷移、復帰条件まで観測します。単なる受信途絶を Bus-Off 判定に使いません。

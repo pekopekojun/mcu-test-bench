@@ -1,8 +1,8 @@
 # TP 別の配線とドライバ追加
 
-[測定器操作説明書](Instrument_Manual.md)の実機チェックを済ませ、[設定例](../profiles/)を *.local.json にコピーする。実機は配線ごとに1ファイルずつ、--hardware と --rig を指定。必要な信号名は --dut で指定する。
+[測定器操作説明書](Instrument_Manual.md)の実機チェックを済ませ、[設定例](../profiles/)を *.local.json にコピーします。実機は配線ごとに1ファイルずつ、--hardware と --rig を指定します。必要な信号名は --dut で指定します。
 
-[手配線パネルと下駄基板の設計案](../hardware/README.md) ／ [AD3 の配線・ジャンパ設定](../hardware/ad3.md) ／ [手配線用の印刷カード](../hardware/wiring.html)（HTML を保存して開く）
+[接続治具の使い方](../hardware/README.md) ／ [AD3 の配線・ジャンパ設定](../hardware/ad3.md) ／ [手配線用の印刷カード](../hardware/wiring.html)（HTML を保存して開く）
 
 ## 配線早見表
 
@@ -24,7 +24,7 @@ TP17・18 では `--dut` を Pico 2 の信号名と GP 番号の対応付けに�
 
 ### MCU ボードを接続して実行
 
-**単体確認の短絡線を外します。** 診断 UART は [DUT コマンド A](pico_setup.md#dut) を 115200、8N1、ASCII、LF 終端で送受信します。Pico 2 は GP0 TX → DUT RX、GP1 RX ← DUT TX です。
+**単体確認の短絡線を外します。** 診断 UART は [DUT コマンド A](dut_setup.md#code) を 115200、8N1、ASCII、LF 終端で送受信します。Pico 2 は GP0 TX → DUT RX、GP1 RX ← DUT TX です。
 
 | TP | 機器設定 | 配線・確認内容 |
 |---|---|---|
@@ -42,7 +42,7 @@ TP17・18 では `--dut` を Pico 2 の信号名と GP 番号の対応付けに�
 
 ## ドライバの追加
 
-[mtb/api.py](../mtb/api.py) の Protocol が役割の契約。例として既存 SDK をオシロにする場合、次のように新しい Python モジュールで接続と解放を実装する。vendor_sdk は実際の SDK に置き換える。
+[mtb/api.py](../mtb/api.py) の Protocol が役割の契約です。例として既存 SDK をオシロにする場合、次のように新しい Python モジュールで接続と解放を実装します。vendor_sdk は実際の SDK に置き換えます。
 
 ```python
 from contextlib import contextmanager
@@ -64,7 +64,7 @@ def open_vendor(log, *, serial):
         yield {"scope": VendorScope(device)}
 ```
 
-[tp/conftest.py](../tp/conftest.py) の drivers fixture に登録し、設定の driver を vendor にする。TP01 のソースは共通のまま使える。
+[tp/conftest.py](../tp/conftest.py) の drivers fixture に登録し、設定の driver を vendor にします。TP01 のソースは共通のまま使えます。
 
 ```python
 import pytest
@@ -76,7 +76,7 @@ def drivers():
     return {**DRIVERS, "vendor": Driver(open_vendor)}
 ```
 
-新しい役割なら @runtime_checkable を付けた Protocol を定義し、contracts fixture で ROLES に追加する。TP からは lab.role("dmm").measure_voltage_v() のように使用する。プロファイルから任意の Python コードはロードしない。拡張時には [ホスト試験](../checks/test_instruments.py) の差し替え例に沿って、誤接続、タイムアウト、例外時の停止を確認する。
+新しい役割なら @runtime_checkable を付けた Protocol を定義し、contracts fixture で ROLES に追加します。TP からは lab.role("dmm").measure_voltage_v() のように使用します。プロファイルから任意の Python コードはロードしません。拡張時には [ホスト試験](../checks/test_instruments.py) の差し替え例に沿って、誤接続、タイムアウト、例外時の停止を確認します。
 
 ## 参照資料
 

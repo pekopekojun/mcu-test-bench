@@ -7,24 +7,24 @@
 | Raspberry Pi Debug Probe、CMSIS-DAP v1/v2 | [cmsisdap.json](../profiles/cmsisdap.json) | pyOCD、必要に応じて USB ドライバ |
 | SEGGER J-Link | [jlink.json](../profiles/jlink.json) | pyOCD と [J-Link Software and Documentation Pack](https://www.segger.com/downloads/jlink/) |
 
-[TP15](../tp/test_debug.py) は共通。USB 接続し、対象 MCU とは SWD で通信する。実機での確認状況は[一覧](status.md)を参照。
+[TP15](../tp/test_debug.py) は共通です。USB 接続し、対象 MCU とは SWD で通信します。実機での確認状況は[一覧](status.md)を参照してください。
 
 ## 1　配線・準備
 
-- Pico をプローブとして使う場合は [Raspberry Pi 公式手順](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) に従い、ボードに合う CMSIS-DAP 対応 debugprobe ファームを使用する。通信刺激用 main.py と同時に使う場合は別の Pico を用意する。
-- 初回は負荷・電力段を外す。給電を止め、対応する信号電圧と端子配列を両機器の説明書で確認する。SWDIO、SWCLK、GND、プローブで必要な VTref を接続する。ハードウェアリセットを使う構成では nRESET の接続も確認する。
-- DUT は別給電。オンボードのデバッガとの競合を避け、IDE のデバッグ接続を閉じる。
+- Pico をプローブとして使う場合は [Raspberry Pi 公式手順](https://www.raspberrypi.com/documentation/microcontrollers/debug-probe.html) に従い、ボードに合う CMSIS-DAP 対応 debugprobe ファームを使用します。通信刺激用 main.py と同時に使う場合は別の Pico を用意します。
+- 初回は負荷・電力段を外します。給電を止め、対応する信号電圧と端子配列を両機器の説明書で確認します。SWDIO、SWCLK、GND、プローブで必要な VTref を接続します。ハードウェアリセットを使う構成では nRESET の接続も確認します。
+- DUT は別給電です。オンボードのデバッガとの競合を避け、IDE のデバッグ接続を閉じます。
 
 ## 2　USB 個体と MCU を指定する
 
-Python 3.12 の仮想環境でリポジトリ直下から実行する。
+Python 3.12 の仮想環境でリポジトリ直下から実行します。
 
 ```powershell
 python -m pip install -r requirements.txt -r requirements-debug.txt
 python -m pyocd list --targets
 ```
 
-使うプローブの行だけ実行する。コピーは初回のみ。
+使うプローブの行だけ実行します。コピーは初回のみです。
 
 | 種別 | UID の確認 | 設定ファイルの作成 |
 |---|---|---|
@@ -47,7 +47,7 @@ python -m pyocd list --targets
 | PC での模擬動作 | `python -m pytest -v tp/test_debug.py` |
 | 実機の SWD 接続 | `python -m pytest -v tp/test_debug.py --rig profiles/swd.local.json --hardware` |
 
-**合格条件**　CPUID の上位8ビットが Arm の実装者コード `0x41` と一致すること。全32ビットの値は [ケース別の measurements.json](Instrument_Manual.md#results) に残ります。MCU 型番や FW 版の一致は判定しません。
+**合格条件**　CPUID の上位8ビットが Arm の実装者コード `0x41` と一致することです。全32ビットの値は [ケース別の measurements.json](Instrument_Manual.md#results) に残ります。MCU 型番や FW 版の一致は判定しません。
 
 ## 4　TP 内の操作例
 
@@ -63,9 +63,15 @@ tp.expect_equal(actual=flag, expected=1, description="UART異常フラグ")
 lab.debug.reset()
 ```
 
-- read_variable はリトルエンディアン Arm ELF32 の .symtab から一意な 1・2・4 バイトのオブジェクトを解決する。整数として読み、符号付きは signed=True。実機に書いた FW と同一ビルドの ELF を使用する。自動照合は行わない。
-- 読出しで状態が変わるレジスタ、キャッシュ、低電力状態、割込みとの競合に注意する。デバッグ接続が動作に影響する試験では外部計測を併用する。
-- 接続は attach。自動保護解除・J-Link 給電制御・切断時の自動再開を無効化する。reset は pyOCD のターゲット既定方式。電源再投入とは異なる。[Pack による FW 書込み・RAM 変数操作](automation.md) は実行前に対象と設定を確認する。
-- 既定の模擬プロファイルは CPUID のみ。独自 RAM 変数やリセット動作は模擬しない。
+| 操作・状態 | 条件と注意 |
+|---|---|
+| `read_variable` | Arm ELF32（リトルエンディアン）の `.symtab` にある、一意な 1・2・4 バイトの変数を整数として読みます。符号付きの変数には `signed=True` を付けます |
+| ELF | 実機に書いた FW と同じビルドのものを使います。**一致は自動では確認しません** |
+| 読出し | 読むだけで状態が変わるレジスタ、キャッシュ、低電力状態、割込みとの競合に注意します。デバッグ接続が動作に影響する試験では、外部計測を併用します |
+| 接続 | 動作中の MCU に後から接続します（attach）。自動の保護解除、J-Link からの給電、切断時の自動再開は無効です |
+| `reset` | pyOCD のターゲット既定方式です。電源の入れ直しとは異なります |
+| 模擬 | CPUID だけを返します。独自の RAM 変数やリセット動作は模擬しません |
+
+[FW の書込みと RAM 変数の操作](automation.md)は、対象と設定を確認してから実行します。
 
 [pyOCD プローブ一覧](https://pyocd.io/docs/debug_probes.html) ／ [保護設定](https://pyocd.io/docs/security.html)

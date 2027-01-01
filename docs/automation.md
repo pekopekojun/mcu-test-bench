@@ -2,7 +2,7 @@
 
 [FW 書込み](#flash) ／ [初期化・RAM 変数](#setup) ／ [相補 PWM](#pwm) ／ [結果・失敗時の調査](#evidence)
 
-必要な節だけを参照してください。通常の TP 実行で FW 書込みは不要です。Python 3.12、リポジトリ直下で実行。実機での確認状況は[一覧](status.md)を参照。
+必要な節だけを参照してください。通常の TP 実行で FW 書込みは不要です。Python 3.12、リポジトリ直下で実行します。実機での確認状況は[一覧](status.md)を参照してください。
 
 | 設定 | 記載する内容 | 例 |
 |---|---|---|
@@ -17,9 +17,9 @@
 
 ## 1　ローカルの CMSIS-Pack で FW を書き込む
 
-MCU メーカーから入手した信頼できる Device Family Pack（DFP、拡張子 .pack）を使う。Pack 内の対象型番の定義と Flash アルゴリズム（FLM）を pyOCD で使用する。自動ダウンロードなし。Pack の中に対象領域用の FLM がない場合は書き込めない。
+MCU メーカーから入手した信頼できる Device Family Pack（DFP、拡張子 .pack）を使います。Pack 内の対象型番の定義と Flash アルゴリズム（FLM）を pyOCD で使用します。自動ではダウンロードしません。Pack の中に対象領域用の FLM がない場合は書き込めません。
 
-[SWD の配線・プローブ選択](debug.md)を確認し、負荷と電力段を外す。以下は PowerShell と CMSIS-DAP の例。J-Link の場合は `cmsisdap` を `jlink` に変更する。すでに [TP15](debug.md) でプローブを設定した場合は `profiles/swd.local.json` を再利用し、コピーし直さない。
+[SWD の配線・プローブ選択](debug.md)を確認し、負荷と電力段を外します。以下は PowerShell と CMSIS-DAP の例です。J-Link の場合は `cmsisdap` を `jlink` に変更します。すでに [TP15](debug.md) でプローブを設定した場合は `profiles/swd.local.json` を再利用します。コピーし直さないでください。
 
 `mtb.flash` の引数は実際の .pack パスに置き換えます。このコマンド単体は型番の一覧表示だけを行います。
 
@@ -36,7 +36,7 @@ Copy-Item profiles/cmsisdap.json profiles/swd.local.json
 Copy-Item targets/board.example.json targets/board.local.json
 ```
 
-個別設定は Git 管理外の `*.local.json` に保存する。
+個別設定は Git 管理外の `*.local.json` に保存します。
 
 | 項目 | 設定方法 |
 |---|---|
@@ -48,28 +48,30 @@ Copy-Item targets/board.example.json targets/board.local.json
 | identity.address | MCU のマニュアルで確認した、32 bit で安全に読めるデバイス ID レジスタのアドレス |
 | identity.mask / value | `(読出し値 & mask) == value` で照合。16進数は JSON 文字列で指定 |
 
-プローブ UID、CPU の CPUID、MCU のデバイス ID は別の値。ID が複数品種で共通の場合は個別品種まで識別できない。実装品種、容量、リンク先、保護領域は実行前に確認する。
+プローブ UID、CPU の CPUID、MCU のデバイス ID は別の値です。ID が複数品種で共通の場合は個別品種まで識別できません。実装品種、容量、リンク先、保護領域は実行前に確認します。
 
-**次のコマンドは Flash の内容を変更する。**
+**次のコマンドは Flash の内容を変更します。**
 
 ```powershell
 python -m pytest -v tp/test_debug.py --hardware --rig profiles/swd.local.json --dut targets/board.local.json --flash-fw --reports
 ```
 
-書込みを省く場合は `--flash-fw` を外す。TP15 単体の判定は CPUID の実装者コードのみ。
+書込みを省く場合は `--flash-fw` を外します。TP15 単体の判定は CPUID の実装者コードのみです。
 
-1. 指定 DFP の型番を選択。同名の組込みターゲットより優先する。
-2. ELF のデータを持つ全 PT_LOAD の物理アドレスが FLM のある Flash 領域内か確認する。RAM 宛て、重複、ID 不一致などは書込み前に中止する。
-3. CPU を停止し、セクタ消去方式で書き込む。自動保護解除は無効。中断時のロールバックはない。
-4. リセットして停止し、対象データを全バイト読み戻す。一致後に再開。失敗時は後続の lab 試験も中止する。
+このコマンドは次の順に動きます。
 
-Pack と ELF の SHA-256、読出し ID、対象範囲、照合完了は最初の TP の events.jsonl で追跡できる。実機対応範囲は対象 DFP と pyOCD に依存する。[pyOCD の Pack 対応](https://pyocd.io/docs/target_support.html)
+1. 指定 DFP の型番を選択します。同名の組込みターゲットより優先します。
+2. ELF のデータを持つ全 PT_LOAD の物理アドレスが FLM のある Flash 領域内か確認します。RAM 宛て、重複、ID 不一致などは書込み前に中止します。
+3. CPU を停止し、セクタ消去方式で書き込みます。自動保護解除は無効です。**途中で止まっても、元の FW には戻りません。**
+4. リセットして停止し、対象データを全バイト読み戻します。一致後に再開します。失敗時は後続の lab 試験も中止します。
+
+Pack と ELF の SHA-256、読出し ID、対象範囲、照合完了は最初の TP の events.jsonl で追跡できます。実機対応範囲は対象 DFP と pyOCD に依存します。[pyOCD の Pack 対応](https://pyocd.io/docs/target_support.html)
 
 <a id="setup"></a>
 
 ## 2　共通処理・RAM 変数・条件待ち
 
-各 TP の lab 初期化時に `reset_before`（既定 false）、`settle_ms`（既定 0）の順で実行する。`resume_after`（既定 false）は TP の後処理で CPU を再開する。失敗時も再開するため、停止保持が必要なら false のまま使う。
+各 TP の lab 初期化時に `reset_before`（既定 false）、`settle_ms`（既定 0）の順で実行します。`resume_after`（既定 false）は TP の後処理で CPU を再開します。失敗時も再開するため、停止保持が必要なら false のまま使います。
 
 ```python
 with lab.debug.halted():
@@ -83,15 +85,15 @@ tp.wait_until(
 )
 ```
 
-- halted() はブロックの間だけ停止し、元が実行中の場合に再開する。個別操作は halt() / resume()、停止中のレジスタ読出しは read_register("pc") を使う。
-- 変数名は同一ビルドの ELF の .symtab から解決。書込みは整列済みで書込み可能な RAM の 1・2・4 バイト整数用。符号付きなら signed=True。模擬プローブは CPUID 読出し専用。
-- wait_until は独立した文にし、制限時間と説明をリテラルで記載。PC が条件成立を確認した時間を記録する。コールバック自体の中断は行わない。µs 単位の応答時間は波形から測る。
+- halted() はブロックの間だけ停止し、元が実行中の場合に再開します。個別操作は halt() / resume()、停止中のレジスタ読出しは read_register("pc") を使います。
+- 変数名は同一ビルドの ELF の .symtab から解決します。書込みは整列済みで書込み可能な RAM の 1・2・4 バイト整数用です。符号付きの変数には `signed=True` を付けます。模擬のプローブは CPUID の読出し専用です。
+- wait_until は独立した文にし、制限時間と説明をリテラルで記載します。PC が条件成立を確認した時間を記録します。コールバック自体の中断は行いません。µs 単位の応答時間は波形から測ります。
 
 <a id="pwm"></a>
 
 ## 3　相補 PWM の同時取得
 
-[TP16](../tp/test_complementary.py) はアクティブ High の 20 kHz 相補 PWM が対象。電力段を外し、上側を D2、下側を D3、GND を共通接続する。入力定格と論理レベルを事前に確認する。端子を変える場合は [信号名設定](../targets/pwm.json) をコピーし、signals を編集する。
+[TP16](../tp/test_complementary.py) はアクティブ High の 20 kHz 相補 PWM が対象です。電力段を外し、上側を D2、下側を D3、GND を共通接続します。入力定格と論理レベルを事前に確認します。端子を変える場合は [信号名設定](../targets/pwm.json) をコピーし、signals を編集します。
 
 | 使用する機器 | 初回の準備 |
 |---|---|
@@ -121,7 +123,7 @@ pair.save(evidence_dir, "pwm_pair", caption="上下アームの相補PWM")
 | pair.phase_deg("PWM_U", "PWM_UN") | 同一周期の信号間の平均遅れ角 |
 | pair.deadtimes_ns("PWM_U", "PWM_UN") | 上側の立下りから下側の立上りまで。逆方向は引数を交換 |
 
-TP16 の設定例は 950～1050 ns、サンプル間隔 50 ns 以下。両方向の最短・最長を判定し、同時 High は DUT の不合格（FAIL）、交互に切り替わらない波形は観測不成立（ERROR）とする。測定窓外やサンプル間の重なりは判定できない。閾値と時間分解能は対象仕様に合わせる。
+TP16 の設定例は 950～1050 ns、サンプル間隔 50 ns 以下です。両方向の最短・最長を判定し、同時 High は DUT の不合格（FAIL）、交互に切り替わらない波形は観測不成立（ERROR）とします。測定窓外やサンプル間の重なりは判定できません。閾値と時間分解能は対象仕様に合わせます。
 
 <a id="evidence"></a>
 
