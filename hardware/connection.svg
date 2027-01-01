@@ -463,7 +463,7 @@
 <use xlink:href="#signal" x="1492.6" y="354"/>
 <text x="1404" y="451" font-size="23" fill="#f7fbff" text-anchor="middle">↑ AD3     ↓ J4A</text>
 <text x="1404" y="494" font-size="23" fill="#f7fbff" text-anchor="middle">← B         A →</text><rect x="30" y="550" width="1540" height="620" rx="18" fill="url(#panel)" stroke="#8eacb4" stroke-width="2"/>
-<use xlink:href="#bolt" x="65" y="585"/><rect x="1192" y="600" width="355" height="508" rx="12" fill="#153e50"/>
+<rect x="1192" y="600" width="355" height="508" rx="12" fill="#153e50"/>
 <text x="1368" y="631" text-anchor="middle" font-size="23" fill="#dac1ff">LOGIC 8   /   D0–7</text>
 <use xlink:href="#gnd" x="1266.4" y="687"/>
 <text x="1266.4" y="667" text-anchor="middle" font-size="16" fill="#fff">G10</text>
@@ -526,9 +526,9 @@
 <use xlink:href="#signal" x="1380.7" y="1073.2"/>
 <text x="1443" y="1080.2" text-anchor="middle" font-size="21" fill="#fff">DIO15</text>
 
-<use xlink:href="#bolt" x="1535" y="585"/>
-<use xlink:href="#bolt" x="65" y="1135"/>
-<use xlink:href="#bolt" x="1505" y="1135"/>
+
+
+
 <rect x="110" y="577" width="251" height="263" rx="9" fill="#164255" stroke="none" stroke-width="2"/>
 <rect x="110" y="577" width="251" height="48" rx="7" fill="#95d8fc" stroke="none" stroke-width="2"/>
 <text x="124" y="610" font-size="25" fill="#102f40" text-anchor="start">UART</text>
@@ -593,54 +593,54 @@
 <text x="316" y="991" font-size="25" fill="#fff" text-anchor="middle">2 × 8</text>
 <text x="316" y="1023" font-size="19" fill="#fff" text-anchor="middle">2.54 mm</text>
 <text x="501" y="965" font-size="19" fill="#ffcf77" text-anchor="middle">1 ▶</text>
-<path d="M441.0 933 L541.1 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="531.1" y="947.3" width="20" height="20" rx="2" fill="black" stroke="white"/>
+<path d="M441.0 933 L541.1 947.3" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#gnd" x="541.1" y="957.3"/>
 <text x="441.0" y="927" font-size="21" fill="#ffcf77" text-anchor="middle">G4</text>
 <text x="441.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GND</text>
-<path d="M441.0 1007 L541.1 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="531.1" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="441.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">P1</text>
-<text x="441.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP2</text>
-<path d="M495.0 933 L566.5 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="556.5" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="495.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">P2</text>
-<text x="495.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP3</text>
-<path d="M495.0 1007 L566.5 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="556.5" y="972.7" width="20" height="20" rx="2" fill="black" stroke="white"/>
-<text x="495.0" y="1026" font-size="21" fill="#ffcf77" text-anchor="middle">G5</text>
-<text x="495.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GND</text>
-<path d="M549.0 933 L591.9 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="581.9" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="549.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">Q1</text>
-<text x="549.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP12</text>
-<path d="M549.0 1007 L591.9 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="581.9" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="549.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">Q2</text>
-<text x="549.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP13</text>
-<path d="M603.0 933 L617.3 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="607.3" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="603.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">Q3</text>
-<text x="603.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP14</text>
-<path d="M603.0 1007 L617.3 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="607.3" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="603.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">Q4</text>
-<text x="603.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP15</text>
-<path d="M657.0 933 L642.7 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="632.7" y="947.3" width="20" height="20" rx="2" fill="black" stroke="white"/>
-<text x="657.0" y="927" font-size="21" fill="#ffcf77" text-anchor="middle">G1</text>
-<text x="657.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GND</text>
-<path d="M657.0 1007 L642.7 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="632.7" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="657.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">T1</text>
-<text x="657.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP10</text>
-<path d="M711.0 933 L668.1 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="658.1" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="711.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">T2</text>
-<text x="711.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP11</text>
-<path d="M711.0 1007 L668.1 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="658.1" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="711.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">T3</text>
-<text x="711.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP9</text>
-<path d="M765.0 933 L693.5 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="683.5" y="947.3" width="20" height="20" rx="2" fill="black" stroke="white"/>
-<text x="765.0" y="927" font-size="21" fill="#ffcf77" text-anchor="middle">G6</text>
-<text x="765.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GND</text>
-<path d="M765.0 1007 L693.5 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="683.5" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="765.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">X1</text>
-<text x="765.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP20</text>
-<path d="M819.0 933 L718.9 947.3" stroke="#a5bfc9" stroke-width="2"/><rect x="708.9" y="947.3" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="819.0" y="927" font-size="21" fill="#86e7cc" text-anchor="middle">X2</text>
-<text x="819.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP21</text>
-<path d="M819.0 1007 L718.9 992.7" stroke="#a5bfc9" stroke-width="2"/><rect x="708.9" y="972.7" width="20" height="20" rx="2" fill="white" stroke="white"/>
-<text x="819.0" y="1026" font-size="21" fill="#86e7cc" text-anchor="middle">X3</text>
-<text x="819.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP22</text></g>
+<path d="M441.0 1007 L541.1 992.7" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#gnd" x="541.1" y="982.6999999999999"/>
+<text x="441.0" y="1026" font-size="21" fill="#ffcf77" text-anchor="middle">G1</text>
+<text x="441.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GND</text>
+<path d="M495.0 933 L566.5 947.3" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="566.5" y="957.3"/>
+<text x="495.0" y="927" font-size="21" fill="#ffb2ab" text-anchor="middle">P1</text>
+<text x="495.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP2</text>
+<path d="M495.0 1007 L566.5 992.7" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="566.5" y="982.6999999999999"/>
+<text x="495.0" y="1026" font-size="21" fill="#ffca74" text-anchor="middle">T1</text>
+<text x="495.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP10</text>
+<path d="M549.0 933 L591.9 947.3" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="591.9" y="957.3"/>
+<text x="549.0" y="927" font-size="21" fill="#ffb2ab" text-anchor="middle">P2</text>
+<text x="549.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP3</text>
+<path d="M549.0 1007 L591.9 992.7" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="591.9" y="982.6999999999999"/>
+<text x="549.0" y="1026" font-size="21" fill="#ffca74" text-anchor="middle">T2</text>
+<text x="549.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP11</text>
+<path d="M603.0 933 L617.3 947.3" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="617.3" y="957.3"/>
+<text x="603.0" y="927" font-size="21" fill="#8de7cb" text-anchor="middle">Q1</text>
+<text x="603.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP12</text>
+<path d="M603.0 1007 L617.3 992.7" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="617.3" y="982.6999999999999"/>
+<text x="603.0" y="1026" font-size="21" fill="#ffca74" text-anchor="middle">T3</text>
+<text x="603.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP9</text>
+<path d="M657.0 933 L642.7 947.3" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="642.7" y="957.3"/>
+<text x="657.0" y="927" font-size="21" fill="#8de7cb" text-anchor="middle">Q2</text>
+<text x="657.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP13</text>
+<path d="M657.0 1007 L642.7 992.7" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="642.7" y="982.6999999999999"/>
+<text x="657.0" y="1026" font-size="21" fill="#79d7fa" text-anchor="middle">X1</text>
+<text x="657.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP20</text>
+<path d="M711.0 933 L668.1 947.3" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="668.1" y="957.3"/>
+<text x="711.0" y="927" font-size="21" fill="#8de7cb" text-anchor="middle">Q3</text>
+<text x="711.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP14</text>
+<path d="M711.0 1007 L668.1 992.7" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="668.1" y="982.6999999999999"/>
+<text x="711.0" y="1026" font-size="21" fill="#79d7fa" text-anchor="middle">X2</text>
+<text x="711.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP21</text>
+<path d="M765.0 933 L693.5 947.3" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="693.5" y="957.3"/>
+<text x="765.0" y="927" font-size="21" fill="#8de7cb" text-anchor="middle">Q4</text>
+<text x="765.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GP15</text>
+<path d="M765.0 1007 L693.5 992.7" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#signal" x="693.5" y="982.6999999999999"/>
+<text x="765.0" y="1026" font-size="21" fill="#79d7fa" text-anchor="middle">X3</text>
+<text x="765.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GP22</text>
+<path d="M819.0 933 L718.9 947.3" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#gnd" x="718.9" y="957.3"/>
+<text x="819.0" y="927" font-size="21" fill="#ffcf77" text-anchor="middle">G5</text>
+<text x="819.0" y="906" font-size="17" fill="#fff" text-anchor="middle">GND</text>
+<path d="M819.0 1007 L718.9 992.7" stroke="#a5bfc9" stroke-width="2"/><use xlink:href="#gnd" x="718.9" y="982.6999999999999"/>
+<text x="819.0" y="1026" font-size="21" fill="#ffcf77" text-anchor="middle">G6</text>
+<text x="819.0" y="1045" font-size="17" fill="#fff" text-anchor="middle">GND</text></g>
 <g transform="translate(62 380) "><rect x="9" y="14" width="700" height="825" rx="20" fill="#9aaab4" stroke="none" stroke-width="2"/>
 <rect x="0" y="0" width="700" height="825" rx="17" fill="#fcf9ed" stroke="#687e89" stroke-width="2"/>
 <rect x="303" y="-8" width="94" height="61" rx="6" fill="url(#metal)" stroke="none" stroke-width="2"/>
@@ -1365,10 +1365,10 @@
 <text x="1404" y="494" font-size="23" fill="#f7fbff" text-anchor="middle">← B         A →</text></g>
 <rect x="1110" y="2270" width="1540" height="620" rx="15" fill="#287969" stroke="none" stroke-width="2"/>
 <g transform="translate(1080 1720)">
-<use xlink:href="#bolt" x="65" y="585"/>
-<use xlink:href="#bolt" x="1535" y="585"/>
-<use xlink:href="#bolt" x="65" y="1135"/>
-<use xlink:href="#bolt" x="1505" y="1135"/>
+
+
+
+
 </g>
 <g transform="translate(1210 2970) rotate(-90)"><rect x="9" y="14" width="700" height="825" rx="20" fill="#9aaab4" stroke="none" stroke-width="2"/>
 <rect x="0" y="0" width="700" height="825" rx="17" fill="#fcf9ed" stroke="#687e89" stroke-width="2"/>
