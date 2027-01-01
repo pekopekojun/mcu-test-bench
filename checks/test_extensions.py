@@ -42,10 +42,12 @@ def test_signals_and_failure(tmp_path):
     cfg = json.loads((Path(__file__).parents[1] / "profiles/sim.json").read_text())
     with connect(cfg, signals={"U": 2, "UN": 3}) as lab:
         pair = lab.logic.capture(signals=["U", "UN"])
-        assert pair.deadtime_ns("U", "UN") == 1000
-        assert pair.jitter_ns("U") == 0
+        assert np.all(pair.deadtimes_ns("U", "UN") == 1000)
+        assert np.all(pair.deadtimes_ns("UN", "U") == 1000)
+        period, width = pair.measure_period("U"), pair.measure_width("U")
+        assert period.count > 1 and period.jitter_ns == 0
         assert pair.phase_deg("U", "UN") == pytest.approx(180)
-        assert np.all(pair.widths_ns("U") == 24000)
+        assert width.min_ns == width.max_ns == 24000
         assert np.all(pair.delays_ns("U", "UN") == 25000)
         plan.snapshot(lab, {"failure_variables": ["unknown"]}, tmp_path, "fault")
         assert (tmp_path / "failure_logic.png").exists()
@@ -60,7 +62,8 @@ def test_signals_and_failure(tmp_path):
 def test_overlap_and_zero(tmp_path):
     wave = Wave([0, 1, 0, 1, 0], 10e6, "bit")
     inverse = Wave([1, 0, 1, 0, 1], 10e6, "bit")
-    assert Traces({"a": wave, "b": inverse}).deadtime_ns("a", "b") == 0
+    pair = Traces({"a": wave, "b": inverse})
+    assert pair.deadtimes_ns("a", "b").min() == pair.deadtimes_ns("b", "a").min() == 0
     # Reported as a DUT failure with evidence, not as a bench error.
     with recording(tmp_path, "TP99"), pytest.raises(AssertionError, match="overlap"):
         Traces({"a": wave, "b": wave}).deadtimes_ns("a", "b")

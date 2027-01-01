@@ -2,6 +2,9 @@
 
 ## 未リリース
 
+- 波形の時間測定の単位を ns にそろえました（#38）。`measure_delay`・`measure_period`・`measure_width` の結果は、`max_us` などから `max_ns` などに変わりました。重複していた `widths_ns`・`jitter_ns`・`deadtime_ns` と、判定がレポートに残らない `lab.debug.expect_variable` を削除しました。書き換え方は [#38](https://github.com/pekopekojun/mcu-test-bench/issues/38) にあります。
+- 使われていない `sim_pico` ドライバを削除しました（#39）。模擬には `sim` を使います。
+- CI は、PR と `main` への push で動きます（#40）。
 - Pico 2 の機器設定を `profiles/pico.json` にまとめ、`pico_faults.json`・`pico_io.json`・`pico_virtual.json` を削除しました（#35）。作成済みの `*.local.json` はそのまま使えます。I²C に対応しない MicroPython でも、設定を書き換えずに接続できます。
 - 資料をテーマ別にまとめました（#36）。SWD は `debug.md`、時間測定は `timing.md`、Pico 2 の入出力は `pico_io.md`、実行と結果は `automation.md` です。`advanced.md` は削除しました。
 - PC 側の Pico 通信層を整理しました（#37）。模擬 Pico は `mtb/sim_pico.py` にあります。TP から使う API と `pico/main.py` は変わりません。
