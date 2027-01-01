@@ -111,7 +111,7 @@ td,th,.snug td,.snug th{padding:6px 8px}aside{font-size:12px;margin-top:12px;pad
 <section>
 <header><span>03 &nbsp; / &nbsp; SIGNALS &amp; PCB</span><span>3.3 V &nbsp; · &nbsp; LOGIC ONLY</span></header>
 <h2>共通基板と交換アダプタの境界</h2>
-<p class="lead">初号機は 3.3 V のデジタル信号に限定。信号方向と保護は共通基板に持たせ、評価ボードごとの配線差は小型アダプタか専用ハーネスで吸収する。共通基板は構想段階。動作確認は機器ごとの配線で行う。</p>
+<p class="lead"><a href="../hardware/README.md">Solo</a> は Pico 2 を1台搭載。3.3 V ロジックと ADC 3入力を使用。交換基板は手配線用または専用下駄基板。実機未評価。</p>
 <h3>Pico 2 の端子割当（試験用 main.py）</h3>
 <table class="snug"><thead><tr><th>Pico の GPIO</th><th>用途</th><th>対象例・注意点</th></tr></thead><tbody>
 <tr><td>GP0 / GP1</td><td>UART0 TX / RX</td><td>NUCLEO-G474RE の D0 / D1（PC5 / PC4）。TX と RX を交差接続する。</td></tr>
@@ -120,18 +120,18 @@ td,th,.snug td,.snug th{padding:6px 8px}aside{font-size:12px;margin-top:12px;pad
 <tr><td>GP16〜19</td><td>SPI MISO / CS / SCK / MOSI</td><td>マスター送信、異常送信、仮想スレーブで共用。役割に合わせて方向を確認。</td></tr>
 <tr><td>GP8</td><td>UART 異常送信</td><td>TP10 で使用。診断用 UART とは別の DUT RX に接続。</td></tr>
 <tr><td>GP12〜15</td><td>GPIO・同期出力</td><td>GP12～14 は AB 相・Hall 生成にも使用。同期出力と同時には使わない。</td></tr>
-<tr><td>GP2、3、6、7、9、20〜22</td><td>デジタル入出力</td><td>TP17 は GP20 から GP21 と GP26 に分岐。TP18 は GP20 から GP21 に接続。</td></tr>
+<tr><td>GP2、3、9、20〜22</td><td>デジタル入出力</td><td>TP17 は GP20 から GP21 と GP26 に分岐。TP18 は GP20 から GP21 に接続。</td></tr>
 <tr><td>GP26〜28</td><td>ADC 入力</td><td>電圧確認用。精度判定には外部 DMM 等を使用する。</td></tr>
 
 </tbody></table>
 <p class="note">試験ごとの結線は <a href="instruments.md">配線早見表</a> を参照。<a href="https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008302-DS/pico-2-product-brief.pdf">Pico 2 仕様</a> は GPIO 26本、PIO 12ステートマシン、UART / SPI / I²C 各2系統。ピン多重化と PIO 命令メモリの共有があるので、同時使用の組合せごとに確認する。<a href="https://pip-assets.raspberrypi.com/categories/1005-raspberry-pi-pico-2/documents/RP-008301-DS-1-Pico-2-Pinout.pdf">Pico ピン配置</a> ／ <a href="https://www.st.com/resource/en/user_manual/um2505-getting-started-with-stm32g4-series-nucleo64-board-stmicroelectronics.pdf">ST UM2505 表15</a> ／ <a href="https://www.st.com/resource/en/application_note/an4776-generalpurpose-timer-cookbook-for-stm32-microcontrollers-stmicroelectronics.pdf">AN4776 §2</a></p>
-<h3>PCB に入れる機能と設計の理由</h3>
-<table class="snug"><thead><tr><th>箇所</th><th>推奨仕様</th></tr></thead><tbody>
-<tr><td>信号コネクタ</td><td>手配線は 2.54 mm ピッチ、各区画の先頭は GND。P・Q・T・X は GPIO 兼用。基板間は極性付き、SWD は別配線。</td></tr>
-<tr><td>プッシュプル</td><td>方向設定と出力禁止ができるバッファを使う。1.8 V 追加時は <a href="https://www.ti.com/product/SN74AXC4T774">SN74AXC4T774</a> 等を検討。方向変更時は出力を禁止。5 V は別設計。</td></tr>
-<tr><td>I²C / NRST</td><td>I²C は双方向オープンドレインを維持し、プルアップを切替可能にする。異電圧時は <a href="https://www.ti.com/product/PCA9306">PCA9306</a> 等の条件を確認。NRST は端子仕様を確認し Low 駆動と解放を基本とする。</td></tr>
-<tr><td>電源と誤配線</td><td>起動時・VIO 不成立・監視タイムアウト時はハードで出力禁止。直列抵抗選定用の実装箇所と ESD 対策を用意。USB、SWD、プルアップ経由の逆給電も評価。</td></tr>
-<tr><td>追加モジュール</td><td>CAN FD、RS-485、アナログ印加、絶縁、電源開閉は必要な案件で追加。電源開閉は電流制限・放電・電圧帰還までセットで設計する。</td></tr>
+<h3>Solo の回路と使用条件</h3>
+<table class="snug"><thead><tr><th>箇所</th><th>現行設計</th></tr></thead><tbody>
+<tr><td>基板間</td><td>J1・J6 は各40極。J7 は補助電源専用。向きと位置ずれを確認する。SWD は別配線。</td></tr>
+<tr><td>信号</td><td>R1～R22 は 0 Ω。電圧変換・出力競合の保護はない。GPIO は 3.3 V 専用。</td></tr>
+<tr><td>I²C / ADC</td><td>SDA・SCL の R23・R24 と ADC の C1～C3 は未実装。プルアップは DUT で確認。</td></tr>
+<tr><td>補助電源</td><td>USB VBUS → F1 → JP5 → J7 → J8。JP5 は通常開放。J8 は出力専用、外部給電禁止。</td></tr>
+<tr><td>製造</td><td><a href="../hardware/solo/pdf/HIL_Solo_Schematics.pdf">回路図</a> ／ <a href="../hardware/solo/pdf/HIL_Solo_PCB.pdf">PCB</a>。共通基板の抵抗22個を PCBA、挿入部品は手はんだ。</td></tr>
 </tbody></table>
 <aside class="warn"><strong>適用範囲</strong>　外部電源はソフトから制御可能。通信断時のハード遮断機能はない。初期評価は負荷・インバータを外したロジック回路のみ。モータ駆動部や非絶縁回路の試験には、別途絶縁・停止・計測系の設計が必要。</aside>
 <footer><span>CORTEX-M &nbsp; / &nbsp; INTEGRATION TEST</span><span>03 &nbsp;—&nbsp; 04</span></footer>

@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_docs_local_links():
-    for page in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
+    pages = [ROOT / "README.md", *(ROOT / "docs").glob("*.md"),
+             *(ROOT / "hardware").rglob("*.md")]
+    for page in pages:
         for link in re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf8")):
             if "://" in link:
                 continue

@@ -60,6 +60,8 @@ Copy-Item profiles/ad3.json profiles/ad3.local.json
 
 出力されたシリアル番号全体を discovery.serial に転記します。初回は channel=1、output=1、max_v=3.3、points=4096、rate_hz=2000000 を使用します。
 
+以下は通常リード用です。[BNC 拡張ボード](../hardware/ad3.md)では TP01・03 は W1 と CH1 を同軸で直結し、TP02 は BNC の W1 を DIO0 と GND に接続します。
+
 | TP | 電源を切って接続 | 自動操作 | 合格範囲 |
 |---|---|---|---|
 | TP01 | W1 → 1+、1− → GND | 0～3.3 V の矩形波を生成・取得 | 15,840～16,160 Hz、Duty 24～26% |

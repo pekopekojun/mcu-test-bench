@@ -12,7 +12,7 @@
 
 | TP | 機器設定 | 配線・確認内容 |
 |---|---|---|
-| [01・03](Instrument_Manual.md#ad3) | `ad3.json` | W1 → 1+、1− → GND。TP01 は 16 kHz、Duty 25%、TP03 は直流 1.65 V。[TP01 は DHO でも測定可能](Instrument_Manual.md#dho) |
+| [01・03](Instrument_Manual.md#ad3) | `ad3.json` | W1 → 1+、1− → GND。[BNC 装着時](../hardware/ad3.md)は W1 と CH1 を同軸で直結。TP01 は 16 kHz、Duty 25%、TP03 は直流 1.65 V。[TP01 は DHO でも測定可能](Instrument_Manual.md#dho) |
 | [02](../tp/test_signals.py) | `ad3.json` / [logic8_ad3.json](logic8.md) | W1 → AD3 DIO0 または Logic 8 D0。10 kHz のクロック |
 | [07](../tp/test_spi.py) | `ad3.json` / `pico.json` | MOSI と MISO だけを短絡。AD3 は JP-M 全開放で DIO4 → DIO5、Pico 2 は GP19 → GP16。Mode 0、500 kHz 要求、MSB first |
 | [08](../tp/test_power.py) | [power.json](Instrument_Manual.md#power) / [dp100.json](Instrument_Manual.md#dp100) | 無負荷、出力 OFF で開始。3.3 V、100 mA 制限を設定し電源自身の電圧を確認。DP100 は専用プリセットを選択 |
@@ -31,7 +31,7 @@ TP17・18 では `--dut` を Pico 2 の信号名と GP 番号の対応付けに�
 | [05](../tp/test_dut.py) | `pico.json` | 診断 UART ＋ GP10 → DUT タイマ入力。DUT 側で GP11 に分岐 |
 | [06](../tp/test_dut.py) | `pico.json` | 診断 UART ＋ GP4 SDA、GP5 SCL、プルアップ。DUT がマスター。Pico 2 が 0x50 に応答。0x51 は空ける |
 | [09](../tp/test_timer.py) | `ad3_pico.json` / [logic8_pico.json](logic8.md) | TP05 の配線から AD3 DIO1 または Logic 8 D1 にも分岐。アイドル Low を確保し、16 パルスの実測と MCU の計数を照合 |
-| [10～14](faults.md) | `pico_faults.json` | 診断 UART ＋ 試験対象のバス。TP10 は別の UART RX が必要。TP11・12 は [Pico 2 を2台で分担](../profiles/pico_dual_spi.json)も可 |
+| [10～14](faults.md) | `pico_faults.json` | 診断 UART ＋ 試験対象のバス。TP10 は別の UART RX が必要。TP11・12 は [Solo 2セットで分担](../profiles/pico_dual_spi.json)も可 |
 | [15](debug.md) | `cmsisdap.json` / `jlink.json` | SWD で CPUID を読み出す。診断 UART 不要 |
 | [16](automation.md#pwm) | `ad3_pwm.json` / `logic8_pwm.json` | 上側 PWM → D2、下側 → D3。`--dut targets/pwm.json` |
 

@@ -58,7 +58,7 @@ table{min-width:0}td,th{padding:3px 5px}
 #ad3 .bank:nth-child(2) em{display:none}
 @media print{#ad3 .line{height:16px}td,th{padding:2px 4px}}
 </style>
-<header><h1>手配線カード　<span style="font-size:.7em">Cortex-M HIL</span></h1><small>構想案　／　3.3 V 信号専用　／　給電を止めて配線</small></header>
+<header><h1>手配線カード　<span style="font-size:.7em">Cortex-M HIL</span></h1><small>Solo　／　3.3 V 信号専用　／　給電を止めて配線</small></header>
 <nav>
 <label>試験 <select id="test"></select></label>
 <label id="instrument">機器 <select id="source"></select></label>
@@ -75,7 +75,7 @@ table{min-width:0}td,th{padding:3px 5px}
 <colgroup><col style="width:7%"><col style="width:20%"><col style="width:32%"><col style="width:14%"><col style="width:27%"></colgroup>
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
-<footer>手配線基板（J1＋J6）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　共通 GND クリップ用 SG1（左端）・SG2（左手前）・SG3（右手前）。AD3 オシロは別配線。SPI は DUT スレーブ時の方向。<br>
+<footer>手配線基板（J1・J6・J7）　／　→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　共通 G8＝W1 左の G、G10＝Logic 8 左の G。クリップ用 SG1（左端）・SG2（左手前）・SG3（右手前）。AD3 オシロは別配線。SPI は DUT スレーブ時の方向。<br>
 J8 は 5V 出力専用。JP5 は通常開放。IO は 3.3V。試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
 <script>
 const groups = [ ["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
@@ -196,7 +196,7 @@ function draw(){
  const path=jump?(ad?"J5 AD3":"J4A Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico 2");
  get("route").textContent=(id==="09"?"Pico 2 ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"奥（AD3）":"手前（J4A）")+"へ。他は開放。":"全て開放。")+(jump?"　観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
  if(group){
-  const selector={P:"JP-M の P1・P2 を右",T:"JP-M の T3 を右",Q:"直結",X:"直結"};
+  const selector={P:"JP-M の P1・P2 を右",T:"JP-M の T3 を右",Q:"R13〜16 経由",X:"R17〜19 経由"};
   get("route").textContent="Pico 2　／　"+selector[group]+"。未使用の JP-M は開放。";
  }
  const route=get("route");
