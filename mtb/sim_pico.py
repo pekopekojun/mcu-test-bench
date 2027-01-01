@@ -24,6 +24,9 @@ class SimPico:
             raise RigError(f"Unexpected operation {op}")
         return handler(op, args)
 
+    def close(self):
+        """Same interface as UsbLink. Nothing to close."""
+
     def _check_conflicts(self, op, pin):
         if self.virtual == "spi" and op in ("spi", "spi_frame"):
             raise RigError("SPI target active")
