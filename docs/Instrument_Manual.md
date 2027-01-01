@@ -112,7 +112,7 @@ python -m mtb.identify --visa
 
 接続後も型番と `serial` を照合します。
 
-既に設定した機器の現在値だけを読む場合は [scope_dho.py](../scope_dho.py) を使えます。新規取得やトリガ同期は行いません。
+現在値だけを読むには、[DHO 単体の設定](../profiles/dho.json) を profiles/dho.local.json にコピーして serial と channel を設定し、[GUI](gui.md) で「DHO の現在値を読む」を選びます。周波数と正デューティの生値を表示します。取得開始やトリガ操作は行いません。停止中は以前の値が返るため、TP の合否判定には使いません。
 
 ### AD3 ＋ DHO の2台で実行
 

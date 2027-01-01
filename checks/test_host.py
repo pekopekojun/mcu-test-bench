@@ -3,7 +3,6 @@
 from unittest.mock import Mock
 import pytest
 from mtb.bench import Bench, RigError, SimLink
-from scope_dho import read_scope
 
 
 @pytest.mark.parametrize(
@@ -21,28 +20,6 @@ def test_invalid_requests_never_sent(count, hz):
 def test_feedback_width(count):
     b = Bench(SimLink("a", "none"), lambda ev: None)
     assert b.pulse(hz=1000, count=count) == (0xAAAAAAAA >> (2 * (16 - count)))
-
-
-def test_scope():
-    mock = Mock()
-    mock.query.side_effect = ["RIGOL,DHO914,EXAMPLE,FW\n", "1.6E+04", "2.5E1"]
-    assert read_scope(mock, 2)["frequency_hz"] == 16000
-    assert [c.args[0] for c in mock.query.call_args_list] == [
-        "*IDN?",
-        ":MEASure:ITEM? FREQuency,CHANnel2",
-        ":MEASure:ITEM? PDUTy,CHANnel2",
-    ]
-
-
-@pytest.mark.parametrize(
-    "bad_id,hz",
-    [("OTHER,XYZ", "1"), ("RIGOL,DHO814", "9.9E37"), ("RIGOL,DHO814", "nan")],
-)
-def test_scope_rejects_invalid(bad_id, hz):
-    mock = Mock()
-    mock.query.side_effect = [bad_id, hz, "50"]
-    with pytest.raises((ValueError, RuntimeError)):
-        read_scope(mock, 1)
 
 
 def test_usb_framing(monkeypatch):

@@ -156,6 +156,9 @@ class Session:
                 v, a = lab.power.read_output()
                 return f"{v:.4f} V    {a:.4f} A"
             return f"{lab.power.measure_voltage_v():.4f} V"
+        if op == "dho_current":
+            frequency, duty = lab.scope.read_current()
+            return f"CH{lab.scope.channel}   {frequency:g} Hz   PDUTy (raw) {duty:g}"
         if op == "scope":
             return lab.scope.capture()
         if op == "logic":

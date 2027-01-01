@@ -18,6 +18,7 @@
 | [08](../tp/test_power.py) | [power.json](Instrument_Manual.md#power) / [dp100.json](Instrument_Manual.md#dp100) | 無負荷、出力 OFF で開始。3.3 V、100 mA 制限を設定し電源自身の電圧を確認。DP100 は専用プリセットを選択 |
 | [17](pico_io.md) | `pico_io.json` | GP20 → GP21 と GP26 に分岐。`--dut targets/pico_io.json` |
 | [18](advanced.md) | `pico_io.json` | GP20 → GP21。`--dut targets/pico_io.json` |
+| [19・20](../tp/test_loopback.py) | `pico.json` | DUT を外し、GP0 → GP1、GP10 → GP11 を接続。[ループバック手順](pico_setup.md#bench) |
 
 TP17・18 では `--dut` を Pico 2 の信号名と GP 番号の対応付けに使います。
 

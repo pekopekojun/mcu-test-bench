@@ -131,10 +131,11 @@ uart_send((const uint8_t *)response, n);
 [Pico 設定例](../profiles/pico.json) を profiles/pico.local.json にコピーし、port と uid を実機に合わせます。ループバック用には roles から i2c_device を外します。
 
 ```powershell
-python -m pytest -q tp -k "tp07 or tp19 or tp20" --rig=profiles/pico.local.json --hardware --reports
+python -m pytest -q tp/test_spi.py --rig=profiles/pico.local.json --hardware --reports
+python -m pytest -q tp/test_loopback.py --rig=profiles/pico.local.json --hardware --reports
 ```
 
-TP07 は SPI、TP19 は UART、TP20 はパルス帰還です。SPI はモード0、500 kHz 要求、8 bit、MSB first です。GP17 が CS、GP18 が SCK です。
+実機では配線の取り違えを防ぐため、1回につき1ファイルを実行します。TP07 は SPI、TP19 は UART、TP20 はパルス帰還です。SPI はモード0、500 kHz 要求、8 bit、MSB first です。GP17 が CS、GP18 が SCK です。
 
 ### DUT を使用する場合
 
