@@ -110,8 +110,19 @@ python -m hil.report artifacts/simulation/RUN_ID
 
 2行目は既存の実行結果から再生成する場合のみ。RUN_ID は実行終了時に表示されたディレクトリ名に置き換える。実機は artifacts/hardware/ 配下。
 
-- **report.xlsx / report.html**　試験一覧、操作と判定、要求対応、連続試験、波形。[要求 ID と反復条件](advanced.md)を参照。分類は3列。未実行の判定と後処理エラーも区別する。
-- **case.json / checks.json**　実行時点の試験仕様と各判定の実測値。仕様一覧だけなら `python -m hil.catalog` で生成する。
-- **failure.json**　失敗理由と取得できた診断値。試験本体の失敗時は直近の取得波形を failure_scope / failure_logic の PNG・CSV に保存する。再測定や診断用の CPU 停止は行わない。
-- **停止時**　デバッグ接続中に CPU が停止していればコアの状態を記録する。
-- **追加診断**　DUT 設定の failure_variables に RAM 変数名、failure_registers に停止時に読むコアレジスタ名（例 pc、sp）を指定する。電源の測定値は失敗後の値。取得できない項目は errors に残す。
+| 確認したいこと | ファイル | 確認内容 |
+|---|---|---|
+| 試験全体の合否 | `report.xlsx` / `report.html` | 分類3列、操作と判定、[要求対応・連続試験](advanced.md)、波形、未実行の判定、後処理エラー |
+| 実行時の条件 | `case.json` | 実行時点のケース仕様。[全 TP の仕様生成](tp_authoring.md) |
+| 期待値との差 | `checks.json` | 判定ごとの条件・実測値・合否 |
+| 失敗原因 | `failure.json` | 失敗理由、取得できた診断値、取得できなかった項目の `errors` |
+| 失敗直前の波形 | `failure_scope` / `failure_logic`（PNG・CSV） | 試験本体が失敗した場合に、直近の取得波形を保存。再測定はしない |
+
+### 失敗時の診断
+
+| 対象 | 設定・取得条件 |
+|---|---|
+| CPU | デバッグ接続中に停止していれば状態を記録。診断のために CPU を停止することはない |
+| RAM 変数 | DUT 設定の `failure_variables` に変数名を指定 |
+| コアレジスタ | `failure_registers` に `pc`、`sp` などを指定。停止時に読み出す |
+| 電源 | 測定値は失敗後の値 |

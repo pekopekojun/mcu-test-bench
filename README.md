@@ -52,7 +52,10 @@ CAN / CAN FD は[拡張案](docs/faults.md)のみ。外部 LAN は不要。Logic
 
 ## 使い方
 
-- **実機を動かす**　[測定器操作説明書](docs/Instrument_Manual.md) → [TP別の配線・設定](docs/instruments.md)。ボードごとに [DUT 側の処理](dut/agent.h) を用意する。
-- **TPを書く**　[記述ルール](docs/tp_authoring.md) ／ [AI用指示書](docs/AI_TP_Guide.md) ／ [試験仕様JSON](docs/tp_catalog.json)
-- **自動化する**　[初期化・証跡](docs/automation.md) ／ [要求対応・連続試験・マトリクス](docs/advanced.md)
-- **全体を把握する**　[説明スライド（HTML）](docs/HIL_Overview.html) ／ [ドライバ追加](docs/instruments.md#drivers)
+| 目的 | 最初に読む資料 | 関連資料 |
+|---|---|---|
+| 全体を把握する | [説明スライド（HTML）](docs/HIL_Overview.html) | [GUI で動作確認](docs/gui.md) |
+| 実機を動かす | [測定器操作説明書](docs/Instrument_Manual.md) | [TP 別の配線・設定](docs/instruments.md) ／ [ボード別に用意する DUT 側の処理](dut/agent.h) |
+| TP を書く | [TP01 で見るコードと試験仕様の対応](docs/tp_authoring.md) | [仕様 JSON](docs/tp_catalog.json) ／ [AI 用指示書](docs/AI_TP_Guide.md) |
+| 試験を自動化する | [初期化・結果と証跡](docs/automation.md) | [要求対応・連続試験・マトリクス](docs/advanced.md) |
+| 機器を追加する | [ドライバ追加](docs/instruments.md#drivers) | [機器設定例](profiles/) |

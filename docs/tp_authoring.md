@@ -1,46 +1,140 @@
 # TP の作成と試験仕様 JSON
 
-`python -m hil.catalog` で artifacts/tp_catalog.json を生成する。機器接続・TP 実行は不要。[出力例](tp_catalog.json) と [記述例](../tp/test_faults.py) を参照。TP の変更時は `python -m hil.catalog -o docs/tp_catalog.json` で出力例も更新する。CI で一致を確認する。
+テストプログラム（TP）に試験の目的と手順を書くと、一覧表の元になる仕様 JSON を生成できます。**1ケースが表の1行**に相当します。
 
-要求 ID は任意。例は `requirement=["SWR-001", "SWR-002"]`。[マトリクスと要求対応表](advanced.md)を参照。
+## 1　機器なしで試す
 
-各テスト関数に [@tp.case](../hil/tp.py) を1つ付ける。コメントと docstring は補足説明に自由に使える。分類の値には / や : も使用できる。
+リポジトリ直下で、目的に合ったコマンドを実行します。
+
+| 目的 | コマンド | 確認先 |
+|---|---|---|
+| 全 TP の仕様を出す | `python -m hil.catalog` | `artifacts/tp_catalog.json` |
+| TP01 だけ模擬実行する | `python -m pytest tp/test_signals.py -k tp01 --reports` | `artifacts/simulation/<実行ID>/` の Excel・HTML |
+| TP 変更後にリポジトリの見本を更新する | `python -m hil.catalog -o docs/tp_catalog.json` | [仕様 JSON](tp_catalog.json)。CI で一致を確認 |
+
+`-m` は指定した Python モジュールを起動するオプションです。`hil.catalog` は TP のソースを読み取るだけなので、測定器への接続や試験の実行はありません。
+
+## 2　試験の目的と条件を書く
+
+[TP01 のコード](../tp/test_signals.py)を例にします。各テスト関数の直前に `@tp.case(...)` を1つ置きます。
 
 ```python
-from hil import Lab, tp
-
 @tp.case(
-    id="TP19",
-    category1="電源",
-    category2="起動/停止",
+    id="TP01",
+    category1="PWM",
+    category2="波形測定",
     category3="正常系",
-    description="起動波形を記録する。",
-    preparation="オシロを電源出力に接続し、起動時の取得範囲を設定する。",
+    description="16 kHz、Duty 25% の矩形波をオシロで測る。",
+    preparation="AWG出力をオシロ入力に接続し、DC結合にする。",
     viewpoint="性能",
-    criteria="立上り時のオーバーシュートが製品仕様の上限以下であること（目視判定）。",
+    criteria="PWMの周波数とデューティ比がそれぞれの許容範囲内にあること。",
 )
-def test_tp19_raw_wave(lab: Lab, evidence_dir):
-    waveform = lab.scope.capture()
-    waveform.save(evidence_dir, "startup", caption="起動時の電圧波形")
 ```
 
-- cases の各要素が Excel の1行に相当する。id、分類3項目、概要 description、準備 preparation、試験観点 viewpoint、判定基準 criteria は必須。オフライン生成のため、デコレータには文字列リテラルを使う。固定値の pytest.mark.parametrize では概要と分類に {引数名} を使える。
-- viewpoint は集計用に主な観点を1つ書く（正常系、異常系、境界値、限界値、性能など）。分類3が正常系でも、精度を評価する場合は観点を性能にできる。許容範囲を使うだけで境界値試験とは扱わない。
-- criteria はケース全体の合格条件を文章で示す。個々の数値や応答の自動判定は tp.expect_equal / tp.expect_range、条件待ちは tp.wait_until に記述する。
-- steps の operation は実行コード、expected は判定式、check は構造化した判定条件。静的な記載順であり、合否や実測値は含まない。tp/ 配下の test_*.py のトップレベル関数を対象とする。代入、関数呼出し、assert、with、ローカル関数定義に対応。if 文や for 文の代わりに固定パラメータと tp.endurance を使う。
-- 波形画像は上記の save 呼び出しから自動抽出する。第1引数は evidence_dir、第2引数は拡張子なしの固定名。caption は省略時に固定名を使用。複数回保存できる。Wave.save は取得サンプルから PNG と CSV を生成する。測定器本体の画面キャプチャは含まない。
-- 別の方法で保存する画像は @tp.case に `images=(tp.image("screen.jpg", "測定画面"),)` を追加し、TP 内で同名のファイルを evidence_dir に保存する。自動抽出分との重複は不可。英数字・ハイフン・アンダースコアと拡張子 .png / .jpg / .jpeg が使える。
-- JSON v4 の cases[].images に file、caption、required を格納する。実行後は各ケースの images.json に画像の相対パス、読込可否、幅・高さを記録する。欠落・破損は試験失敗。画像だけの試験は保存成功を判定し、波形の良否は別途確認する。
+| 表の項目 | Python・JSON の項目 | TP01 での意味 |
+|---|---|---|
+| 試験 ID | `id` | TP01 |
+| 分類1 | `category1` | PWM（対象機能） |
+| 分類2 | `category2` | 波形測定（操作） |
+| 分類3 | `category3` | 正常系（条件） |
+| 試験概要 | `description` | 16 kHz、Duty 25% の矩形波を測る |
+| 試験準備 | `preparation` | 波形発生器とオシロを接続し、DC 結合にする |
+| 観点 | `viewpoint` | 性能。何を評価するか |
+| 判定基準 | `criteria` | 周波数と Duty が両方とも許容範囲内なら合格 |
+| 要求 ID（任意） | `requirement` | TP01 は未指定。複数なら `["SWR-001", "SWR-002"]` |
 
-### 判定条件と実測値
+上の必須8項目には文字列を直接書きます。コメントや docstring は自由に書けます。分類は個別の項目なので、値に `/` や `:` を含められます。
+
+**分類3と観点の使い分け**　TP01 は正常な信号を入力するので分類3は「正常系」です。測定精度を評価するため、観点は「性能」です。観点は正常系・異常系・境界値・限界値・性能などから主なものを1つ選びます。許容範囲を設定するだけでは境界値試験になりません。
+
+## 3　操作と期待値を書く
+
+TP01 の関数から、波形取得と周波数判定を抜粋します。実際の TP では Duty も 24～26% の範囲で判定します。
 
 ```python
-tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
-                description="クロック不足の検出")
-tp.expect_range(actual=pwm.frequency_hz, minimum=15840, maximum=16160,
-                unit="Hz", description="PWM周波数")
+def test_tp01_scope_measures_16khz_25_percent_pwm(lab: Lab, evidence_dir, record):
+    with lab.awg.square(frequency_hz=16_000, duty_percent=25, low_v=0, high_v=3.3):
+        waveform = lab.scope.capture()
+
+    waveform.save(evidence_dir, "scope_pwm", caption="オシロのPWM波形（16 kHz、25%）")
+    pwm = waveform.pwm(threshold=1.65, hysteresis=0.2)
+    tp.expect_range(
+        actual=pwm.frequency_hz,
+        minimum=15840,
+        maximum=16160,
+        unit="Hz",
+        description="PWM周波数",
+    )
 ```
 
-- TP 内で1行につき1つの判定を記述する。equal は一致、range は上下限を含む。範囲、説明、単位には固定値または pytest のパラメータを使う。等価判定で変数を比較する場合、仕様には expected.expression、結果には評価済みの expected を保存する。バイト列は hex で表す。
-- 仕様 JSON の cases[].steps[].check に operator、description、unit と expected または minimum・maximum を格納する。actual_expression は測定式。通常の assert も仕様上の式として残せるが、判定別の実測値を保存する場合は tp.expect_equal / tp.expect_range を使う。
-- 実行後は各ケースの evidence_dir に checks.json ができる。同じ版の仕様とケース ID・ソース行番号（id と line）で照合する。checks 配列には判定条件、actual、result（PASS / FAIL）を記録する。最初の不一致で停止し、失敗分まで保存する。未実行の判定や測定中の例外は PASS に含めない。画像や治具のエラーを含むケース全体の判定は pytest の結果を使用する。
+| コード | 仕様 JSON の格納先 | 内容 |
+|---|---|---|
+| `lab.awg.square(...)`、`lab.scope.capture()` | `steps[].operation` | 信号出力、波形取得などの操作 |
+| `actual=pwm.frequency_hz` | `steps[].actual_expression` | 測定値を取り出す式 |
+| `tp.expect_range(...)` | `steps[].expected` | 人が読める判定式 |
+| 同じ判定の上下限・単位 | `steps[].check` | 集計に使える数値や文字列 |
+| `waveform.save(...)` | `images[]` | 必要な画像の名前・説明・必須フラグ |
+
+### 周波数判定の出力例
+
+[仕様 JSON](tp_catalog.json) の `cases` から TP01 を探し、`steps` の周波数判定を見ると次のようになります。
+
+```json
+{
+  "line": 25,
+  "depth": 0,
+  "check": {
+    "operator": "range",
+    "unit": "Hz",
+    "minimum": 15840,
+    "maximum": 16160,
+    "description": "PWM周波数"
+  },
+  "actual_expression": "pwm.frequency_hz",
+  "expected": "15840 <= pwm.frequency_hz <= 16160"
+}
+```
+
+### 判定方法の選び方
+
+| 目的 | 書き方 | 判定内容 |
+|---|---|---|
+| 応答を確認 | `tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT", description="クロック不足の検出")` | 完全一致 |
+| 許容差を確認 | `tp.expect_range(...)` | 下限・上限を含む |
+| 状態変化を待つ | `tp.wait_until(...)` | [時間測定の例](advanced.md) |
+| 式を直接確認 | `assert ...` | 仕様に式が残る。判定別の実測値を残すには上の equal / range を使用 |
+
+判定は1行に1つずつ書きます。引数は複数行に分けられます。範囲・説明・単位には固定値か pytest のパラメータを使います。等価判定の期待値が変数なら、仕様には `expected.expression`、結果には評価済みの `expected` が入ります。バイト列は16進表記です。
+
+## 4　画像を残す
+
+| 残すもの | TP での指定 | 実行時の処理 |
+|---|---|---|
+| 取得サンプルから描いた波形 | `waveform.save(evidence_dir, "scope_pwm", caption="PWM波形")` | PNG と CSV を生成。画像名は自動抽出 |
+| 測定器本体の画面など | `@tp.case` に `images=(tp.image("screen.jpg", "測定画面"),)` を追加 | TP 側で取得し、同名で `evidence_dir` に保存 |
+
+波形の保存名は拡張子なしの固定文字列です。`caption` を省略すると保存名が説明になります。画像は複数指定できます。英数字・ハイフン・アンダースコアと拡張子 `.png`、`.jpg`、`.jpeg` を使い、自動抽出分と重複させません。
+
+**目視判定が必要な場合**は `criteria` に確認箇所と合格条件を書きます。画像だけの試験で自動確認できるのは保存と読込みの成否までです。波形の良否は人が確認します。
+
+## 5　仕様と結果を照合する
+
+| いつ | ファイル | 分かること |
+|---|---|---|
+| 仕様生成時 | `tp_catalog.json`（v4） | 全ケースの手順・期待値・画像要件。実測値と合否は含まない |
+| 試験実行後 | `case.json` | 実行時点のケース仕様 |
+| 試験実行後 | `checks.json` | 各判定の実測値 `actual` と結果 `result`（PASS / FAIL） |
+| 試験実行後 | `images.json` | 画像の相対パス、読込可否、幅・高さ |
+| レポート生成後 | `report.xlsx`、`report.html` | [試験全体の結果と証跡](automation.md) |
+
+同じ版の仕様と結果を、ケース ID（`id`）とソース行番号（`line`）で照合します。最初の不一致で停止し、失敗した判定まで記録します。未実行や測定中の例外は PASS に含めません。必須画像の欠落・破損や治具エラーもあるため、ケース全体の合否は pytest の結果で確認します。
+
+## 6　TP を追加するときのルール
+
+| 項目 | 書き方 |
+|---|---|
+| 配置 | `tp/test_*.py` のトップレベルにテスト関数を作成 |
+| 手順 | 代入、関数呼出し、`assert`、`with`、ローカル関数定義。仕様にはコードの記載順で出力 |
+| 条件違い | `if` による分岐は避け、固定値の `pytest.mark.parametrize` を使用。概要と分類では `{引数名}` を使用可能 |
+| 繰り返し | `for` の代わりに `tp.endurance` を使用。[条件の組合せ・連続試験](advanced.md) |
+| AI に作成を依頼 | [依頼文のひな形と作成ルール](AI_TP_Guide.md) |

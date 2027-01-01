@@ -8,9 +8,14 @@
 python -m pytest tp/test_matrix.py --reports --requirements-json targets/requirements.example.json
 ```
 
-- `@tp.case(requirement=["SWR-001","SWR-002"], ...)` で多対多の対応を指定する。ID は仕様書に合わせる。DEMO は説明用。
-- `@pytest.mark.parametrize` を重ねると直積になる。TP18 は Low / High × 1 / 100 回の4ケース。値にはリテラルを使う。実機の配線や FW を自動で切り替える機能は含まない。
-- Excel と HTML の「要求対応」に要求 ID・TP・結果を出力する。「未紐付け」は ID のない試験。指定した [ID一覧](../targets/requirements.example.json) のうち今回の結果にない要求は NOT RUN。未設計と実行対象外の両方を含む。
+| 目的 | 指定方法 | TP18 での動作 |
+|---|---|---|
+| 要求との対応付け | `@tp.case(requirement=["SWR-001","SWR-002"], ...)` | 複数の要求と複数の TP を関連付け可能。DEMO は説明用の ID |
+| 条件の組合せ | 固定値の `@pytest.mark.parametrize` を重ねる | Low / High × 1 / 100 回で4ケース。配線と FW は固定 |
+| 要求ごとの結果 | `--reports` | Excel・HTML の「要求対応」に要求 ID、TP、結果を表示 |
+
+**「未紐付け」** は要求 ID がない試験です。**NOT RUN** は[指定した要求一覧](../targets/requirements.example.json)のうち、今回の結果にない要求です。試験未設計と今回の実行対象外の両方を含みます。
+
 - 実機は [TP17 の設定](pico_io.md)を使い、DUT を外して GP20 と GP21 を接続する。
 
 ```sh
@@ -25,9 +30,16 @@ count = tp.endurance(check_uart, folder=evidence_dir, iterations=10000,
                      duration_s=3600, seed=42, stop_on_failure=False)
 ```
 
-上記は1万回か1時間の早い方で終了。どちらか一方も指定可能。実行中の1回は中断しない。通信自体にタイムアウトを設ける。コールバック内で乱数を使う場合は引数 rng を使用する。異常は AssertionError で通知する。既定は即停止。False でも通信例外は即停止し、判定失敗が1件でもあれば TP は失敗する。
+| 項目 | 上の例での動作 |
+|---|---|
+| 終了条件 | 1万回または1時間の早い方。片方だけでも指定可能。実行中の1回は中断しないため、通信にもタイムアウトを設定 |
+| 条件の再現 | コールバック内では引数 `rng` を使う。例の乱数シードは 42 |
+| 判定失敗 | `AssertionError` で通知。既定は即停止。`stop_on_failure=False` なら継続し、1件でも失敗があれば最終結果は失敗 |
+| 通信例外 | 設定にかかわらず即停止 |
+| 各回の記録 | `endurance.jsonl` に番号、経過秒、失敗、シードを保存。1ケースにつき1回の呼出しを想定 |
+| 集計 | レポートの「連続試験」に累計と失敗率を表示 |
 
-1ケース1回の endurance 呼出しを想定。各回の番号・経過秒・失敗・シードは endurance.jsonl、累計と失敗率は「連続試験」に残る。大量ログの空き容量を確認する。USB切断で出力が残る可能性があり、負荷をつないだ無人運転は検証対象外。
+開始前にログ用の空き容量を確認します。USB 切断で出力が残る可能性があり、負荷をつないだ無人運転は検証対象外です。
 
 ## 時間測定
 
@@ -82,7 +94,14 @@ with lab.peripheral.spi_slave(reply=0xA5) as sensor:
     tp.expect_equal(actual=response, expected="A5", description="マスター受信値")
 ```
 
-SPI_READ は製品側に実装する診断コマンド例。DUT がマスターで 0x12 を送り、受信結果を返す想定。専用バスで CS=GP17、SCK=GP18、MOSI=GP19、MISO=GP16。Mode 0、MSB first、1回8 bit、CS はアイドル High から開始。低速から試す。CS 解除まで待ってから received を呼ぶ。未完了なら None、受信値は一度だけ読み出せる。途中 CS 解除に対する再同期は非対応。
+`SPI_READ` は製品側に実装する診断コマンドの例です。DUT がマスターとして 0x12 を送り、受信結果を返します。
+
+| 項目 | 条件 |
+|---|---|
+| 専用バスの配線 | CS＝GP17、SCK＝GP18、MOSI＝GP19、MISO＝GP16 |
+| 転送条件 | Mode 0、MSB first、1回8 bit。CS はアイドル High から開始し、低速から試す |
+| 読出し | CS 解除後に `received` を呼ぶ。未完了なら `None`。受信値を読めるのは1回のみ |
+| 制約 | 転送途中の CS 解除に対する再同期は非対応 |
 
 ```python
 with lab.peripheral.encoder(frequency_hz=2000, reverse=False):
@@ -91,4 +110,11 @@ with lab.peripheral.hall(frequency_hz=1000, reverse=True):
     state = lab.uart.query("HALL?")
 ```
 
-AB は GP12・13（GP14 は Low）、Hall は GP12～14。周波数は信号1周期あたりの Hz（1000～100000、整数）。GP12 を最下位として AB は 0→1→3→2、Hall は 1→5→4→6→2→3。reverse で順序を反転する。ブロックを抜けると入力に戻る。3モードは排他。模擬プロファイルでは開始・停止と競合の確認までで、物理信号や DUT 応答は生成しない。
+| 出力 | 端子 | 状態の順序（GP12 が最下位） |
+|---|---|---|
+| AB 相 | GP12・13、GP14 は Low | 0 → 1 → 3 → 2 |
+| Hall | GP12～14 | 1 → 5 → 4 → 6 → 2 → 3 |
+
+周波数は信号1周期あたり 1,000～100,000 Hz の整数で指定します。`reverse` で順序を反転し、ブロックを抜けると端子は入力に戻ります。
+
+SPI・AB 相・Hall は同時に使えません。模擬プロファイルでは開始・停止と競合を確認できます。物理信号と DUT 応答は生成しません。
