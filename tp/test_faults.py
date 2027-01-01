@@ -2,7 +2,7 @@
 
 import pytest
 
-from hil import Lab, tp
+from mtb import Lab, tp
 
 
 @pytest.mark.parametrize(

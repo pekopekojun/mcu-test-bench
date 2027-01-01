@@ -35,7 +35,7 @@ python -m mpremote connect COM7 fs cp pico/main.py :main.py
 4. USB を抜き、[試験別の配線](instruments.md)を確認します。再接続すると `main.py` が起動します。
 
 ```powershell
-python -m hil.identify --pico COM7
+python -m mtb.identify --pico COM7
 ```
 
 | 確認項目 | 期待する表示・設定先 |

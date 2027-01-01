@@ -4,8 +4,8 @@
 
 | 品目 | PCB | 実装ファイル | 発注時の確認 |
 |---|---|---|---|
-| HIL BASE 99 × 99 mm | base_Gerber.zip | base_BOM.csv と base_CPL.csv | Economic PCBA、Top のみ。1品種22点 |
-| HIL BREAKOUT 99 × 50 mm | panel_Gerber.zip | なし | PCB Only |
+| MTB BASE 99 × 99 mm | base_Gerber.zip | base_BOM.csv と base_CPL.csv | Economic PCBA、Top のみ。1品種22点 |
+| MTB BREAKOUT 99 × 50 mm | panel_Gerber.zip | なし | PCB Only |
 
 両方とも四隅は R3 mm。FR-4、4層、1.6 mm。表裏は信号、内層は両方とも GND。積層は JLC04161H-3313 を候補にし、注文画面で選択可否・価格を確認する。インピーダンス保証は設定していない。
 

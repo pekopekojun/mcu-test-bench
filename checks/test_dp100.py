@@ -9,8 +9,8 @@ from types import SimpleNamespace
 import pytest
 
 from bench import RigError
-from hil import connect
-from hil.dp100 import crc16, identify
+from mtb import connect
+from mtb.dp100 import crc16, identify
 
 
 class Fake:

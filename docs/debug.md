@@ -28,8 +28,8 @@ python -m pyocd list --targets
 
 | 種別 | UID の確認 | 設定ファイルの作成 |
 |---|---|---|
-| CMSIS-DAP | `python -m hil.identify --debug cmsisdap` | `Copy-Item profiles/cmsisdap.json profiles/swd.local.json` |
-| J-Link | `python -m hil.identify --debug jlink` | `Copy-Item profiles/jlink.json profiles/swd.local.json` |
+| CMSIS-DAP | `python -m mtb.identify --debug cmsisdap` | `Copy-Item profiles/cmsisdap.json profiles/swd.local.json` |
+| J-Link | `python -m mtb.identify --debug jlink` | `Copy-Item profiles/jlink.json profiles/swd.local.json` |
 
 ### コピー先の `devices.probe` を編集
 

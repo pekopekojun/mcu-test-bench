@@ -21,12 +21,12 @@ MCU メーカーから入手した信頼できる Device Family Pack（DFP、拡
 
 [SWD の配線・プローブ選択](debug.md)を確認し、負荷と電力段を外す。以下は PowerShell と CMSIS-DAP の例。J-Link の場合は `cmsisdap` を `jlink` に変更する。すでに [TP15](debug.md) でプローブを設定した場合は `profiles/swd.local.json` を再利用し、コピーし直さない。
 
-`hil.flash` の引数は実際の .pack パスに置き換えます。このコマンド単体は型番の一覧表示だけを行います。
+`mtb.flash` の引数は実際の .pack パスに置き換えます。このコマンド単体は型番の一覧表示だけを行います。
 
 ```powershell
 python -m pip install -r requirements.txt -r requirements-debug.txt
-python -m hil.identify --debug cmsisdap
-python -m hil.flash "C:/Packs/Vendor.Device_DFP.1.0.0.pack"
+python -m mtb.identify --debug cmsisdap
+python -m mtb.flash "C:/Packs/Vendor.Device_DFP.1.0.0.pack"
 ```
 
 初めて使うファイルだけをコピーします。
@@ -130,7 +130,7 @@ TP16 の設定例は 950～1050 ns、サンプル間隔 50 ns 以下。両方向
 | 目的 | コマンド |
 |---|---|
 | 模擬試験を実行してレポートを作成 | `python -m pytest -v tp --reports` |
-| 既存の結果からレポートだけを再生成 | `python -m hil.report artifacts/simulation/RUN_ID` |
+| 既存の結果からレポートだけを再生成 | `python -m mtb.report artifacts/simulation/RUN_ID` |
 
 `RUN_ID` は[実行フォルダ](Instrument_Manual.md#results)の名前に置き換えます。実機の結果は `artifacts/hardware/RUN_ID` を指定します。
 

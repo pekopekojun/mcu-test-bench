@@ -17,7 +17,7 @@
 
 ```powershell
 python -m pip install -r requirements.txt -r requirements-logic8.txt
-python -m hil.identify --logic8
+python -m mtb.identify --logic8
 ```
 
 3. 下表から1行だけ選び、初回にコピーします。既存の設定を上書きしないようにしてください。

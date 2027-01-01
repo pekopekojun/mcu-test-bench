@@ -1,4 +1,4 @@
-# 測定器操作説明書｜Cortex-M HIL
+# 測定器操作説明書｜MCU Test Bench
 
 **対象**　Windows／PowerShell、Python 3.12。既存のテストプログラム（TP）から測定器を操作する手順です。実機動作は未確認です。
 
@@ -26,7 +26,7 @@
 | 操作 | 実機との通信 |
 |---|---|
 | `python -m pytest tp` | 既定は PC 模擬。配線不要 |
-| `python -m hil.identify` ＋ 機器別の引数 | USB 機器の識別。Pico 2 には確認コマンドを送信 |
+| `python -m mtb.identify` ＋ 機器別の引数 | USB 機器の識別。Pico 2 には確認コマンドを送信 |
 | `python -m pytest tp/… --hardware --rig …` | 設定にある機器を実際に操作。配線に合う TP ファイルを1つ指定 |
 
 `-k tp01` はファイル内の試験を絞り、`--reports` は Excel・HTML を追加します。
@@ -54,7 +54,7 @@
 **準備**　WaveForms と DWF ライブラリをインストールし、WaveForms で実機を認識できることを確認したら GUI を閉じます。DUT（試験対象）は外します。
 
 ```powershell
-python -m hil.identify --ad3
+python -m mtb.identify --ad3
 Copy-Item profiles/ad3.json profiles/ad3.local.json
 ```
 
@@ -99,7 +99,7 @@ tp.expect_range(actual=pwm.frequency_hz, minimum=15840, maximum=16160,
 VISA ランタイムを導入し、PC と機器の USB DEVICE 端子を接続します。電源は出力 OFF を確認します。
 
 ```powershell
-python -m hil.identify --visa
+python -m mtb.identify --visa
 ```
 
 このコマンドで USB 接続の VISA 機器を列挙します。VISA ツールで対象機器に `*IDN?` を送信し、応答と設定を照合します。
@@ -190,7 +190,7 @@ tp.expect_range(actual=actual_v, minimum=3.2, maximum=3.4,
 
 ```powershell
 python -m pip install -r requirements-dp100.txt
-python -m hil.identify --dp100
+python -m mtb.identify --dp100
 Copy-Item profiles/dp100.json profiles/dp100.local.json
 ```
 
@@ -216,7 +216,7 @@ python -m pytest -v tp/test_power.py -k tp08 --rig=profiles/dp100.local.json --h
 2. シリアル端末を閉じ、実際のポートで UID を確認します。
 
 ```powershell
-python -m hil.identify --pico COM7
+python -m mtb.identify --pico COM7
 Copy-Item profiles/pico.json profiles/pico.local.json
 ```
 
@@ -280,4 +280,4 @@ tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
 | Pico UID mismatch | COM 番号と個体を再確認。端末の占有を解除し main.py を確認 |
 | DP832 が停止しない | 本体で直ちに OFF。自動再試行せず、負荷を外した状態で設定と通信を点検 |
 
-[共通 API](../hil/api.py) ／ [TP 作成と判定方法](tp_authoring.md) ／ [機器ドライバの追加](instruments.md)
+[共通 API](../mtb/api.py) ／ [TP 作成と判定方法](tp_authoring.md) ／ [機器ドライバの追加](instruments.md)

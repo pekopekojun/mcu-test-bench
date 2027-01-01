@@ -15,10 +15,10 @@ from pydwf.core.api.protocol_spi import ProtocolSPI
 from pydwf.core.api.protocol_uart import ProtocolUART
 
 from bench import RigError, SimLink
-from hil import Driver, Wave, connect
-from hil.ad3 import Discovery
-from hil.bridge import pico
-from hil.rigol import DHO, DP832
+from mtb import Driver, Wave, connect
+from mtb.ad3 import Discovery
+from mtb.bridge import pico
+from mtb.rigol import DHO, DP832
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -107,7 +107,7 @@ def test_ad3_shared_handle_and_cleanup(device, monkeypatch):
     lib.deviceEnum.serialNumber.return_value = "SN"
     lib.deviceEnum.deviceName.return_value = "Analog Discovery 3"
     lib.deviceControl.open.return_value.__enter__.return_value = device
-    monkeypatch.setattr("hil.ad3.dwf.DwfLibrary", lambda: lib)
+    monkeypatch.setattr("mtb.ad3.dwf.DwfLibrary", lambda: lib)
     profile = {
         "devices": {"x": {"driver": "ad3", "serial": "SN"}},
         "roles": {"awg": "x", "scope": "x"},
@@ -164,7 +164,7 @@ def test_ad3_premature_trigger_does_not_send(device):
 
 def test_ad3_timeout_stops_capture(device, monkeypatch):
     device.digitalIn.status.return_value = DwfState.Armed
-    monkeypatch.setattr("hil.ad3.time", Mock(monotonic=Mock(side_effect=[0, 6])))
+    monkeypatch.setattr("mtb.ad3.time", Mock(monotonic=Mock(side_effect=[0, 6])))
     with pytest.raises(RigError, match="timeout"):
         Discovery(device).capture_bit(line=0)
     device.digitalIn.configure.assert_called_with(False, False)
@@ -184,7 +184,7 @@ def test_ad3_protocols(device):
 
 def test_pico_releases_on_failure(monkeypatch):
     link = Mock(wraps=SimLink("a", "none"))
-    monkeypatch.setattr("hil.bridge.UsbLink", lambda port: link)
+    monkeypatch.setattr("mtb.bridge.UsbLink", lambda port: link)
     with (
         pytest.raises(ValueError),
         pico(lambda e: None, port="test", uid="sim-a") as roles,
@@ -265,7 +265,7 @@ def test_bad_wave_is_not_a_pass(samples):
 
 def test_templates_never_open_real_device(monkeypatch):
     monkeypatch.setattr(
-        "hil.ad3.dwf.DwfLibrary", lambda: pytest.fail("hardware access")
+        "mtb.ad3.dwf.DwfLibrary", lambda: pytest.fail("hardware access")
     )
     config = json.loads((ROOT / "profiles" / "ad3.json").read_text())
     with pytest.raises(RigError, match="Replace"), connect(config, hardware=True):

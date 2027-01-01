@@ -1,4 +1,4 @@
-"""Run python -m hil.gui to inspect a rig without running a test plan."""
+"""Run python -m mtb.gui to inspect a rig without running a test plan."""
 
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -78,7 +78,7 @@ class Window(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Cortex-M HIL  |  測定器の動作確認")
+        self.setWindowTitle("MCU Test Bench  |  測定器の動作確認")
         self.resize(1110, 775)
         self.setStyleSheet(STYLE)
         self.session = Session()
@@ -93,7 +93,7 @@ class Window(QWidget):
         root.setSpacing(12)
         header = QHBoxLayout()
         root.addLayout(header)
-        title = QLabel("Cortex-M HIL    /    測定器チェック")
+        title = QLabel("MCU Test Bench    /    測定器チェック")
         title.setObjectName("title")
         header.addWidget(title)
         header.addStretch()

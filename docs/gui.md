@@ -4,7 +4,7 @@
 
 ```sh
 python -m pip install -r requirements.txt -r requirements-gui.txt
-python -m hil.gui
+python -m mtb.gui
 ```
 
 ## まず模擬モードで確認

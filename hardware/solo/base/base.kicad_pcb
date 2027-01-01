@@ -1775,7 +1775,7 @@
 (gr_text "ADAPTER   /   2 x 40 PIN" (at 69.500000 102.000000 0)(layer "F.SilkS")(effects(font(size 1.22 1.22)(thickness 0.2))))
 (gr_text "5V OUT" (at 31.430000 98.500000 0)(layer "F.SilkS")(effects(font(size 1 1)(thickness 0.16))))
 (gr_text "JP-M" (at 69.2 54.3 0)(layer "F.SilkS")(effects(font(size 1.3 1.3)(thickness 0.2))))
-(gr_text "HIL BASE" (at 81.5 54.5 0)(layer "F.SilkS")(effects(font(size 1.8 1.8)(thickness 0.3))))
+(gr_text "MTB BASE" (at 81.5 54.5 0)(layer "F.SilkS")(effects(font(size 1.8 1.8)(thickness 0.3))))
 (gr_text "3V3 IO" (at 102.6 54.5 0)(layer "F.SilkS")(effects(font(size 1.15 1.15)(thickness 0.18))))
 (gr_line(start 73.5 56.6)(end 108 56.6)(layer "F.SilkS")(width 0.16))
 (gr_line(start 73.5 66.2)(end 108 66.2)(layer "F.SilkS")(width 0.16))

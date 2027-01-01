@@ -1,8 +1,8 @@
 # MCU ボード接続治具
 
-**共通基板（HIL BASE）1枚に Pico 2 を1台搭載。** 手配線基板（HIL BREAKOUT）または専用下駄基板を重ねる。2台必要な試験では同じ治具を2セット使う。
+**共通基板（MTB BASE）1枚に Pico 2 を1台搭載。** 手配線基板（MTB BREAKOUT）または専用下駄基板を重ねる。2台必要な試験では同じ治具を2セット使う。
 
-[回路図 PDF（2ページ）](solo/pdf/HIL_Solo_Schematics.pdf) ／ [PCB PDF（10ページ）](solo/pdf/HIL_Solo_PCB.pdf)　PCB は両基板とも表面視。
+[回路図 PDF（2ページ）](solo/pdf/MTB_Solo_Schematics.pdf) ／ [PCB PDF（10ページ）](solo/pdf/MTB_Solo_PCB.pdf)　PCB は両基板とも表面視。
 
 [共通基板](solo/base/base.kicad_pro) ／ [手配線基板](solo/panel/panel.kicad_pro) ／ [配線カード](wiring.html) ／ [AD3](ad3.md)
 

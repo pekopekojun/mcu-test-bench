@@ -41,11 +41,11 @@ TP17・18 では `--dut` を Pico 2 の信号名と GP 番号の対応付けに�
 
 ## ドライバの追加
 
-[hil/api.py](../hil/api.py) の Protocol が役割の契約。例として既存 SDK をオシロにする場合、次のように新しい Python モジュールで接続と解放を実装する。vendor_sdk は実際の SDK に置き換える。
+[mtb/api.py](../mtb/api.py) の Protocol が役割の契約。例として既存 SDK をオシロにする場合、次のように新しい Python モジュールで接続と解放を実装する。vendor_sdk は実際の SDK に置き換える。
 
 ```python
 from contextlib import contextmanager
-from hil import Wave
+from mtb import Wave
 import vendor_sdk
 
 class VendorScope:
@@ -67,8 +67,8 @@ def open_vendor(log, *, serial):
 
 ```python
 import pytest
-from hil import DRIVERS, Driver
-from hil.vendor import open_vendor
+from mtb import DRIVERS, Driver
+from mtb.vendor import open_vendor
 
 @pytest.fixture
 def drivers():

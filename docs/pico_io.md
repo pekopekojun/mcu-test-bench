@@ -1,6 +1,6 @@
 # Pico 2 の GPIO・PWM・ADC・シーケンス
 
-[Pico側 MicroPython](../pico/main.py) ／ [PC側 API](../hil/pico_io.py) ／ [TP17](../tp/test_pico_io.py)
+[Pico側 MicroPython](../pico/main.py) ／ [PC側 API](../mtb/pico_io.py) ／ [TP17](../tp/test_pico_io.py)
 
 ## 共通基板の GPIO を使う
 
@@ -32,7 +32,7 @@ lab.gpio.hiz("P1")        # 出力を解除
 DUT を外し、USB を抜いた状態で GP20 から GP21 と GP26 の両方に配線する。USB を再接続して次を実行する。
 
 ```powershell
-python -m hil.identify --pico COM7
+python -m mtb.identify --pico COM7
 Copy-Item profiles/pico_io.json profiles/pico_io.local.json
 ```
 

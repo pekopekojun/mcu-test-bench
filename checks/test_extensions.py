@@ -6,11 +6,11 @@ import pytest
 from openpyxl import load_workbook
 
 from bench import RigError
-from hil import connect, plan, tp
-from hil.expectations import recording
-from hil.report import generate
-from hil.signals import Traces
-from hil.wave import Wave
+from mtb import connect, plan, tp
+from mtb.expectations import recording
+from mtb.report import generate
+from mtb.signals import Traces
+from mtb.wave import Wave
 
 
 def test_wait_deadline_and_results(monkeypatch, tmp_path):
@@ -127,7 +127,7 @@ def test_report_does_not_pass_teardown_failure(tmp_path):
 def test_halted_restores_only_running_cpu():
     from unittest.mock import Mock
 
-    from hil.debug import Debug
+    from mtb.debug import Debug
 
     for halted in (True, False):
         target = Mock()
@@ -141,7 +141,7 @@ def test_halted_restores_only_running_cpu():
 def test_wait_catalog_and_ram_example():
     import ast
 
-    from hil.catalog import steps
+    from mtb.catalog import steps
 
     source = (Path(__file__).parents[1] / "docs/automation.md").read_text(
         encoding="utf-8"

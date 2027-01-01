@@ -88,9 +88,9 @@ def pytest_collection_modifyitems(config, items):
             )
         path = Path(rig) if rig else config.rootpath / "profiles" / "sim.json"
         try:
-            from hil.plan import configure
+            from mtb.plan import configure
 
-            config.hil_profile, config.hil_settings = configure(
+            config.mtb_profile, config.mtb_settings = configure(
                 json.loads(path.read_text(encoding="utf-8-sig")),
                 config.getoption("dut")
                 or (None if real else config.rootpath / "targets" / "sim.json"),
@@ -117,7 +117,7 @@ def pytest_collection_modifyitems(config, items):
             AttributeError,
         ) as exc:
             raise pytest.UsageError(str(exc)) from exc
-        config.hil_dir = (
+        config.mtb_dir = (
             Path("artifacts") / ("hardware" if real else "simulation") / config.run_id
         )
         return
@@ -139,8 +139,8 @@ def pytest_collection_modifyitems(config, items):
 def pytest_terminal_summary(terminalreporter, config):
     mode = config.getoption("bench")
     if getattr(config, "has_tp", False):
-        if hasattr(config, "hil_dir"):
-            terminalreporter.write_line(f"TP | {config.hil_dir}")
+        if hasattr(config, "mtb_dir"):
+            terminalreporter.write_line(f"TP | {config.mtb_dir}")
         return
     kind = "SIMULATION ONLY" if mode.startswith("sim-") else "PHYSICAL BENCH"
     terminalreporter.write_line(f"Bench {mode} | {kind} | Run {config.run_id}")
@@ -201,7 +201,7 @@ def pytest_runtest_makereport(item, call):
     else:
         category = report.outcome.upper()
     if tp:
-        folder = item.config.hil_dir
+        folder = item.config.mtb_dir
         mode = folder.parent.name
     else:
         folder = Path("artifacts") / mode / item.config.run_id
@@ -217,9 +217,9 @@ def pytest_sessionfinish(session, exitstatus):
     config = session.config
     if (
         config.getoption("reports")
-        and hasattr(config, "hil_dir")
-        and (config.hil_dir / "events.jsonl").exists()
+        and hasattr(config, "mtb_dir")
+        and (config.mtb_dir / "events.jsonl").exists()
     ):
-        from hil.report import generate
+        from mtb.report import generate
 
-        generate(config.hil_dir)
+        generate(config.mtb_dir)

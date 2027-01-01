@@ -9,7 +9,7 @@ from typing import ClassVar
 import pytest
 
 from bench import Bench, RigError
-from hil.faults import FaultInjector
+from mtb.faults import FaultInjector
 
 
 @pytest.fixture
@@ -163,7 +163,7 @@ def test_invalid_stimuli(rig):
 
 
 def test_pico_io_dispatch(rig):
-    from hil.pico_io import PicoIO
+    from mtb.pico_io import PicoIO
 
     _, engines, handle, _, pins = rig
     hw = Bench(
@@ -236,7 +236,7 @@ def test_bad_io_command(rig, op, args):
 
 
 def test_virtual(rig):
-    from hil.bridge import Peripheral
+    from mtb.bridge import Peripheral
 
     _, engines, handle, _, pins = rig
     v = Peripheral(
@@ -283,8 +283,8 @@ def test_dma_timeout_releases_channel(rig):
 
 
 def test_panel_gpio_aliases(rig):
-    from hil.pico_io import PicoIO
-    from hil.plan import configure
+    from mtb.pico_io import PicoIO
+    from mtb.plan import configure
 
     _, _, handle, _, pins = rig
     target = Path(__file__).resolve().parents[1] / "targets" / "pico_io.json"
@@ -314,7 +314,7 @@ def test_panel_gpio_aliases(rig):
 
 @pytest.mark.parametrize("pin", [10, 11])
 def test_timer_gpio_shared_with_burst(rig, pin):
-    from hil.faults import SimPico
+    from mtb.faults import SimPico
 
     _, engines, handle, _, pins = rig
     handle.__globals__["machine"].PWM = lambda *a, **kw: SimpleNamespace(

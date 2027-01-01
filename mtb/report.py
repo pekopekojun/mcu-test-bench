@@ -188,12 +188,12 @@ def generate(root):
     root = Path(root)
     cases, detail, pictures, trace, runs = tables(root)
     counts = Counter(row[1] for row in cases[1:])
-    title = f"Cortex-M HIL　{root.parent.name} / {root.name}"
+    title = f"MCU Test Bench　{root.parent.name} / {root.name}"
     book = Workbook()
     book.remove(book.active)
     book.properties.title = title
     html = [
-        '<!doctype html><html lang="ja"><meta charset="utf-8"><title>HIL Report</title><style>body{font:15px system-ui;color:#173852;margin:3%}h2{border-left:6px solid #00786b;padding-left:10px}table{border-collapse:collapse;width:100%}th{background:#183950;color:white}td,th{border:1px solid #d2e0e7;padding:9px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:26em}tr:nth-child(even){background:#eff6f7}.PASS{color:#006a50}.FAIL,.ERROR{color:#b42318}img{max-width:100%}figure{break-inside:avoid}</style><h1>'
+        '<!doctype html><html lang="ja"><meta charset="utf-8"><title>MCU Test Bench Report</title><style>body{font:15px system-ui;color:#173852;margin:3%}h2{border-left:6px solid #00786b;padding-left:10px}table{border-collapse:collapse;width:100%}th{background:#183950;color:white}td,th{border:1px solid #d2e0e7;padding:9px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:26em}tr:nth-child(even){background:#eff6f7}.PASS{color:#006a50}.FAIL,.ERROR{color:#b42318}img{max-width:100%}figure{break-inside:avoid}</style><h1>'
         + escape(title)
         + "</h1>"
     ]
@@ -251,7 +251,7 @@ def generate(root):
         html.append(
             f'<figure><figcaption>{escape(title)}</figcaption><img src="data:image/{mime};base64,{encoded}"></figure>'
         )
-    book["試験一覧"]["A1"].comment = Comment(book.properties.title, "HIL")
+    book["試験一覧"]["A1"].comment = Comment(book.properties.title, "MCU Test Bench")
     book.save(root / "report.xlsx")
     (root / "report.html").write_text("".join(html) + "</html>", encoding="utf-8")
     return counts

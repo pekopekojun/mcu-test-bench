@@ -3,7 +3,7 @@ from time import monotonic, sleep
 
 import pytest
 
-from hil.manual import Session
+from mtb.manual import Session
 
 
 def test_cleanup_after_failed_stop():
@@ -27,7 +27,7 @@ def test_cleanup_after_failed_stop():
 def test_gui_simulation(monkeypatch, tmp_path):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     pytest.importorskip("PySide6.QtWidgets")
-    from hil import gui
+    from mtb import gui
 
     app = gui.QApplication.instance() or gui.QApplication([])
     w = gui.Window()

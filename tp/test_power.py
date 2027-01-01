@@ -3,7 +3,7 @@
 from time import sleep
 
 
-from hil import Lab, tp
+from mtb import Lab, tp
 
 
 @tp.case(

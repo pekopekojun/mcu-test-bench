@@ -6,12 +6,12 @@ import time
 
 import pytest
 
-from hil import DRIVERS, connect
-from hil.api import ROLES
-from hil.catalog import case_id, export
-from hil.expectations import recording
-from hil.images import check_images
-from hil.plan import snapshot
+from mtb import DRIVERS, connect
+from mtb.api import ROLES
+from mtb.catalog import case_id, export
+from mtb.expectations import recording
+from mtb.images import check_images
+from mtb.plan import snapshot
 
 
 @pytest.fixture
@@ -26,7 +26,7 @@ def contracts():
 
 @pytest.fixture(scope="session")
 def run_dir(pytestconfig):
-    root = pytestconfig.hil_dir
+    root = pytestconfig.mtb_dir
     root.mkdir(parents=True, exist_ok=True)
     (root / "requirements.json").write_text(
         json.dumps(pytestconfig.requirements), encoding="utf8"
@@ -39,14 +39,14 @@ def evidence_dir(request, run_dir):
     name = re.sub(r"[^a-zA-Z0-9_.-]", "_", request.node.nodeid)
     folder = run_dir / name
     folder.mkdir(exist_ok=False)
-    request.node.hil_folder = folder
+    request.node.mtb_folder = folder
     return folder
 
 
 @pytest.fixture
 def lab(pytestconfig, drivers, contracts, evidence_dir, request):
-    profile = pytestconfig.hil_profile
-    settings = pytestconfig.hil_settings
+    profile = pytestconfig.mtb_profile
+    settings = pytestconfig.mtb_settings
     (evidence_dir / "target.json").write_text(
         json.dumps(settings, indent=2), encoding="utf-8"
     )
@@ -119,7 +119,7 @@ def pytest_runtest_call(item):
     try:
         result = yield
     finally:
-        invalid = check_images(folder, item.hil_case_id, images)
+        invalid = check_images(folder, item.mtb_case_id, images)
     if invalid:
         pytest.fail("Missing or invalid image evidence: " + ", ".join(invalid))
     return result
@@ -133,7 +133,7 @@ def cases(pytestconfig):
 @pytest.fixture(autouse=True)
 def capture_checks(request, evidence_dir, cases):
     params = request.node.callspec.params if hasattr(request.node, "callspec") else {}
-    key = request.node.hil_case_id = case_id(request.function.tp_case.id, params)
+    key = request.node.mtb_case_id = case_id(request.function.tp_case.id, params)
     spec = cases[key]
     (evidence_dir / "case.json").write_text(
         json.dumps(
@@ -148,12 +148,12 @@ def capture_checks(request, evidence_dir, cases):
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_makereport(item, call):
     report = yield
-    folder = getattr(item, "hil_folder", None)
+    folder = getattr(item, "mtb_folder", None)
     if folder and report.failed:
         try:
             if report.when == "call" or not (folder / "failure.json").exists():
                 lab = item.funcargs.get("lab") if report.when == "call" else None
-                snapshot(lab, item.config.hil_settings, folder, str(report.longrepr))
+                snapshot(lab, item.config.mtb_settings, folder, str(report.longrepr))
         except Exception as exc:
             report.sections.append(("Diagnostic error", str(exc)))
     return report

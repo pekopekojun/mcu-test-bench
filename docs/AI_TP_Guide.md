@@ -18,7 +18,7 @@ docs/AI_TP_Guide.md に従って TP を追加してください。
 実行範囲：PC上の模擬試験まで
 ~~~
 
-最初に [既存TP](../tp/)、[仕様一覧](tp_catalog.json)、[型と役割](../hil/api.py)、[デコレータ](../hil/tp.py)、[判定](../hil/expectations.py)、[配線表](instruments.md)、[異常注入](faults.md) を確認します。仕様と実装が矛盾する場合は両方の箇所を示してください。実装が返した値をそのまま正解にしてはいけません。
+最初に [既存TP](../tp/)、[仕様一覧](tp_catalog.json)、[型と役割](../mtb/api.py)、[デコレータ](../mtb/tp.py)、[判定](../mtb/expectations.py)、[配線表](instruments.md)、[異常注入](faults.md) を確認します。仕様と実装が矛盾する場合は両方の箇所を示してください。実装が返した値をそのまま正解にしてはいけません。
 
 ## 2　要求を試験に分解する
 
@@ -65,7 +65,7 @@ Python 3.12 の仮想環境でリポジトリ直下から実行します。試�
 
 ~~~sh
 python -m pip install -r requirements.txt
-python -m hil.catalog -o docs/tp_catalog.json
+python -m mtb.catalog -o docs/tp_catalog.json
 python -m pytest -v tp --reports --junitxml=artifacts/tp.xml
 python -m pytest -q checks
 git diff --check

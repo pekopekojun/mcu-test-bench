@@ -10,8 +10,8 @@ from unittest.mock import MagicMock
 import pytest
 
 from bench import RigError
-from hil import connect
-from hil.logic8 import decode
+from mtb import connect
+from mtb.logic8 import decode
 
 RATE = 50_000_000
 
@@ -40,7 +40,7 @@ def rig(monkeypatch):
     ]
     capture = manager.start_capture.return_value
     capture.__enter__.return_value = capture
-    monkeypatch.setattr("hil.logic8.time.sleep", lambda _: None)
+    monkeypatch.setattr("mtb.logic8.time.sleep", lambda _: None)
     profile = {
         "devices": {"desk": {"driver": "logic8", "device_id": "abc"}},
         "roles": {"logic": "desk"},

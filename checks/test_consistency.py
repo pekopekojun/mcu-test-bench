@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 from bench import RigError
-from hil import DRIVERS, Lab, connect
-from hil.api import ROLES
-from hil.report import tables
+from mtb import DRIVERS, Lab, connect
+from mtb.api import ROLES
+from mtb.report import tables
 
 ROOT = Path(__file__).resolve().parents[1]
 

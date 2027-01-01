@@ -27,7 +27,7 @@ def resolve_resource(rm, resource, serial):
     if len(matches) != 1:
         raise RigError(
             f"Expected one USB VISA instrument for {serial!r}, found {len(matches)}. "
-            "Run python -m hil.identify --visa and check the USB resource."
+            "Run python -m mtb.identify --visa and check the USB resource."
         )
     return matches[0]
 

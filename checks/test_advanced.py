@@ -4,10 +4,10 @@ from unittest.mock import Mock
 import pytest
 
 from bench import RigError
-from hil import tp
-from hil.debug import Debug
-from hil.signals import Traces
-from hil.wave import Wave
+from mtb import tp
+from mtb.debug import Debug
+from mtb.signals import Traces
+from mtb.wave import Wave
 
 
 def test_delay():
@@ -64,7 +64,7 @@ def test_member_layout(tmp_path):
 
     pytest.importorskip("elftools")
     from elftools.elf.elffile import ELFFile
-    from hil.inspect_target import member
+    from mtb.inspect_target import member
 
     if not shutil.which("gcc"):
         pytest.skip("compiler unavailable")

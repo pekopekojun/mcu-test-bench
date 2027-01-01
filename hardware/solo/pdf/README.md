@@ -4,8 +4,8 @@
 
 | 図面 | 共通基板 | 手配線基板 |
 |---|---|---|
-| [回路図](HIL_Solo_Schematics.pdf) | 1 ページ（A3）。Pico 2、測定器、ジャンパ、5 V | 2 ページ（A4）。基板間・手配線端子 |
-| [PCB](HIL_Solo_PCB.pdf) | 1～5 ページ | 6～10 ページ |
+| [回路図](MTB_Solo_Schematics.pdf) | 1 ページ（A3）。Pico 2、測定器、ジャンパ、5 V | 2 ページ（A4）。基板間・手配線端子 |
+| [PCB](MTB_Solo_PCB.pdf) | 1～5 ページ | 6～10 ページ |
 
 PCB は各基板とも表面シルクとパッド、L1、L2、L3、L4 の順。内層は GND を再充填。原寸図ではない。製造には [Gerber と実装データ](../jlcpcb/README.md) を使用する。
 

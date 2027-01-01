@@ -1,6 +1,6 @@
 """波形発生器の出力をアナログ入力とロジアナの入力へ分岐して接続する。"""
 
-from hil import Lab, tp
+from mtb import Lab, tp
 
 
 @tp.case(

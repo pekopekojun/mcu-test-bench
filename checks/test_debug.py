@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, Mock
 
 import pytest
 from bench import RigError
-from hil import connect, debug
+from mtb import connect, debug
 
 
 @pytest.mark.parametrize("driver", ["cmsisdap", "jlink"])

@@ -8,8 +8,8 @@ from zipfile import ZipFile
 import pytest
 
 from bench import RigError
-from hil.debug import Debug
-from hil.flash import program, selected_pack
+from mtb.debug import Debug
+from mtb.flash import program, selected_pack
 
 pytest.importorskip("pyocd")
 
@@ -123,7 +123,7 @@ def test_program(monkeypatch, tmp_path, fault):
 def test_ram_write_and_halt(monkeypatch):
     target = Mock()
     debug = Debug(target, Mock(), "dut.elf")
-    monkeypatch.setattr("hil.debug.symbol", lambda path, name: (0x20000000, 16))
+    monkeypatch.setattr("mtb.debug.symbol", lambda path, name: (0x20000000, 16))
     region = target.memory_map.get_region_for_address.return_value
     region.end = 0x20000003
     region.is_ram = False

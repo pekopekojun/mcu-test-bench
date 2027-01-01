@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1250" height="1250" viewBox="0 0 125 125"><rect width="125" height="125" fill="#eef4f6"/><g font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle">
-<text transform="translate(62 6) rotate(0)" fill="#123744" font-size="3.6">Cortex-M HIL    /    Pico 2</text>
+<text transform="translate(62 6) rotate(0)" fill="#123744" font-size="3.6">MCU Test Bench    /    Pico 2</text>
 <g transform="translate(13 11)">
 <rect x="0" y="0" width="99" height="99" rx="3" fill="#07564e"/>
-<text transform="translate(-5 26) rotate(-90)" fill="#173d4b" font-size="2.4">HIL BASE   /   99 x 99</text>
+<text transform="translate(-5 26) rotate(-90)" fill="#173d4b" font-size="2.4">MTB BASE   /   99 x 99</text>
 <rect x="15.738000000000001" y="0.498" width="20.34" height="50.82" rx="0.8" fill="#061e2d"/>
 <circle cx="17.018" cy="1.778" r=".73" fill="#ffda86"/>
 <circle cx="17.018" cy="4.318" r=".73" fill="#ffda86"/>
@@ -172,7 +172,7 @@
 </g>
 <g transform="translate(13 65.102)">
 <rect x="0" y="0" width="99" height="50" rx="3" fill="#10354b"/>
-<text transform="translate(-5 26) rotate(-90)" fill="#173d4b" font-size="2.4">HIL BREAKOUT   /   99 x 50</text>
+<text transform="translate(-5 26) rotate(-90)" fill="#173d4b" font-size="2.4">MTB BREAKOUT   /   99 x 50</text>
 <rect x="21.53" y="16.812" width="56" height="6" rx="0.8" fill="#31546a"/>
 <text transform="translate(49.53 20.612000000000002) rotate(0)" fill="#bfdae5" font-size="2">J1    /    BACK    2 x 20</text>
 <rect x="21.53" y="36.878" width="56" height="6" rx="0.8" fill="#31546a"/>

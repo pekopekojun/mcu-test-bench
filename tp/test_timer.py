@@ -1,6 +1,6 @@
 """GP10 → DUT タイマ入力。入力端子から GP11 とロジアナ DIO1 に分岐。"""
 
-from hil import Lab, tp
+from mtb import Lab, tp
 
 
 @tp.case(

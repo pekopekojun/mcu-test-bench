@@ -1,6 +1,6 @@
 """DUT 試験用コマンド A。波形の作成と DUT の読出しを別の操作として示す。"""
 
-from hil import Lab, tp
+from mtb import Lab, tp
 
 
 @tp.case(

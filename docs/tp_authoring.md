@@ -8,11 +8,11 @@
 
 | 目的 | コマンド | 確認先 |
 |---|---|---|
-| 全 TP の仕様を出す | `python -m hil.catalog` | `artifacts/tp_catalog.json` |
+| 全 TP の仕様を出す | `python -m mtb.catalog` | `artifacts/tp_catalog.json` |
 | TP01 だけ模擬実行する | `python -m pytest tp/test_signals.py -k tp01 --reports` | `artifacts/simulation/<実行ID>/` の Excel・HTML |
-| TP 変更後にリポジトリの見本を更新する | `python -m hil.catalog -o docs/tp_catalog.json` | [仕様 JSON](tp_catalog.json)。CI で一致を確認 |
+| TP 変更後にリポジトリの見本を更新する | `python -m mtb.catalog -o docs/tp_catalog.json` | [仕様 JSON](tp_catalog.json)。CI で一致を確認 |
 
-`-m` は指定した Python モジュールを起動するオプションです。`hil.catalog` は TP のソースを読み取るだけなので、測定器への接続や試験の実行はありません。
+`-m` は指定した Python モジュールを起動するオプションです。`mtb.catalog` は TP のソースを読み取るだけなので、測定器への接続や試験の実行はありません。
 
 ## 2　試験の目的と条件を書く
 

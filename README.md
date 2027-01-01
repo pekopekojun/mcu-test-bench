@@ -1,6 +1,6 @@
-# cortex-m-hil
+# MCU Test Bench
 
-Cortex-M0～M33 向けの統合テスト環境。Python 3.12 / pytest、機器は USB 接続。**PC 模擬試験済み・実機未確認。**
+Cortex-M0～M33 向けの実機統合テスト環境。Python パッケージ名は `mtb`。Python 3.12 / pytest、機器は USB 接続。**PC 模擬試験済み・実機未確認。**
 
 <a id="start"></a>
 
@@ -22,8 +22,8 @@ PowerShell を開き直したら2行目で仮想環境を有効にします。�
 | 次に試すこと | コマンド・手順 |
 |---|---|
 | 全 TP を模擬実行し Excel と HTML を保存 | `python -m pytest -v tp --reports` |
-| 実行せずに[試験仕様](docs/tp_authoring.md)を生成 | `python -m hil.catalog` → `artifacts/tp_catalog.json` |
-| [GUI で手動操作](docs/gui.md) | 初回は `python -m pip install -r requirements-gui.txt`、起動は `python -m hil.gui` |
+| 実行せずに[試験仕様](docs/tp_authoring.md)を生成 | `python -m mtb.catalog` → `artifacts/tp_catalog.json` |
+| [GUI で手動操作](docs/gui.md) | 初回は `python -m pip install -r requirements-gui.txt`、起動は `python -m mtb.gui` |
 | 実機で TP01 を実行 | [AD3 の設定・配線](docs/Instrument_Manual.md#ad3) → [結果の確認](docs/Instrument_Manual.md#results) |
 
 統合試験では `pytest` に `tp` または TP ファイルを指定します。省略すると [Pico 用の個別試験](docs/pico_setup.md#bench) が選ばれます。
@@ -62,9 +62,9 @@ CAN / CAN FD は[拡張案](docs/faults.md)のみ。外部 LAN は不要。Logic
 
 | 目的 | 最初に読む資料 | 関連資料 |
 |---|---|---|
-| 全体を把握する | [説明スライド（HTML）](docs/HIL_Overview.html)（保存してブラウザで開く） | [GUI で動作確認](docs/gui.md) |
+| 全体を把握する | [説明スライド（HTML）](docs/MTB_Overview.html)（保存してブラウザで開く） | [GUI で動作確認](docs/gui.md) |
 | 測定器を設定する | [測定器設定 JSON リファレンス](docs/rig.md) | [設定テンプレート](profiles/) |
-| 基板の図面・発注 | [回路図 PDF](hardware/solo/pdf/HIL_Solo_Schematics.pdf) ／ [PCB PDF](hardware/solo/pdf/HIL_Solo_PCB.pdf) | [JLCPCB 実装・発注](hardware/solo/jlcpcb/README.md) |
+| 基板の図面・発注 | [回路図 PDF](hardware/solo/pdf/MTB_Solo_Schematics.pdf) ／ [PCB PDF](hardware/solo/pdf/MTB_Solo_PCB.pdf) | [JLCPCB 実装・発注](hardware/solo/jlcpcb/README.md) |
 | MCU ボードを接続する | [Pico 2 1台固定・交換パネル](hardware/README.md) ／ [AD3 接続](hardware/ad3.md) | [TP 別配線カード（HTML）](hardware/wiring.html) |
 | 実機を動かす | [測定器操作説明書](docs/Instrument_Manual.md) | [TP 別の配線・設定](docs/instruments.md) ／ [ボード別に用意する DUT 側の処理](dut/agent.h) |
 | TP を書く | [TP01 で見るコードと試験仕様の対応](docs/tp_authoring.md) | [仕様 JSON](docs/tp_catalog.json) ／ [AI 用指示書](docs/AI_TP_Guide.md) |

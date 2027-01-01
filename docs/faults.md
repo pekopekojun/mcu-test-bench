@@ -23,7 +23,7 @@ TP10 は異常の種類ごとに独立した2ケースです。TP12 の反転規
 2. [Pico セットアップ](pico_setup.md#pico-setup) に従い、[main.py](../pico/main.py) を転送する。I²C には machine.I2CTarget 対応ビルドが必要。
 3. [DUT A](../dut/agent.h) の試験ビルドで ENABLE_BENCH_AGENT と ENABLE_FAULT_MONITOR を有効化し、下記のフックを実装する。製品ビルドでは無効化する。
 4. 電源を切りループバック線をすべて外す。電力段と負荷を外し、3.3 V ロジック、GND 共通で接続する。診断と対象バスだけでも実行できる。
-5. `python -m hil.identify --pico COM7` で UID を確認する。[pico_faults.json](../profiles/pico_faults.json) を `profiles/faults.local.json` にコピーし、`port` と `uid` を実機に合わせる。
+5. `python -m mtb.identify --pico COM7` で UID を確認する。[pico_faults.json](../profiles/pico_faults.json) を `profiles/faults.local.json` にコピーし、`port` と `uid` を実機に合わせる。
 
 ### 実機で SPI の2ケースだけを実行
 
@@ -52,7 +52,7 @@ python -m pytest -v tp/test_faults.py --rig=profiles/faults.local.json --hardwar
 
 ## 4　刺激の範囲
 
-[API](../hil/api.py) の lab.faults を使用する。UART は1回1バイト。SPI は1〜4バイトの先頭から指定ビット数を送る。通常 SPI とピンを共用する。I²C は任意の連続レジスタ値を設定できる。i2c_address_nack() はターゲットを停止してバスを解放し、ブロック終了時に内容を保って再開する。切替はバスが空いている時に行い、停止中は別 API からレジスタを設定しない。データ途中の NACK や SDA 固着は対象外。
+[API](../mtb/api.py) の lab.faults を使用する。UART は1回1バイト。SPI は1〜4バイトの先頭から指定ビット数を送る。通常 SPI とピンを共用する。I²C は任意の連続レジスタ値を設定できる。i2c_address_nack() はターゲットを停止してバスを解放し、ブロック終了時に内容を保って再開する。切替はバスが空いている時に行い、停止中は別 API からレジスタを設定しない。データ途中の NACK や SDA 固着は対象外。
 
 [Pico 2 の PIO 割当](pico_setup.md#pico-setup)を参照。USB コマンドは逐次実行する。初回は AD3 等で UART のパリティと停止位置、SPI の /CS 内の立上り数、I²C のアドレス直後の ACK ビットを実測する。複数バスの同時負荷には追加の Pico を検討する。厳密な同期には共通のハードウェアトリガが別途必要。
 

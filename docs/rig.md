@@ -14,7 +14,7 @@
 
 ```powershell
 Copy-Item profiles/ad3.json profiles/ad3.local.json
-python -m hil.identify --ad3
+python -m mtb.identify --ad3
 ```
 
 コピー先の `YOUR_AD3_SERIAL` を表示されたシリアル番号全体に置き換えます。以下は TP01 に必要な役割だけを残した例です。省略した測定条件には既定値が入ります。
@@ -41,7 +41,7 @@ python -m hil.identify --ad3
 | `driver` | 機器を制御するドライバ名。下表の名前をそのまま指定 |
 | `roles` | 左が TP で使う機能、右が担当する機器名。上の例では出力と測定を同じ AD3 が担当 |
 
-**GUI** では `python -m hil.gui` を起動し、一覧から `ad3.local.json` を選んで接続します。[GUI 操作手順](gui.md)
+**GUI** では `python -m mtb.gui` を起動し、一覧から `ad3.local.json` を選んで接続します。[GUI 操作手順](gui.md)
 
 **自動テスト** では次のように設定を指定します。
 
@@ -103,7 +103,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 <a id="rigol"></a>
 ### RIGOL DHO・DP832 / DP832A
 
-`python -m hil.identify --visa` で USB 機器を列挙し、[接続手順](Instrument_Manual.md#dho)に沿って識別します。
+`python -m mtb.identify --visa` で USB 機器を列挙し、[接続手順](Instrument_Manual.md#dho)に沿って識別します。
 
 | 対象 | 項目 | 必須／既定値 | 設定内容 |
 |---|---|---|---|
@@ -120,7 +120,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 <a id="dp100"></a>
 ### ALIENTEK DP100
 
-`python -m hil.identify --dp100` で確認します。[実機の準備](Instrument_Manual.md#dp100)に従い、専用プリセットを本体で選んで出力 OFF にします。
+`python -m mtb.identify --dp100` で確認します。[実機の準備](Instrument_Manual.md#dp100)に従い、専用プリセットを本体で選んで出力 OFF にします。
 
 | 項目 | 必須／既定値 | 設定内容 |
 |---|---|---|
@@ -132,7 +132,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 <a id="logic8"></a>
 ### Saleae Logic 8
 
-[Logic 2 の設定](logic8.md)後に `python -m hil.identify --logic8` で確認します。
+[Logic 2 の設定](logic8.md)後に `python -m mtb.identify --logic8` で確認します。
 
 | 項目 | 必須／既定値 | 設定内容 |
 |---|---|---|
@@ -144,7 +144,7 @@ python -m pytest tp/test_signals.py -k tp01 --hardware --rig profiles/ad3.local.
 <a id="pico"></a>
 ### Raspberry Pi Pico 2
 
-[初期設定](pico_setup.md)後に `python -m hil.identify --pico COM7` を実行します。COM7 は実際のポート名に変更してください。
+[初期設定](pico_setup.md)後に `python -m mtb.identify --pico COM7` を実行します。COM7 は実際のポート名に変更してください。
 
 | 項目 | 必須／既定値 | 設定内容 |
 |---|---|---|

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from hil.catalog import export
+from mtb.catalog import export
 
 
 def test_catalog_matches_repository():
@@ -56,7 +56,7 @@ def test_invalid_decorators(tmp_path, before, after):
 
 def test_image_only_case(tmp_path):
     from PIL import Image
-    from hil.images import check_images
+    from mtb.images import check_images
 
     (tmp_path / "test_image.py").write_text(
         'raise RuntimeError("never import")\n' + SPEC, encoding="utf-8"

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from hil import tp
-from hil.expectations import recording
+from mtb import tp
+from mtb.expectations import recording
 
 
 def test_inclusive_and_failure_evidence(tmp_path):
