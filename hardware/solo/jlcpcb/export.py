@@ -112,14 +112,7 @@ def export(name, tmp):
         writer.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for r in parts:
             assert (
-                r["Val"]
-                == (
-                    "33R"
-                    if r["Ref"] in REFS[:3]
-                    else "330R"
-                    if r["Ref"] in REFS[4:19]
-                    else "0R"
-                )
+                r["Val"] == ("33R" if r["Ref"] in REFS[:3] else "0R")
                 and r["Side"] == "top"
                 and float(r["Rot"]) == 0
             )
@@ -141,12 +134,7 @@ def export(name, tmp):
             ]
         )
         writer.writerow(["33R", ",".join(REFS[:3]), "0603", "C23140", "0603WAF330JT5E"])
-        writer.writerow(
-            ["330R", ",".join(REFS[4:19]), "0603", "C23138", "0603WAF3300T5E"]
-        )
-        writer.writerow(
-            ["0R", ",".join(REFS[3:4] + REFS[19:]), "0603", "C21189", "0603WAF0000T5E"]
-        )
+        writer.writerow(["0R", ",".join(REFS[3:]), "0603", "C21189", "0603WAF0000T5E"])
 
 
 if __name__ == "__main__":
