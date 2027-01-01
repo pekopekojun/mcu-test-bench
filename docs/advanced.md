@@ -145,4 +145,6 @@ with lab.peripheral.hall(frequency_hz=1000, reverse=True):
 
 周波数は信号1周期あたり 1,000～100,000 Hz の整数で指定します。`reverse` で順序を反転し、ブロックを抜けると端子は入力に戻ります。
 
+この節の例は模擬では合格しません。TP にするときは [`hardware_only`](AI_TP_Guide.md#unsupported) を付けます。
+
 SPI・AB 相・Hall は同時に使えません。模擬プロファイルでは開始・停止と競合を確認できます。物理信号と DUT 応答は生成しません。

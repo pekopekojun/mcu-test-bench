@@ -99,6 +99,13 @@ def lab(pytestconfig, drivers, contracts, evidence_dir, request):
 
 
 @pytest.fixture
+def hardware_only(pytestconfig):
+    """Request this only for DUT behaviour that the simulation does not model."""
+    if not pytestconfig.getoption("hardware"):
+        pytest.skip("Not modelled in simulation. Verify on hardware")
+
+
+@pytest.fixture
 def record(evidence_dir):
     def save(**measurements):
         (evidence_dir / "measurements.json").write_text(

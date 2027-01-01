@@ -1,6 +1,6 @@
 # MCU Test Bench
 
-Cortex-M0～M33 向けの実機統合テスト環境。Python パッケージ名は `mtb`。Python 3.12 / pytest、機器は USB 接続。**PC 模擬試験済み・実機未確認。**
+Cortex-M0～M33 向けの実機統合テスト環境。Python パッケージ名は `mtb`。Python 3.12 / pytest、機器は USB 接続。**PC 模擬試験済み・実機未確認。** [確認状況の一覧](docs/status.md)
 
 <a id="start"></a>
 
@@ -69,4 +69,6 @@ CAN / CAN FD は[拡張案](docs/faults.md)のみ。外部 LAN は不要。Logic
 | 実機を動かす | [測定器操作説明書](docs/Instrument_Manual.md) | [TP 別の配線・設定](docs/instruments.md) ／ [ボード別に用意する DUT 側の処理](dut/agent.h) |
 | TP を書く | [TP01 で見るコードと試験仕様の対応](docs/tp_authoring.md) | [仕様 JSON](docs/tp_catalog.json) ／ [AI 用指示書](docs/AI_TP_Guide.md) |
 | 試験を自動化する | [初期化・結果と証跡](docs/automation.md) | [要求対応・連続試験・マトリクス](docs/advanced.md) |
+| 実機での確認状況を見る | [確認状況](docs/status.md) | [実行環境の記録](docs/automation.md#evidence) |
+| AI に作業を依頼する | [AI エージェント向けの入口](AGENTS.md) | [TP 作成の指示書](docs/AI_TP_Guide.md) |
 | 機器を追加する | [ドライバ追加](docs/instruments.md#drivers) | [機器設定例](profiles/) |

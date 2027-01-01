@@ -1,0 +1,41 @@
+# AI エージェント向けの入口
+
+Cortex-M0～M33 の実機統合テスト環境です。Python 3.12 / pytest、パッケージ名は `mtb`。ここには共通の約束だけを書きます。作業に合う資料を読んでから始めてください。
+
+| 作業 | 最初に読む資料 |
+|---|---|
+| テストプログラム（TP）を追加・変更する | **[AI 向け指示書](docs/AI_TP_Guide.md)（必読）** |
+| 仕様の書き方・結果の見方 | [TP の作成と試験仕様 JSON](docs/tp_authoring.md) |
+| 測定器ドライバを追加する | [ドライバの追加](docs/instruments.md#drivers) |
+| 基板・配線を扱う | [接続治具](hardware/README.md) |
+| どこまで実機で確認済みか | [確認状況](docs/status.md) |
+
+## 守ること
+
+1. **依頼者が明示しない限り、実機を動かしません。** `--hardware`、`--flash-fw`、`--bench=pico-*`、`mtb.gui` での実機接続、`mpremote` での書込みが該当します。
+2. **合格させるために期待値・許容差・模擬モデルを変えません。** 仕様の根拠がない値は「保留」として報告します。
+3. 模擬試験の合格を、実機で確認したとは書きません。[確認状況](docs/status.md)の実機欄は、依頼者が実機の記録を示したときだけ更新します。
+4. `docs/tp_catalog.json` は手で編集せず、コマンドで生成します。
+5. 個体の番号や COM 番号は `*.local.json` に書き、コミットしません。
+
+## 提出前に実行する
+
+```sh
+python -m mtb.catalog -o docs/tp_catalog.json
+python -m pytest -q --bench=sim-a
+python -m pytest -q --bench=sim-b
+python -m pytest -q checks
+python -m pytest -q tp --reports
+git diff --check
+```
+
+## 場所
+
+| パス | 内容 |
+|---|---|
+| `tp/` | 統合試験。`lab` の役割を使う |
+| `tests/` ／ `bench.py` | Pico 用の個別試験 |
+| `checks/` | フレームワーク自体の検査 |
+| `mtb/` | 共通 API、ドライバ、模擬、レポート |
+| `pico/main.py` ／ `dut/` | Pico 側 MicroPython ／ DUT 側の診断 C コード |
+| `profiles/` ／ `targets/` | 機器設定 ／ ボード設定 |

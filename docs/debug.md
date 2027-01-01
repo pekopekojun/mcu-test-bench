@@ -7,7 +7,7 @@
 | Raspberry Pi Debug Probe、CMSIS-DAP v1/v2 | [cmsisdap.json](../profiles/cmsisdap.json) | pyOCD、必要に応じて USB ドライバ |
 | SEGGER J-Link | [jlink.json](../profiles/jlink.json) | pyOCD と [J-Link Software and Documentation Pack](https://www.segger.com/downloads/jlink/) |
 
-[TP15](../tp/test_debug.py) は共通。USB 接続し、対象 MCU とは SWD で通信する。ホスト模擬検証済み。実機未確認。
+[TP15](../tp/test_debug.py) は共通。USB 接続し、対象 MCU とは SWD で通信する。実機での確認状況は[一覧](status.md)を参照。
 
 ## 1　配線・準備
 

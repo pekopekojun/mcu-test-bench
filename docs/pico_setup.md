@@ -15,7 +15,7 @@
 
 ## 1. MicroPython と試験用プログラムの転送
 
-**3.3 V 系の試験用。実機未確認。** まず DUT、負荷、電力段を外す。試験用の Pico 2 無印に [公式 Arm 版 MicroPython](https://micropython.org/download/RPI_PICO2/)（v1.27.0 を基準）を用意する。
+**3.3 V 系の試験用。** 実機での確認状況は[一覧](status.md)を参照。 まず DUT、負荷、電力段を外す。試験用の Pico 2 無印に [公式 Arm 版 MicroPython](https://micropython.org/download/RPI_PICO2/)（v1.27.0 を基準）を用意する。
 
 1. MicroPython が未導入なら、BOOTSEL を押しながら USB 接続し、表示されたドライブに上記の UF2 をコピーします。再起動を待ちます。
 2. シリアル端末を閉じ、次のコマンドでポートを確認します。
