@@ -3,19 +3,24 @@
 <title>手配線カード | Cortex-M HIL</title>
 <style>
 *{box-sizing:border-box}
-body{margin:auto;padding:22px;background:#f0f5f6;color:#153540;font:15px/1.45 "Segoe UI","Noto Sans CJK JP",sans-serif;max-width:1160px}
+body{margin:auto;padding:22px;background:#f0f5f6;color:#153540;font:15px/1.45 "Segoe UI","Noto Sans CJK JP",sans-serif;max-width:1280px}
 h1{font-size:25px;margin:0}header,nav,.pair{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 small{font-weight:600;color:#3c6271}nav{margin:14px 0;justify-content:start}
 select,input,button{border:1px solid #9bb3bc;border-radius:5px;font:inherit;padding:5px;color:inherit;background:white}button{cursor:pointer;background:#126356;color:white;padding:7px 18px}
-#panel{background:#103847;border-radius:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px}
-.group{background:#184859;border-radius:6px;overflow:hidden}
-.group b{display:block;padding:3px 12px;font-size:14px}
-.line{display:grid;align-items:center;grid-template-columns:34px 24px 1fr 50px 30px;color:#98b3bd;min-height:27px;padding:0 8px;font-size:14px}
-.line i{font-style:normal;font-size:12px}
-.line em{text-align:center;letter-spacing:1px;font-size:12px;font-style:normal;font-weight:700;line-height:16px;background:#0d3340;border-radius:3px;padding:3px 0}
+#layout{display:grid;grid-template-columns:3.55fr 1fr;background:#103847;border-radius:12px;gap:11px;padding:12px}
+#panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.group,#ad3{background:#184859;border-radius:6px;overflow:hidden}
+.group b,#ad3 b{display:flex;justify-content:space-between;align-items:center;padding:4px 7px;font-size:13px}
+.line{display:grid;align-items:center;grid-template-columns:26px 19px 1fr auto 15px;color:#bed0d7;min-height:27px;padding:0 7px;font-size:13px}
+.line i{font-style:normal;font-size:11px}
+.line em{width:10px;height:10px;background:#d7e0e1;justify-self:end;border-radius:2px}
+.ground{background:#0a1720;color:white;padding:2px 5px;border-radius:4px;font-size:11px}
 .active{font-weight:700;color:white;background:#0c2934;box-shadow:inset 4px 0 #fff}
-.active em{background:#ffdc83;color:#0d3340}
+.active em,.ground.active{background:#ffdc83;color:#0d3340}
 #note{background:#fff4d9;padding:9px 13px;border-left:4px solid #edb53f;margin:12px 0}
+#ad3 .line{grid-template-columns:1fr auto 15px;min-height:20px}
+#ad3 .bank{display:grid;grid-template-columns:repeat(2,1fr)}
+#route{color:#2d5566;font-size:14px;margin:4px 0}
 table{width:100%;border-collapse:collapse;background:white;table-layout:fixed}
 td,th{border-bottom:1px solid #b1c9cd;padding:4px 8px;text-align:left}
 th{color:#42616d;font-size:13px}
@@ -23,17 +28,22 @@ td input[type=text]{width:100%}input[type=checkbox]{width:18px;height:18px;verti
 .tag{font-size:13px;border:1px dashed #a1b9be;padding:4px 6px;overflow-wrap:anywhere}
 #caption{font-size:18px;margin:8px 0}
 footer{margin-top:10px;font-size:13px}
-@media(max-width:850px){#panel{grid-template-columns:repeat(2,1fr)}main{overflow:auto}table{min-width:740px}}
+@media(max-width:1080px){#layout{grid-template-columns:1fr 160px}#panel{grid-template-columns:repeat(2,1fr)}main{overflow:auto}table{min-width:740px}}
+@media screen and (max-width:640px){#layout{grid-template-columns:1fr}#panel{grid-template-columns:repeat(2,minmax(140px,1fr))}#layout{overflow:auto}}
 @page{size:A4 landscape;margin:9mm}
 @media print{
 body{background:white;max-width:none;padding:0;font-size:10pt}
 nav,button,.screen{display:none}h1{font-size:15pt}
-#panel{grid-template-columns:repeat(4,1fr);padding:0;gap:5px;background:white}
-.group{border:1px solid #55666b;background:white}
-.group b{font-size:10pt;border-bottom:1px solid #aaa}
-.line{min-height:0;height:21px;font-size:10pt;color:#777}
-.line em,.active em{color:inherit;background:none}
-.active{background:none;color:black;outline:1.5px solid black;outline-offset:-1px}
+#layout{display:grid;grid-template-columns:3.55fr 1fr;padding:0;gap:5px;background:white}
+#panel{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.group,#ad3{border:1px solid #55666b;background:white}
+.group b,#ad3 b{font-size:9pt;border-bottom:1px solid #aaa;padding:1px 6px}
+.line,#ad3 .line{min-height:0;height:19px;font-size:9pt;color:#777}
+.line{grid-template-columns:26px 18px 1fr auto 10px}
+.line em{border:1px solid #888;width:7px;height:7px}
+.ground{color:#777;font-size:8pt}
+.active,.ground.active{background:none;color:black;outline:1.5px solid black;outline-offset:-1px}
+#route{font-size:9pt}
 #note{margin:6px 0;padding:5px}
 table{min-width:0}td,th{padding:3px 5px}
 .tag{font-size:9pt;border-color:#555}footer{font-size:9pt}main{overflow:visible}
@@ -42,19 +52,20 @@ table{min-width:0}td,th{padding:3px 5px}
 <header><h1>手配線カード　<span style="font-size:.7em">Cortex-M HIL</span></h1><small>構想案　／　3.3 V 信号専用　／　給電を止めて配線</small></header>
 <nav>
 <label>試験 <select id="test"></select></label>
+<label id="instrument">機器 <select id="source"></select></label>
 <label>接続先 <select id="board"><option>NUCLEO-G474RE</option><option>任意のボード</option></select></label>
 <input id="custom" placeholder="ボード名・版" aria-label="ボード名・版" maxlength="32" hidden>
 <button id="print">配線表とラベルを印刷</button>
 </nav>
-<div class="screen">使用する行だけを強調表示。下表の接続先を編集してから印刷してください。変更した接続先は試験・接続先の選択ごとに保持し、再読込みで消えます。</div>
+<div class="screen">手配線する端子を強調表示。1行がケーブル1本（分岐線を含む）です。下表の接続先を編集してから印刷してください。変更した接続先は試験・接続先の選択ごとに保持し、再読込みで消えます。</div>
 <h2 id="caption"></h2>
-<div id="panel"></div>
+<div id="route"></div><div id="layout"><div id="panel"></div><div id="ad3"></div></div>
 <div id="note"></div>
 <main><table>
 <colgroup><col style="width:7%"><col style="width:20%"><col style="width:32%"><col style="width:14%"><col style="width:27%"></colgroup>
 <thead><tr><th>確認</th><th>治具側の端子</th><th>接続先 <span class="screen">（編集可）</span></th><th>治具側ラベル</th><th>接続先ラベル</th></tr></thead>
 <tbody id="rows"></tbody></table></main>
-<footer>→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　S は信号、G は GND。G0 は GND 専用。SPI は DUT スレーブ時の方向。<br>
+<footer>→ 治具から DUT　／　← DUT 側から治具　／　↔ 双方向・設定依存　／　黒い GND は共通。CH1−・CH2− は差動入力。SPI は DUT スレーブ時の方向。<br>
 試験前に実ボードの端子・電圧・入出力方向と短絡線の有無を確認。配線カードは接続や導通を検査しません。</footer>
 <script>
 const groups = [["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "GP1"], ["ERR RX", "→", "GP8"]]],
@@ -65,56 +76,99 @@ const groups = [["U", "UART", "#79d7fa", [["RX", "→", "GP0"], ["TX", "←", "G
  ["Q", "PATTERN", "#8de7cb", [["A / H1", "→", "GP12"], ["B / H2", "→", "GP13"], ["H3", "→", "GP14"], ["SYNC", "→", "GP15"]]],
  ["X", "GPIO", "#79d7fa", [["IO 20", "↔", "GP20"], ["IO 21", "↔", "GP21"], ["IO 22", "↔", "GP22"]]],
  ["M", "ADC", "#ffca74", [["ADC 0", "←", "GP26"], ["ADC 1", "←", "GP27"], ["ADC 2", "←", "GP28"]]]];
-const ground=["G0","U1","U2"];
+const uart=["G0","U1","U2"];
 const cases=[
- ["04","診断 UART",ground,"診断 UART は 115200、8N1。U1 を DUT の RX に接続。"],
- ["05","タイマ計数",[...ground,"T1","T2"],"T1 と T2 は DUT 端子で合流。治具側で短絡しない。"],
- ["06","I²C 読出し",[...ground,"I1","I2"],"プルアップと 0x50・0x51 に他の機器がないことを確認。DUT がマスター。"],
- ["07","SPI 単体",["S3","S4"],"DUT を外し、S3 と S4 の信号同士だけを短絡。終了後は短絡線を外す。"],
- ["09","タイマ＋実測",[...ground,"T1","T2","T3"],"T1・T2・T3 は DUT 端子直近の1か所で合流。T3 は計測器の D1 入力。T3 を DUT の診断 TX につながない。"],
- ["10","UART 異常",[...ground,"U3"],"診断 UART と異常注入用の UART は別系統。U3 は DUT の 8E1 受信端子。"],
- ["11 / 12","SPI 異常",[...ground,"S1","S2","S3"],"DUT は SPI スレーブ。CS はアイドル High。S4 は空ける。"],
- ["13 / 14","I²C 異常",[...ground,"I1","I2"],"DUT がマスター。専用バスで 0x50 の他機器なし。プルアップ確認。"],
- ["16","相補 PWM",["G0","P1","P2"],"電力段を外し、MCU のロジック出力だけを計測器 D2・D3 で観測。"],
- ["17","GPIO＋ADC",["X1","X2","M1"],"DUT を外して X1 から X2 と M1 に分岐。終了後は短絡線を外す。"],
- ["18","GPIO 反復",["X1","X2"],"DUT を外し、X1 と X2 の信号同士を短絡。終了後は短絡線を外す。"]
+ ["01","PWM 測定",["W1","CH1−"],"AD3 単体。W1 を CH1+ に、CH1− を G8 GND に接続。DUT は外す。"],
+ ["02","クロック",["W1"],"AD3 単体。W1 を DIO0 に接続。DUT は外す。"],
+ ["03","直流測定",["W1","CH1−"],"AD3 単体。W1 を CH1+ に、CH1− を G8 GND に接続。DUT は外す。"],
+ ["04","診断 UART",uart,"診断 UART は 115200、8N1。U1 を DUT の RX に接続。"],
+ ["05","タイマ計数",[...uart,"T1","T2"],"T1 と T2 は DUT 端子で合流。治具側で短絡しない。"],
+ ["06","I²C 読出し",[...uart,"I1","I2"],"プルアップと 0x50・0x51 に他の機器がないことを確認。DUT がマスター。"],
+ ["07","SPI 単体",["S3"],"DUT を外し、S3 と S4 の信号同士だけを短絡。終了後は短絡線を外す。"],
+ ["09","タイマ＋実測",[...uart,"T1","T2","T3"],"T1・T2・T3 は DUT 端子直近の1か所で合流。T3 は計測器の D1 入力。T3 を DUT の診断 TX につながない。"],
+ ["10","UART 異常",[...uart,"U3"],"診断 UART と異常注入用の UART は別系統。U3 は DUT の 8E1 受信端子。"],
+ ["11 / 12","SPI 異常",[...uart,"S1","S2","S3"],"DUT は SPI スレーブ。CS はアイドル High。S4 は空ける。"],
+ ["13 / 14","I²C 異常",[...uart,"I1","I2"],"DUT がマスター。専用バスで 0x50 の他機器なし。プルアップ確認。"],
+ ["16","相補 PWM",["G4","P1","P2"],"電力段を外し、MCU のロジック出力だけを計測器 D2・D3 で観測。"],
+ ["17","GPIO＋ADC",["X1"],"DUT を外して X1 から X2 と M1 に分岐。終了後は短絡線を外す。"],
+ ["18","GPIO 反復",["X1"],"DUT を外し、X1 と X2 の信号同士を短絡。終了後は短絡線を外す。"]
 ];
-const dest={G0:"GND",U1:"診断 RX",U2:"診断 TX",U3:"異常試験用 RX",T1:"タイマ入力",T2:"タイマ入力で分岐",T3:"タイマ入力で分岐",S1:"CS",S2:"SCK",S3:"MOSI",S4:"MISO",I1:"SDA",I2:"SCL",P1:"上側 PWM",P2:"下側 PWM",X1:"X2",X2:"X1",M1:"X1"};
-const nucleo={G0:"CN6-6 / GND",U1:"CN9-1 / D0 / PC5",U2:"CN9-2 / D1 / PC4",T1:"CN9-6 / D5 / PB4",T2:"D5 分岐 / 帰還",T3:"D5 分岐 / 観測",I1:"CN5-9 / D14 / PB9",I2:"CN5-10 / D15 / PB8"};
+const dest={G4:"GND",G9:"GND",DIO6:"診断 RX",DIO7:"診断 TX",G0:"GND",U1:"診断 RX",U2:"診断 TX",U3:"異常試験用 RX",T1:"タイマ入力",T2:"タイマ入力で分岐",T3:"タイマ入力で分岐",S1:"CS",S2:"SCK",S3:"MOSI",S4:"MISO",I1:"SDA",I2:"SCL",P1:"上側 PWM",P2:"下側 PWM",X1:"X2"};
+const nucleo={G4:"CN6-6 / GND",G9:"CN6-6 / GND",DIO6:"CN9-1 / D0 / PC5",DIO7:"CN9-2 / D1 / PC4",G0:"CN6-6 / GND",U1:"CN9-1 / D0 / PC5",U2:"CN9-2 / D1 / PC4",T1:"CN9-6 / D5 / PB4",T2:"D5 分岐 / 帰還",T3:"D5 分岐 / 観測",I1:"CN5-9 / D14 / PB9",I2:"CN5-10 / D15 / PB8"};
 const get=id=>document.getElementById(id);
 const test=get("test"),board=get("board"),pins={},edits=new Map();
 function add(parent,type,text="",cls=""){
  const n=document.createElement(type);n.textContent=text;n.className=cls;parent.append(n);return n;
 }
-for(const [group,title,color,ports] of groups){
- const area=add(get("panel"),"div","","group");
- add(area,"b",group+"　"+title).style.backgroundColor=color;
- if(group==="U")ports.push(["GND","","CLIP"]);
- ports.forEach(([name,arrow,pin],index)=>{
-  const id=pin==="CLIP"?"G0":group+(index+1);
-  const line=add(area,"div","","line");
-  add(line,"span",id);add(line,"span",arrow);add(line,"span",name);
-  add(line,"i",pin);add(line,"em",id==="G0"?"G":"S G");
-  pins[id]={name,pin,line};
- });
+function heading(area,title,color,num){
+ const head=add(area,"b",title);
+ head.style.backgroundColor=color;
+ if(num!=null){
+  const id="G"+num;
+  pins[id]={name:"GND",pin:"共通",line:add(head,"span",id+" GND","ground")};
+ }
 }
+function terminal(area,id,name,arrow,pin,ad3=false){
+ const line=add(area,"div","","line");
+ add(line,"span",id);
+ if(!ad3){add(line,"span",arrow);add(line,"span",name);}
+ const label=add(line,"i",pin);
+ add(line,"em");
+ pins[id]={name,pin:ad3?"J5":pin,line,label};
+}
+groups.forEach(([group,title,color,ports],idx)=>{
+ const area=add(get("panel"),"div","","group");
+ heading(area,group+"  "+title,color,idx);
+ ports.forEach(([name,arrow,pin],index)=>terminal(area,group+(index+1),name,arrow,pin));
+});
+function bank(title,color,gnd,ids){
+ heading(get("ad3"),title,color,gnd);
+ const area=add(get("ad3"),"div","","bank");
+ for(const id of ids)terminal(area,id,id.startsWith("W")?"出力":id.startsWith("CH")?"入力":"DIO","","",true);
+}
+bank("J5  AD3 / SCOPE","#8de7cb",null,["CH1+","CH1−","CH2+","CH2−"]);
+bank("AWG","#ffca74",8,["W1","W2"]);
+bank("DIGITAL","#97cef7",9,Array.from({length:16},(_,i)=>"DIO"+(i%2*8+Math.floor(i/2))));
 cases.forEach(([id,title])=>test.add(new Option("TP"+id+"　"+title,id)));
 test.value="09";
+const source=get("source");
+function choose(){
+ const options={"04":["Pico 2","AD3"],"07":["Pico 2","AD3"],"09":["AD3","Logic 8"],"16":["AD3","Logic 8"]}[test.value]||[];
+ source.replaceChildren(...options.map(k=>new Option(k,k)));
+ get("instrument").hidden=!options.length;
+ draw();
+}
 function draw(){
- const [id,title,active,note]=cases[test.selectedIndex];
- const solo=!active.includes("G0");
+ const [id,title,standard,message]=cases[test.selectedIndex];
+ const ad=source.value==="AD3";
+ const active=ad&&id==="04"?["G9","DIO6","DIO7"]:ad&&id==="07"?["DIO4"]:standard;
+ const note=ad&&id==="04"?"DIO6 → 診断 RX、DIO7 ← 診断 TX。Pico 2 の U1・U2 は接続しない。":
+            ad&&id==="07"?"DUT を外して DIO4 と DIO5 だけを短絡。DIO2・3 は CS・SCK 出力。終了後は短絡線を外す。":message;
+ const solo=!active.some(k=>/^G/.test(k));
  board.disabled=solo;
  const st=!solo&&board.selectedIndex===0;
- const alt={...(id==="07"?{S3:"S4 / MISO",S4:"S3 / MOSI"}:{}),...(id==="17"?{X1:"X2 + M1"}:{})};
+ const alt={...({"01":{W1:"CH1+","CH1−":"G8 GND"},"02":{W1:"DIO0"},"03":{W1:"CH1+","CH1−":"G8 GND"},
+                 "07":ad?{DIO4:"DIO5 / MISO"}:{S3:"S4 / MISO"},"17":{X1:"X2 + M1"}}[id]||{})};
+ const jump=id==="09"?"T3":id==="16"?"P1・P2":"";
+ const path=jump?(ad?"J5 AD3":"J4 Logic 8"):(ad||["01","02","03"].includes(id)?"J5 AD3":"Pico 2");
+ get("route").textContent=(id==="09"?"Pico 2 ＋ ":"")+path+"　／　JP-M　"+(jump?jump+" を "+(ad?"AD3 側":"J4 側")+"へ。他は開放。":"全て開放。")+(ad&&jump?"　DIO の観測線は基板内で接続。右欄の同じ端子に配線しない。":"");
+ const ends={"01":["CH1+","G8"],"02":["DIO0"],"03":["CH1+","G8"],"07":ad?["DIO5"]:["S4"],"17":["X2","M1"],"18":["X2"]};
+ const marked=new Set([...active,...(ends[id]||[])]);
+ for(const [k,p] of Object.entries(pins)){
+  p.line.classList.toggle("active",marked.has(k));
+  if(k.startsWith("DIO"))p.label.textContent="";
+ }
+ if(ad&&jump){
+  for(const i of id==="09"?[1]:[2,3])pins["DIO"+i].label.textContent="JP";
+ }
  const custom=get("custom");
  custom.hidden=solo||st;
  custom.oninput=()=>get("caption").textContent="TP"+id+"　"+title+"　／　"+(solo?"DUT なし":st?board.value:custom.value||board.value);
  custom.oninput();
- get("note").textContent=note+(st&&active.includes("U1")?"　D0・D1 は USART1 設定を確認。":"")+(active.some(k=>["P1","U3","S1"].includes(k))?"　対象端子は FW に合わせて記入。":"");
- for(const [k,p] of Object.entries(pins))p.line.classList.toggle("active",active.includes(k));
+ get("note").textContent=note+(st&&(active.includes("U1")||active.includes("DIO6"))?"　D0・D1 は USART1 設定を確認。":"")+(active.some(k=>["P1","U3","S1"].includes(k))?"　対象端子は FW に合わせて記入。":"");
  const rows=get("rows");rows.replaceChildren();
  for(const k of active){
-  const {name,pin}=pins[k],row=add(rows,"tr"),key=[id,st,k].join("-");
+  const {name,pin}=pins[k],row=add(rows,"tr"),key=[id,source.value,st,k].join("-");
   const check=add(add(row,"td"),"input");check.type="checkbox";check.setAttribute("aria-label",k+" の配線確認");
   add(row,"td",k+"　"+name+" / "+pin);
   const cell=add(row,"td");
@@ -130,7 +184,7 @@ function draw(){
   field.oninput=sync;sync();
  }
 }
-test.onchange=board.onchange=draw;get("print").onclick=()=>window.print();draw();
+test.onchange=choose;source.onchange=board.onchange=draw;get("print").onclick=()=>window.print();choose();
 </script>
 <style>@media screen{td>span{display:none}}td{overflow-wrap:anywhere}</style>
 </html>

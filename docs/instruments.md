@@ -2,7 +2,7 @@
 
 [測定器操作説明書](Instrument_Manual.md)の実機チェックを済ませ、[設定例](../profiles/)を *.local.json にコピーする。実機は配線ごとに1ファイルずつ、--hardware と --rig を指定。必要な信号名は --dut で指定する。
 
-[手配線パネルと下駄基板の設計案](../hardware/README.md) ／ [手配線用の印刷カード](../hardware/wiring.html)（HTML を保存して開く）
+[手配線パネルと下駄基板の設計案](../hardware/README.md) ／ [AD3 の配線・ジャンパ設定](../hardware/ad3.md) ／ [手配線用の印刷カード](../hardware/wiring.html)（HTML を保存して開く）
 
 ## 配線早見表
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | [01・03](Instrument_Manual.md#ad3) | `ad3.json` | W1 → 1+、1− → GND。TP01 は 16 kHz、Duty 25%、TP03 は直流 1.65 V。[TP01 は DHO でも測定可能](Instrument_Manual.md#dho) |
 | [02](../tp/test_signals.py) | `ad3.json` / [logic8_ad3.json](logic8.md) | W1 → AD3 DIO0 または Logic 8 D0。10 kHz のクロック |
-| [07](../tp/test_spi.py) | `ad3.json` / `pico.json` | MOSI と MISO だけを短絡。AD3 は DIO4 → DIO5、Pico 2 は GP19 → GP16。Mode 0、500 kHz 要求、MSB first |
+| [07](../tp/test_spi.py) | `ad3.json` / `pico.json` | MOSI と MISO だけを短絡。AD3 は JP-M 全開放で DIO4 → DIO5、Pico 2 は GP19 → GP16。Mode 0、500 kHz 要求、MSB first |
 | [08](../tp/test_power.py) | [power.json](Instrument_Manual.md#power) / [dp100.json](Instrument_Manual.md#dp100) | 無負荷、出力 OFF で開始。3.3 V、100 mA 制限を設定し電源自身の電圧を確認。DP100 は専用プリセットを選択 |
 | [17](pico_io.md) | `pico_io.json` | GP20 → GP21 と GP26 に分岐。`--dut targets/pico_io.json` |
 | [18](advanced.md) | `pico_io.json` | GP20 → GP21。`--dut targets/pico_io.json` |

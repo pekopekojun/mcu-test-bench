@@ -1,0 +1,54 @@
+# Analog Discovery 3 の接続案
+
+[共通基板](README.md)の右奥 J5 に AD3 をつなぎます。PC と AD3 は USB で接続します。右側の手配線端子は下駄基板に交換した後も使えます。3.3 V ロジック、非絶縁、共通 GND が前提です。
+
+## 試験ごとの配線
+
+**配線変更は全機器の電源を切ってから行います。** JP-M は3列ともジャンパを外して開始し、観測する列だけ中央と奥（AD3）をつなぎます。Logic 8 を使う場合は中央と手前（J4）です。
+
+| TP | JP-M | 手配線 | 機器設定 |
+|---|---|---|---|
+| 01・03 波形測定 | 全開放 | W1 → CH1+、CH1− → G8。DUT なし | [ad3.json](../profiles/ad3.json) |
+| 02 クロック | 全開放 | W1 → DIO0。DUT なし | ad3.json |
+| 04 診断 UART | 全開放 | DIO6 → DUT RX、DIO7 ← DUT TX、G9 → DUT GND。U1・U2 は外す | ad3.json |
+| 07 SPI 折り返し | 全開放 | DIO4 → DIO5 だけを短絡。DUT なし | ad3.json |
+| 09 タイマ実測 | T3 のみ AD3 | [Pico 2 と DUT の配線](README.md)に加え、DUT タイマ入力から T3 に分岐 | [ad3_pico.json](../profiles/ad3_pico.json) |
+| 16 相補 PWM | P1・P2 のみ AD3 | 上側ロジック出力 → P1、下側 → P2、DUT GND → G4。電力段は外す | [ad3_pwm.json](../profiles/ad3_pwm.json) |
+
+**SPI では DIO2 が CS、DIO3 が SCK の出力になります。** JP-M を外しても右側の DIO 端子は AD3 に直結しています。DIO2・DIO3 の手配線も外してください。観測時は入力に設定し、同じ DIO に別の信号を配線しません。ジャンパ設定はソフトで検出できません。
+
+| JP-M の列 | 奥の AD3 | 中央の J1 | 手前の Logic 8 |
+|---|---|---|---|
+| T3 | DIO1 | 11 | J4-1 / D1 |
+| P1 | DIO2 | 25 | J4-3 / D2 |
+| P2 | DIO3 | 27 | J4-5 / D3 |
+
+## J5 専用ハーネス
+
+J5 は極性付き 2×15 極。表の番号は**共通基板側**で、三角印が1番です。AD3 側は [Digilent 公式ピン図（3ページ）](https://files.digilent.com/datasheets/Analog-Discovery-3-Datasheet.pdf)の信号名で対応させます。ストレート結線を仮定せず、ケーブル単体で向きと全極の導通・短絡を確認します。
+
+| J5 奇数 | AD3 信号 | J5 偶数 | AD3 信号 |
+|---|---|---|---|
+| 1 | 1+ | 2 | 1− |
+| 3 | 2+ | 4 | 2− |
+| 5 | GND | 6 | GND |
+| 7 | V+（未接続） | 8 | V−（未接続） |
+| 9 | W1 | 10 | W2 |
+| 11 | GND | 12 | GND |
+| 13 | T1（未接続） | 14 | T2（未接続） |
+| 15・17・19・21 | DIO0～3 | 16・18・20・22 | DIO8～11 |
+| 23・25・27・29 | DIO4～7 | 24・26・28・30 | DIO12～15 |
+
+- **CH1−・CH2− は差動入力**。基板上で GND に固定しません。DUT の単端測定では、例えば CH1+ を測定点、CH1− をその近くの DUT GND に接続し、DUT と治具の共通 GND も確保します。
+- J5 の GND 4本は全て共通 GND へ。電源とトリガの4極は配線しません。AD3 のトリガ T1・T2 とパネルのタイマ T1・T2 は別信号です。
+- JP-M で選べる3本以外は J1 へ自動的につながりません。オシロ、W1・W2、任意の DIO は右側から対象ボードまたは下駄基板の測定点へ短く配線します。
+
+## GND の本数を決めた理由
+
+| 製品 | コネクタの GND 配置 |
+|---|---|
+| [Saleae Logic 8](https://new.saleae.com/support/specifications-hardware/electrical-characteristics/are-the-ground-pins-required-for-each-input-used) | 各信号に1本。内部で共通。高速信号などで必要に応じて追加接続 |
+| [Digilent AD3](https://files.digilent.com/datasheets/Analog-Discovery-3-Datasheet.pdf) | 30極中4本 |
+| [Total Phase Aardvark I²C/SPI](https://www.totalphase.com/media/support/article_attachments/200626813/aardvark-v5.15.pdf) | 10極中2本（2・10番） |
+
+手配線側は探しやすさを優先し、各区画に1個ずつ配置します。基板間 J1 と拡張ケーブル J2・J3 は一括で挿せるため、戻り電流の経路を信号の近くに確保できるよう偶数ピンを GND にします。必要な GND 線の本数は立ち上がり時間や配線長にもよるため、試作時に DUT 端で確認します。
