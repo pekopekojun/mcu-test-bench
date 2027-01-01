@@ -5,10 +5,12 @@ import math
 import sys
 from contextlib import contextmanager
 from contextvars import ContextVar
+from pathlib import Path
 
 import numpy as np
 
 _active = ContextVar("tp_results", default=None)
+_PACKAGE = Path(__file__).parent
 
 
 @contextmanager
@@ -54,17 +56,24 @@ def validate_range(minimum, maximum):
         raise ValueError("Expected finite bounds, minimum <= maximum")
 
 
-def _check(ok, actual, **condition):
+def _tp_line():
+    """Line of the TP step, also when a helper in mtb makes the check for it."""
+    frame = sys._getframe(1)
+    while frame and Path(frame.f_code.co_filename).parent == _PACKAGE:
+        frame = frame.f_back
+    return frame.f_lineno if frame else 0
+
+
+def _record(ok, **row):
     report = _active.get()
     if report is not None:
         report["checks"].append(
-            dict(
-                line=sys._getframe(2).f_lineno,
-                **condition,
-                actual=encode(actual),
-                result="PASS" if ok else "FAIL",
-            )
+            dict(line=_tp_line(), **row, result="PASS" if ok else "FAIL")
         )
+
+
+def _check(ok, actual, **condition):
+    _record(ok, **condition, actual=encode(actual))
     if not ok:
         raise AssertionError(
             f"{condition['description']}: actual={actual!r}, condition={condition}"
@@ -101,16 +110,11 @@ def expect_range(
 
 
 def record_wait(description, elapsed, timeout, ok):
-    report = _active.get()
-    if report is not None:
-        report["checks"].append(
-            dict(
-                line=sys._getframe(2).f_lineno,
-                operator="wait",
-                unit="ms",
-                description=description,
-                maximum=timeout,
-                actual=elapsed,
-                result="PASS" if ok else "FAIL",
-            )
-        )
+    _record(
+        ok,
+        operator="wait",
+        unit="ms",
+        description=description,
+        maximum=timeout,
+        actual=elapsed,
+    )

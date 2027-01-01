@@ -1,3 +1,4 @@
+import inspect
 import json
 from pathlib import Path
 
@@ -6,6 +7,10 @@ import pytest
 
 from mtb import tp
 from mtb.expectations import recording
+from mtb.inspect_target import Inspection
+from mtb.report import tables
+from mtb.signals import Traces
+from mtb.wave import Wave
 
 
 def test_inclusive_and_failure_evidence(tmp_path):
@@ -78,3 +83,46 @@ def test_evidence_accepts_measured_types(tmp_path, value, saved):
         tp.expect_equal(actual=value, expected=value, description="type")
     (row,) = json.loads((tmp_path / "checks.json").read_text("utf-8"))["checks"]
     assert (row["actual"], row["expected"], row["result"]) == (saved, saved, "PASS")
+
+
+def test_checks_inside_mtb_report_the_tp_line(tmp_path):
+    """A helper's own line number could match an unrelated step of the TP."""
+
+    def here():
+        return inspect.currentframe().f_back.f_lineno
+
+    def action(index, rng):
+        lines.append(here() + 1)
+        tp.expect_equal(actual=1, expected=1, description="endurance")
+
+    probe = Inspection()
+    probe.read_variable = lambda name: 1
+    wave = Wave([0, 1, 0, 1, 0], 10e6, "bit")
+    pair = Traces({"a": wave, "b": wave})
+    lines = []
+    with recording(tmp_path, "TP99"), pytest.raises(AssertionError, match="overlap"):
+        lines.append(here() + 1)
+        tp.expect_equal(actual=1, expected=1, description="direct")
+        tp.endurance(action, folder=tmp_path, iterations=1)
+        lines.append(here() + 1)
+        probe.wait_variable("ready", expected=1, timeout_ms=100)
+        lines.append(here() + 1)
+        pair.deadtimes_ns("a", "b")
+    rows = json.loads((tmp_path / "checks.json").read_text("utf-8"))["checks"]
+    assert [r["line"] for r in rows] == lines
+
+    spec = dict.fromkeys(
+        "category1 category2 category3 viewpoint preparation description criteria".split(),
+        "",
+    )
+    steps = [dict(line=lines[-1], operation="measure")]
+    # Every line of the helper modules stands for an unrelated step.
+    steps += [dict(line=n, operation="other") for n in range(1, 400) if n not in lines]
+    spec.update(id="TP99", nodeid="n", images=[], steps=steps)
+    (tmp_path / "events.jsonl").write_text("")
+    case = tmp_path / "case"
+    case.mkdir()
+    (case / "case.json").write_text(json.dumps(spec))
+    (case / "checks.json").write_text((tmp_path / "checks.json").read_text("utf-8"))
+    detail = tables(tmp_path)[1]
+    assert [r[2] for r in detail if r[-1] == "FAIL"] == ["measure"]

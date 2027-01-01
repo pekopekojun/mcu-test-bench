@@ -2,6 +2,7 @@
 
 ## 未リリース
 
+- 同時 High の検出と `lab.debug.wait_variable` の判定が、レポートで別の操作の行に表示されることがある問題を直しました（#42）。
 - 波形の時間測定の単位を ns にそろえました（#38）。`measure_delay`・`measure_period`・`measure_width` の結果は、`max_us` などから `max_ns` などに変わりました。重複していた `widths_ns`・`jitter_ns`・`deadtime_ns` と、判定がレポートに残らない `lab.debug.expect_variable` を削除しました。書き換え方は [#38](https://github.com/pekopekojun/mcu-test-bench/issues/38) にあります。
 - 使われていない `sim_pico` ドライバを削除しました（#39）。模擬には `sim` を使います。
 - CI は、PR と `main` への push で動きます（#40）。
