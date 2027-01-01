@@ -383,6 +383,15 @@
 <use xlink:href="#gnd" x="900.7" y="78.4"/>
 <use xlink:href="#signal" x="926.1" y="53"/>
 <use xlink:href="#gnd" x="926.1" y="78.4"/>
+<g transform="translate(1017 65)">
+<title>SG1 / SCOPE GND</title>
+<rect x="-45.4" y="-19" width="90.8" height="38" rx="14" fill="#071921" stroke="#ffda76" stroke-width="3"/>
+<circle cx="-25.4" cy="0" r="12" fill="#c59243"/><circle cx="25.4" cy="0" r="12" fill="#c59243"/>
+<path d="M-25.4 0 H25.4" stroke="#9aafbb" stroke-width="10" stroke-linecap="round"/>
+<path d="M-25.4 -2 H25.4" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<text y="50" font-size="22" text-anchor="middle" fill="#ffda76">SG1</text>
+<text y="76" font-size="19" text-anchor="middle" fill="#ffda76">SCOPE GND</text>
+</g>
 <text x="888" y="125" font-size="23" fill="#dac1ff" text-anchor="middle">J4B</text>
 <text x="952" y="74" font-size="18" fill="#f7fbff" text-anchor="start">G</text>
 <text x="783" y="158" font-size="21" fill="#dac1ff" text-anchor="middle">LOGIC 8</text>
@@ -679,6 +688,24 @@
 <text x="911" y="780" font-size="20" fill="#f8fbfb" text-anchor="start">M3   GP28</text>
 <path d="M1064 773 L1107 751.2" fill="none" stroke="#ffd184" stroke-width="2"/>
 <use xlink:href="#signal" x="1120" y="751.2"/>
+<g transform="translate(140 1110)">
+<title>SG2 / SCOPE GND</title>
+<rect x="-58.1" y="-19" width="116.2" height="38" rx="14" fill="#071921" stroke="#ffda76" stroke-width="3"/>
+<circle cx="-38.1" cy="0" r="12" fill="#c59243"/><circle cx="38.1" cy="0" r="12" fill="#c59243"/>
+<path d="M-38.1 0 H38.1" stroke="#9aafbb" stroke-width="10" stroke-linecap="round"/>
+<path d="M-38.1 -2 H38.1" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<text y="-56" font-size="22" text-anchor="middle" fill="#ffda76">SG2</text>
+<text y="-31" font-size="22" text-anchor="middle" fill="#ffda76">SCOPE GND</text>
+</g>
+<g transform="translate(1050 1110)">
+<title>SG3 / SCOPE GND</title>
+<rect x="-58.1" y="-19" width="116.2" height="38" rx="14" fill="#071921" stroke="#ffda76" stroke-width="3"/>
+<circle cx="-38.1" cy="0" r="12" fill="#c59243"/><circle cx="38.1" cy="0" r="12" fill="#c59243"/>
+<path d="M-38.1 0 H38.1" stroke="#9aafbb" stroke-width="10" stroke-linecap="round"/>
+<path d="M-38.1 -2 H38.1" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<text y="-56" font-size="22" text-anchor="middle" fill="#ffda76">SG3</text>
+<text y="-31" font-size="22" text-anchor="middle" fill="#ffda76">SCOPE GND</text>
+</g>
 <text x="316" y="954" font-size="32" fill="#86e7cc" text-anchor="middle">GPIO</text>
 <text x="316" y="991" font-size="25" fill="#fff" text-anchor="middle">2 × 8</text>
 <text x="316" y="1023" font-size="19" fill="#fff" text-anchor="middle">2.54 mm</text>
