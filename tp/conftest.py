@@ -9,7 +9,7 @@ import pytest
 from mtb import DRIVERS, connect
 from mtb.api import ROLES
 from mtb.catalog import case_id, export
-from mtb.expectations import recording
+from mtb.expectations import encode, recording
 from mtb.images import check_images
 from mtb.plan import snapshot
 
@@ -93,7 +93,7 @@ def lab(pytestconfig, drivers, contracts, evidence_dir, request):
 def record(evidence_dir):
     def save(**measurements):
         (evidence_dir / "measurements.json").write_text(
-            json.dumps(measurements, indent=2, allow_nan=False), encoding="utf-8"
+            json.dumps(measurements, indent=2, allow_nan=False, default=encode), encoding="utf-8"
         )
 
     return save

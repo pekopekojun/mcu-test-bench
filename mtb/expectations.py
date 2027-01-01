@@ -6,6 +6,8 @@ import sys
 from contextlib import contextmanager
 from contextvars import ContextVar
 
+import numpy as np
+
 _active = ContextVar("tp_results", default=None)
 
 
@@ -24,11 +26,22 @@ def recording(folder, case_id):
 
 
 def encode(value):
-    if isinstance(value, bytes):
+    """Convert to strict JSON. Evidence must never fail on a valid comparison."""
+    if isinstance(value, np.generic):
+        value = value.item()
+    elif isinstance(value, np.ndarray):
+        value = value.tolist()
+    if isinstance(value, (bytes, bytearray)):
         return {"hex": value.hex(" ").upper()}
     if isinstance(value, float) and not math.isfinite(value):
         return str(value)
-    return value
+    if isinstance(value, (list, tuple)):
+        return [encode(v) for v in value]
+    if isinstance(value, dict):
+        return {str(k): encode(v) for k, v in value.items()}
+    if value is None or isinstance(value, (str, int, float)):
+        return value
+    return repr(value)
 
 
 def validate_range(minimum, maximum):

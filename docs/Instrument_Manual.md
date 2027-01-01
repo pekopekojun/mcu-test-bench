@@ -273,6 +273,7 @@ tp.expect_equal(actual=lab.uart.query("SPI?"), expected="SHORT",
 | Replace example identifiers | local.json の YOUR_ が残っていないか、--rig のパスを確認 |
 | Role ... is missing | 選択した TP に必要な roles を確認。TP01 は awg と scope、TP02 は awg と logic |
 | AD3 が開けない | WaveForms GUI を閉じ、完全なシリアル番号と DWF の導入を確認 |
+| DHO did not start running | 取得前に RUN へ移らない。本体の操作画面と USB 接続を確認。前回の波形を誤って読まないための確認 |
 | DHO trigger timeout | CH 表示、信号源、トリガレベルと極性を確認。待ち時間は約5秒 |
 | Unexpected VISA device | resource と *IDN? の型番・シリアルを照合。別の機器なら出力しない |
 | Logic 8 が見つからない | Logic 2 の起動、API 有効化、TCP ポート（既定10430）、device_id を確認 |

@@ -57,3 +57,16 @@ def test_usb_framing(monkeypatch):
     with pytest.raises(RigError,match="sequence"):
         link.call("hello")
     link.close()
+
+def test_late_reply_is_discarded(monkeypatch):
+    import serial
+    from bench import UsbLink
+    serial_io = Mock()
+    monkeypatch.setattr(serial, "Serial", lambda *a, **k: serial_io)
+    link = UsbLink("mock")
+    link.seq += 1  # this call timed out on the host
+    late = link.seq
+    serial_io.read_until.side_effect = [
+        b'@{"seq":%d,"error":"late"}\n' % late,
+        b'@{"seq":%d,"value":true}\n' % (late + 1)]
+    assert link.call("release") is True

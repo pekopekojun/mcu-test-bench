@@ -10,7 +10,9 @@ class UsbLink:
     def __init__(self, port):
         import serial
         self.io = serial.Serial(port, 115200, timeout=0.1, write_timeout=1)
+        self.io.reset_input_buffer()
         self.seq = secrets.randbelow(1_000_000)
+        self.first = self.seq + 1
 
     def call(self, op, **args):
         self.seq += 1
@@ -27,7 +29,11 @@ class UsbLink:
                 continue
             if data.startswith(b"@"):
                 reply = json.loads(data[1:])
-                if reply.get("seq") != self.seq:
+                seq = reply.get("seq")
+                if type(seq) is int and self.first <= seq < self.seq:
+                    data.clear()  # late reply to a call that already timed out
+                    continue
+                if seq != self.seq:
                     raise RigError(f"Unexpected sequence number for {op}")
                 if "error" in reply:
                     raise RigError(f"{op}: {reply['error']}")

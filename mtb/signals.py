@@ -4,6 +4,7 @@ import numpy as np
 
 from bench import RigError
 
+from .expectations import expect_equal
 from .sources import integer
 
 
@@ -101,7 +102,13 @@ class Traces:
     def deadtimes_ns(self, source, destination):
         a, b = self[source], self[destination]
         if np.any((a.samples == 1) & (b.samples == 1)):
-            raise RigError("Complementary signals overlap")
+            # Shoot-through is a DUT defect, not an invalid bench observation.
+            expect_equal(
+                actual=int(np.count_nonzero((a.samples == 1) & (b.samples == 1))),
+                expected=0,
+                unit="samples",
+                description=f"{source} / {destination} overlap (both High)",
+            )
         # Rising edges must alternate; otherwise an unmatched pulse can look
         # like a long dead time. A simultaneous handover measures zero.
         starts = edges(a)
